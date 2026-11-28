@@ -1974,6 +1974,86 @@
 
 
 
+      function playFallbackAudioChime() {
+
+        try {
+
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+          if (!AudioContextClass) return;
+
+          if (!audioCtx) audioCtx = new AudioContextClass();
+
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+
+
+          const now = audioCtx.currentTime;
+
+          const osc = audioCtx.createOscillator();
+
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sine';
+
+          osc.frequency.setValueAtTime(740, now);
+
+          osc.frequency.setValueAtTime(980, now + 0.09);
+
+
+
+          gain.gain.setValueAtTime(0.12, now);
+
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+
+
+          osc.connect(gain);
+
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+
+          osc.stop(now + 0.25);
+
+        } catch (e) {
+
+          // Ignora se bloqueado pela multimídia
+
+        }
+
+      }
+
+
+
+      function triggerNoVoiceFallback(stop) {
+
+        playFallbackAudioChime();
+
+        if (stop) {
+
+          const pkgCount = stop.packages.length;
+
+          const last4s = stop.packages.map((p) => String(p.code).slice(-4)).join(', ');
+
+          showBanner(
+
+            `Sem voz nesta mídia • Parada #${stop.stopNumber}: ${stop.address} (${stop.neighborhood}) • ${pkgCount} pct [${last4s}]`,
+
+            'warning'
+
+          );
+
+        } else {
+
+          showBanner('Sem síntese de voz nesta multimídia — aviso sonoro/visual ativo.', 'warning');
+
+        }
+
+      }
+
+
+
       function toggleVoiceGuide() {
 
         appState.voiceEnabled = !appState.voiceEnabled;
@@ -2014,7 +2094,7 @@
 
           if ('speechSynthesis' in window) {
 
-            window.speechSynthesis.cancel();
+            try { window.speechSynthesis.cancel(); } catch (e) {}
 
           }
 
@@ -2032,7 +2112,7 @@
 
         if (!('speechSynthesis' in window)) {
 
-          showBanner('Este navegador não suporta leitura por voz.', 'warning');
+          triggerNoVoiceFallback(stop);
 
           return;
 
@@ -2084,7 +2164,7 @@
 
 
 
-          const voices = window.speechSynthesis.getVoices();
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
 
           const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) ||
 
@@ -2094,11 +2174,41 @@
 
 
 
+          let didSpeakStart = false;
+
+          utterance.onstart = function () {
+
+            didSpeakStart = true;
+
+          };
+
+          utterance.onerror = function () {
+
+            if (!didSpeakStart) triggerNoVoiceFallback(stop);
+
+          };
+
+
+
           window.speechSynthesis.speak(utterance);
+
+
+
+          // Em multimídias Android sem motor TTS funcional, o speak() às vezes não dispara onstart
+
+          setTimeout(() => {
+
+            if (!didSpeakStart && (!window.speechSynthesis.speaking && !window.speechSynthesis.pending)) {
+
+              triggerNoVoiceFallback(stop);
+
+            }
+
+          }, 900);
 
         } catch (err) {
 
-          showBanner('Não foi possível reproduzir a voz neste navegador.', 'warning');
+          triggerNoVoiceFallback(stop);
 
         }
 
