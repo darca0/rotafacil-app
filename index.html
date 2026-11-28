@@ -231,6 +231,8 @@
         border: 1px solid #e2e8f0;
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         overflow: hidden;
+        display: block;
+        width: 100%;
       }
 
       #activeStopCard {
@@ -437,11 +439,21 @@
         gap: 8px;
       }
 
-      main section > div:first-child h2 {
-        margin: 0;
-        font-size: 14px;
-        font-weight: 800;
-        color: #1e293b;
+      main > section:first-child > div:first-child {
+        padding: 0;
+        background-color: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        display: block;
+      }
+
+      main > section:first-child > div:first-child > div:first-child {
+        padding: 10px 14px;
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
       }
 
       main section > div:first-child p {
@@ -1578,34 +1590,55 @@
         }
       }
 
-      function toggleVoiceGuide() {
-        appState.voiceEnabled = !appState.voiceEnabled;
-        const icon = document.getElementById('voiceIcon');
-        const label = document.getElementById('voiceLabel');
-        if (icon) icon.textContent = appState.voiceEnabled ? '🔊' : '🔇';
-        if (label) label.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
+      function renderMapMarkers() {
+        if (!mapInstance || !markersLayer || typeof L === 'undefined') return;
+        markersLayer.clearLayers();
 
-        if (!appState.voiceEnabled && typeof window.speechSynthesis !== 'undefined') {
-          window.speechSynthesis.cancel();
+        const stops = getFilteredStops();
+        const activeStop = getActiveStop();
+        const bounds = [];
+
+        stops.forEach((stop) => {
+          if (typeof stop.lat !== 'number' || typeof stop.lng !== 'number') return;
+          const isActive = activeStop && activeStop.id === stop.id;
+          const isDelivered = appState.deliveredStopIds.includes(stop.id);
+          const size = isActive ? 34 : 26;
+
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="custom-pin" style="width:${size}px;height:${size}px;border-radius:9999px;background:${
+              isDelivered ? '#64748b' : stop.color.hex
+            };font-size:${isActive ? 13 : 11}px;${isActive ? 'transform:scale(1.12);' : ''}">${
+              stop.stopNumber
+            }</div>`,
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2]
+          });
+
+          const marker = L.marker([stop.lat, stop.lng], { icon });
+          marker.on('click', () => selectStop(stop.id, false));
+          marker.addTo(markersLayer);
+          bounds.push([stop.lat, stop.lng]);
+        });
+
+        if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
+          if (userMarker) mapInstance.removeLayer(userMarker);
+          userMarker = L.circleMarker([appState.userLocation.lat, appState.userLocation.lng], {
+            radius: 8,
+            fillColor: '#2563eb',
+            color: '#ffffff',
+            weight: 3,
+            fillOpacity: 1
+          }).addTo(mapInstance);
+          bounds.push([appState.userLocation.lat, appState.userLocation.lng]);
         }
-        showBanner(appState.voiceEnabled ? 'Narração por voz ativada.' : 'Narração por voz desativada.', 'info');
-      }
 
-      function speakStopDetails(stop) {
-        if (!stop || typeof window.speechSynthesis === 'undefined') return;
-        try {
-          window.speechSynthesis.cancel();
-          const qtd = stop.packages.length;
-          const pctWord = qtd === 1 ? '1 pacote' : `${qtd} pacotes`;
-          const text = `Parada ${stop.stopNumber}, bairro ${stop.neighborhood}, ${stop.address}, ${
-            stop.recipient ? `${stop.recipient}, ` : ''
-          }${pctWord}.`;
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'pt-BR';
-          utter.rate = 1.05;
-          window.speechSynthesis.speak(utter);
-        } catch (err) {
-          // Ignora falhas de síntese de voz no navegador
+        mapInstance.invalidateSize({ animate: false });
+
+        if (activeStop && typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
+          mapInstance.setView([activeStop.lat, activeStop.lng], 15, { animate: false });
+        } else if (bounds.length > 0) {
+          mapInstance.fitBounds(bounds, { padding: [24, 24] });
         }
       }
 
