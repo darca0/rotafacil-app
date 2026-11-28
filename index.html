@@ -498,9 +498,18 @@
 
       #map {
         height: 280px;
-        width: 100%;
+        width: 100% !important;
+        min-width: 100% !important;
+        display: block;
+        position: relative;
         z-index: 1;
         background-color: #e2e8f0;
+      }
+
+      #map .leaflet-container,
+      .leaflet-pane,
+      .leaflet-map-pane {
+        max-width: none !important;
       }
 
       @media (min-width: 768px) {
@@ -1541,61 +1550,23 @@
         }).addTo(mapInstance);
 
         markersLayer = L.layerGroup().addTo(mapInstance);
-      }
 
-      function renderMapMarkers() {
-        if (!mapInstance || !markersLayer) return;
-        markersLayer.clearLayers();
-
-        const stopsWithCoords = getFilteredStops().filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number');
-        const activeStop = getActiveStop();
-        const bounds = [];
-
-        stopsWithCoords.forEach((stop) => {
-          const isActive = activeStop && activeStop.id === stop.id;
-          const isDelivered = appState.deliveredStopIds.includes(stop.id);
-          const size = isActive ? 34 : 26;
-
-          const icon = L.divIcon({
-            className: '',
-            html: `<div class="custom-pin rounded-full" style="width:${size}px;height:${size}px;background-color:${
-              isDelivered ? '#10b981' : stop.color.hex
-            };font-size:${isActive ? '13px' : '11px'};opacity:${isDelivered ? '0.75' : '1'};">${stop.stopNumber}</div>`,
-            iconSize: [size, size],
-            iconAnchor: [size / 2, size / 2]
-          });
-
-          const marker = L.marker([stop.lat, stop.lng], { icon }).addTo(markersLayer);
-          marker.bindTooltip(`#${stop.stopNumber} • ${stop.address} (${stop.packages.length} pct)`);
-          marker.on('click', () => {
-            selectStop(stop.id, false);
-          });
-
-          bounds.push([stop.lat, stop.lng]);
+        // Reforço de redimensionamento para WebViews/navegadores antigos de multimídia automotiva
+        [150, 500, 1200, 2500].forEach((delay) => {
+          setTimeout(() => {
+            if (mapInstance) mapInstance.invalidateSize({ animate: false });
+          }, delay);
         });
 
-        if (appState.userLocation) {
-          const { lat, lng } = appState.userLocation;
-          bounds.push([lat, lng]);
-          if (!userMarker) {
-            userMarker = L.circleMarker([lat, lng], {
-              radius: 8,
-              color: '#ffffff',
-              weight: 2,
-              fillColor: '#2563eb',
-              fillOpacity: 1
-            })
-              .bindTooltip('Sua posição GPS')
-              .addTo(mapInstance);
-          } else {
-            userMarker.setLatLng([lat, lng]);
-          }
-        }
+        window.addEventListener('resize', () => {
+          if (mapInstance) mapInstance.invalidateSize({ animate: false });
+        });
 
-        if (activeStop && typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
-          mapInstance.setView([activeStop.lat, activeStop.lng], Math.max(mapInstance.getZoom(), 14), { animate: true });
-        } else if (bounds.length > 0) {
-          mapInstance.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => {
+            if (mapInstance) mapInstance.invalidateSize({ animate: false });
+          });
+          ro.observe(mapContainer);
         }
       }
 
