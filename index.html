@@ -1052,7 +1052,7 @@
 
       #map {
 
-        height: 280px;
+        height: 290px;
 
         width: 100% !important;
 
@@ -1086,7 +1086,7 @@
 
         #map {
 
-          height: 340px;
+          height: 360px;
 
         }
 
@@ -1111,6 +1111,50 @@
         box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35);
 
         transition: transform 0.15s ease;
+
+      }
+
+
+
+      .trail-drag-handle {
+
+        width: 30px;
+
+        height: 30px;
+
+        border-radius: 9999px;
+
+        background: radial-gradient(circle, #ef4444 45%, #b91c1c 100%);
+
+        border: 3px solid #ffffff;
+
+        box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.35), 0 4px 12px rgba(0, 0, 0, 0.45);
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        color: #ffffff;
+
+        font-size: 13px;
+
+        font-weight: 900;
+
+        cursor: grab;
+
+        touch-action: none;
+
+      }
+
+
+
+      .trail-drag-handle:active {
+
+        cursor: grabbing;
+
+        transform: scale(1.2);
 
       }
 
@@ -1296,7 +1340,7 @@
 
       body.phone-sim-active #map {
 
-        height: 220px !important;
+        height: 230px !important;
 
       }
 
@@ -1746,27 +1790,49 @@
 
               <div class="flex items-center gap-2 text-xs font-bold text-slate-700 flex-wrap">
 
-                <span>🗺️ Mapa da Rota</span>
+                <span>🗺️ Mapa</span>
 
                 <span id="gpsDistanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold"></span>
 
                 <span id="routeTrailLegBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold"></span>
 
+                <span class="text-[10px] font-semibold text-slate-500 hidden sm:inline">• Arraste 🎯 na ponta vermelha p/ mudar próxima</span>
+
               </div>
 
-              <button
+              <div class="flex items-center gap-3">
 
-                type="button"
+                <button
 
-                onclick="centerMapOnActiveStop()"
+                  type="button"
 
-                class="text-xs font-bold text-blue-600 hover:text-blue-800 cursor-pointer"
+                  onclick="fitAllRouteStopsOnMap()"
 
-              >
+                  class="text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
 
-                Centralizar parada
+                  title="Enquadrar todas as paradas da rota no mapa"
 
-              </button>
+                >
+
+                  Ver todas
+
+                </button>
+
+                <button
+
+                  type="button"
+
+                  onclick="centerMapOnActiveStop()"
+
+                  class="text-xs font-bold text-blue-600 hover:text-blue-800 cursor-pointer"
+
+                >
+
+                  Centralizar
+
+                </button>
+
+              </div>
 
             </div>
 
@@ -2189,6 +2255,10 @@
       let markersLayer = null;
 
       let routeTrailLayer = null;
+
+      let dragPreviewLine = null;
+
+      let trailHandleMarker = null;
 
       let userMarker = null;
 
@@ -2780,69 +2850,79 @@
 
 
 
-      function moveStopToEdge(stopId, position) {
+      // Desloca a trilha vermelha para uma parada escolhida no mapa e joga automaticamente a parada pulada para o fim
 
-        const idx = appState.stops.findIndex((s) => s.id === stopId);
+      function redirectTrailToStop(targetStopId) {
 
-        if (idx === -1) return;
+        const targetStop = appState.stops.find((s) => s.id === targetStopId);
 
-
-
-        const targetStop = appState.stops[idx];
-
-        const remainingStops = appState.stops.filter((s) => s.id !== stopId);
+        if (!targetStop) return;
 
 
 
-        let reordered = [];
+        const currentActive = getActiveStop();
 
-        if (position === 'first') {
-
-          const delivered = remainingStops.filter((s) => appState.deliveredStopIds.includes(s.id));
-
-          const pending = remainingStops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-
-          reordered = [...delivered, targetStop, ...pending];
-
-          appState.activeStopId = targetStop.id;
-
-        } else {
-
-          reordered = [...remainingStops, targetStop];
-
-          if (appState.activeStopId === targetStop.id) {
-
-            const nextPending = reordered.find((s) => !appState.deliveredStopIds.includes(s.id));
-
-            if (nextPending) appState.activeStopId = nextPending.id;
-
-          }
-
-        }
+        if (!currentActive || currentActive.id === targetStop.id) return;
 
 
 
-        appState.stops = reordered.map((s, i) => ({
+        const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
+
+        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+
+
+
+        const isCurrentPending = pending.some((s) => s.id === currentActive.id);
+
+        const otherPending = pending.filter(
+
+          (s) => s.id !== targetStop.id && s.id !== currentActive.id
+
+        );
+
+
+
+        const newPendingOrder = isCurrentPending
+
+          ? [targetStop, ...otherPending, currentActive]
+
+          : [targetStop, ...otherPending];
+
+
+
+        appState.stops = [...delivered, ...newPendingOrder].map((s, idx) => ({
 
           ...s,
 
-          stopNumber: i + 1
+          stopNumber: idx + 1
 
         }));
+
+        appState.activeStopId = targetStop.id;
 
         lastTrailCacheKey = '';
 
         renderAll(true);
 
+
+
+        if (appState.voiceEnabled) {
+
+          speakStopDetails(targetStop);
+
+        }
+
+
+
         showBanner(
 
-          position === 'first'
+          isCurrentPending
 
-            ? `⏫ "${targetStop.address}" puxada para a 1ª parada pendente!`
+            ? `🎯 Trajeto desviado para "${targetStop.address}"! "${currentActive.address}" foi movida para a última parada.`
 
-            : `⏭️ "${targetStop.address}" enviada para a última parada da rota!`,
+            : `🎯 Próxima parada definida: "${targetStop.address}".`,
 
-          'info'
+          'success'
 
         );
 
@@ -3958,59 +4038,15 @@
 
 
 
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
 
-              ${
+              isDelivered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
 
-                !isDelivered
+            }">
 
-                  ? `<button
+              ${isDelivered ? '✅ Entregue' : '⏳ Pendente'}
 
-                      type="button"
-
-                      onclick="moveStopToEdge('${stop.id}', 'first')"
-
-                      class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-800 cursor-pointer"
-
-                      title="Colocar como 1ª parada pendente"
-
-                    >
-
-                      ⏫ 1ª
-
-                    </button>
-
-                    <button
-
-                      type="button"
-
-                      onclick="moveStopToEdge('${stop.id}', 'last')"
-
-                      class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
-
-                      title="Jogar parada distante para o final da rota"
-
-                    >
-
-                      ⏭️ Última
-
-                    </button>`
-
-                  : ''
-
-              }
-
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
-
-                isDelivered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
-
-              }">
-
-                ${isDelivered ? '✅ Entregue' : '⏳ Pendente'}
-
-              </span>
-
-            </div>
+            </span>
 
           </div>
 
@@ -4310,55 +4346,19 @@
 
                     !isDelivered
 
-                      ? `<div class="flex items-center gap-1">
+                      ? `<button
 
-                          <button
+                          type="button"
 
-                            type="button"
+                          onclick="event.stopPropagation(); markStopDelivered('${stop.id}');"
 
-                            onclick="event.stopPropagation(); moveStopToEdge('${stop.id}', 'first');"
+                          class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
 
-                            class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 cursor-pointer"
+                        >
 
-                            title="Puxar para 1ª parada"
+                          OK
 
-                          >
-
-                            ⏫1ª
-
-                          </button>
-
-                          <button
-
-                            type="button"
-
-                            onclick="event.stopPropagation(); moveStopToEdge('${stop.id}', 'last');"
-
-                            class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer"
-
-                            title="Jogar para última parada"
-
-                          >
-
-                            ⏭️Fim
-
-                          </button>
-
-                          <button
-
-                            type="button"
-
-                            onclick="event.stopPropagation(); markStopDelivered('${stop.id}');"
-
-                            class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
-
-                          >
-
-                            OK
-
-                          </button>
-
-                        </div>`
+                        </button>`
 
                       : ''
 
@@ -4458,6 +4458,38 @@
 
 
 
+      function fitAllRouteStopsOnMap() {
+
+        if (!mapInstance) return;
+
+        const coords = [];
+
+        getFilteredStops().forEach((s) => {
+
+          if (typeof s.lat === 'number' && typeof s.lng === 'number') {
+
+            coords.push([s.lat, s.lng]);
+
+          }
+
+        });
+
+        if (appState.homeBase && typeof appState.homeBase.lat === 'number') {
+
+          coords.push([appState.homeBase.lat, appState.homeBase.lng]);
+
+        }
+
+        if (coords.length > 0) {
+
+          mapInstance.fitBounds(coords, { padding: [32, 32] });
+
+        }
+
+      }
+
+
+
       function getTrailOriginPoint(activeStop) {
 
         if (appState.lastDeliveredLocation && typeof appState.lastDeliveredLocation.lat === 'number') {
@@ -4540,6 +4572,170 @@
 
 
 
+      function findNearestStopToLatLng(latLng, excludeStopId) {
+
+        if (!mapInstance || !latLng) return null;
+
+        const dropPt = mapInstance.latLngToContainerPoint(latLng);
+
+        let bestStop = null;
+
+        let bestPixelDist = 52; // raio generoso de 52px para facilitar encaixe com o dedo
+
+
+
+        getFilteredStops().forEach((stop) => {
+
+          if (stop.id === excludeStopId) return;
+
+          if (typeof stop.lat !== 'number' || typeof stop.lng !== 'number') return;
+
+          const stopPt = mapInstance.latLngToContainerPoint([stop.lat, stop.lng]);
+
+          const pxDist = dropPt.distanceTo(stopPt);
+
+          if (pxDist < bestPixelDist) {
+
+            bestPixelDist = pxDist;
+
+            bestStop = stop;
+
+          }
+
+        });
+
+
+
+        return bestStop;
+
+      }
+
+
+
+      function attachDraggableTrailHandle(activeStop, originPoint) {
+
+        if (!mapInstance || !routeTrailLayer || !activeStop) return;
+
+        if (typeof activeStop.lat !== 'number' || typeof activeStop.lng !== 'number') return;
+
+
+
+        // Posiciona a alça 🎯 ligeiramente deslocada ao lado/acima do pino ativo para não cobrir o número
+
+        const handleIcon = L.divIcon({
+
+          className: '',
+
+          html: `<div class="trail-drag-handle" title="Arraste com o dedo ou mouse até a parada desejada">🎯</div>`,
+
+          iconSize: [30, 30],
+
+          iconAnchor: [15, 34]
+
+        });
+
+
+
+        trailHandleMarker = L.marker([activeStop.lat, activeStop.lng], {
+
+          icon: handleIcon,
+
+          draggable: true,
+
+          zIndexOffset: 1000
+
+        }).addTo(routeTrailLayer);
+
+
+
+        trailHandleMarker.on('dragstart', () => {
+
+          if (dragPreviewLine) {
+
+            routeTrailLayer.removeLayer(dragPreviewLine);
+
+            dragPreviewLine = null;
+
+          }
+
+          const startCoord = originPoint
+
+            ? [originPoint.lat, originPoint.lng]
+
+            : [activeStop.lat, activeStop.lng];
+
+          dragPreviewLine = L.polyline([startCoord, [activeStop.lat, activeStop.lng]], {
+
+            color: '#f59e0b',
+
+            weight: 5,
+
+            dashArray: '8, 6',
+
+            opacity: 0.95
+
+          }).addTo(routeTrailLayer);
+
+        });
+
+
+
+        trailHandleMarker.on('drag', (e) => {
+
+          const currentPos = e.target.getLatLng();
+
+          if (dragPreviewLine) {
+
+            const startCoord = originPoint
+
+              ? [originPoint.lat, originPoint.lng]
+
+              : [activeStop.lat, activeStop.lng];
+
+            dragPreviewLine.setLatLngs([startCoord, [currentPos.lat, currentPos.lng]]);
+
+          }
+
+        });
+
+
+
+        trailHandleMarker.on('dragend', (e) => {
+
+          const dropPos = e.target.getLatLng();
+
+          if (dragPreviewLine) {
+
+            routeTrailLayer.removeLayer(dragPreviewLine);
+
+            dragPreviewLine = null;
+
+          }
+
+
+
+          const targetStop = findNearestStopToLatLng(dropPos, activeStop.id);
+
+          if (targetStop) {
+
+            redirectTrailToStop(targetStop.id);
+
+          } else {
+
+            // Retorna a alça suavemente ao pino ativo se não soltou sobre nenhuma parada
+
+            e.target.setLatLng([activeStop.lat, activeStop.lng]);
+
+            showBanner('Solte a alça 🎯 em cima de outro pino no mapa para desviar a rota.', 'info');
+
+          }
+
+        });
+
+      }
+
+
+
       async function updateRedRouteTrail(activeStop) {
 
         if (!mapInstance || !routeTrailLayer || typeof L === 'undefined') return;
@@ -4566,6 +4762,8 @@
 
           routeTrailLayer.clearLayers();
 
+          attachDraggableTrailHandle(activeStop, null);
+
           if (legBadge) legBadge.classList.add('hidden');
 
           return;
@@ -4579,6 +4777,8 @@
         if (straightDist !== null && straightDist < 8) {
 
           routeTrailLayer.clearLayers();
+
+          attachDraggableTrailHandle(activeStop, origin);
 
           if (legBadge) legBadge.classList.add('hidden');
 
@@ -4667,6 +4867,10 @@
             .bindTooltip(`Saída: ${escapeHtml(origin.label)}`)
 
             .addTo(routeTrailLayer);
+
+
+
+          attachDraggableTrailHandle(activeStop, origin);
 
 
 
@@ -4868,41 +5072,9 @@
 
 
 
-        const origin = activeStop ? getTrailOriginPoint(activeStop) : null;
+        if (bounds.length > 0) {
 
-        if (
-
-          origin &&
-
-          activeStop &&
-
-          typeof activeStop.lat === 'number' &&
-
-          typeof activeStop.lng === 'number'
-
-        ) {
-
-          mapInstance.fitBounds(
-
-            [
-
-              [origin.lat, origin.lng],
-
-              [activeStop.lat, activeStop.lng]
-
-            ],
-
-            { padding: [45, 45], maxZoom: 16 }
-
-          );
-
-        } else if (activeStop && typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
-
-          mapInstance.setView([activeStop.lat, activeStop.lng], 15, { animate: false });
-
-        } else if (bounds.length > 0) {
-
-          mapInstance.fitBounds(bounds, { padding: [24, 24] });
+          mapInstance.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
 
         }
 
