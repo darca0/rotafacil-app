@@ -1116,45 +1116,35 @@
 
 
 
-      .trail-drag-handle {
+      .trail-dot-handle {
 
-        width: 30px;
+        width: 16px;
 
-        height: 30px;
+        height: 16px;
 
         border-radius: 9999px;
 
-        background: radial-gradient(circle, #ef4444 45%, #b91c1c 100%);
+        background-color: #ec4899;
 
         border: 3px solid #ffffff;
 
-        box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.35), 0 4px 12px rgba(0, 0, 0, 0.45);
-
-        display: flex;
-
-        align-items: center;
-
-        justify-content: center;
-
-        color: #ffffff;
-
-        font-size: 13px;
-
-        font-weight: 900;
+        box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.35), 0 3px 8px rgba(0, 0, 0, 0.4);
 
         cursor: grab;
 
         touch-action: none;
 
+        transition: transform 0.12s ease;
+
       }
 
 
 
-      .trail-drag-handle:active {
+      .trail-dot-handle:active {
 
         cursor: grabbing;
 
-        transform: scale(1.2);
+        transform: scale(1.35);
 
       }
 
@@ -1796,7 +1786,7 @@
 
                 <span id="routeTrailLegBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold"></span>
 
-                <span class="text-[10px] font-semibold text-slate-500 hidden sm:inline">• Arraste 🎯 na ponta vermelha p/ mudar próxima</span>
+                <span class="text-[10px] font-semibold text-slate-500 hidden sm:inline">• Arraste a bolinha rosa na ponta p/ mudar próxima</span>
 
               </div>
 
@@ -2850,8 +2840,6 @@
 
 
 
-      // Desloca a trilha vermelha para uma parada escolhida no mapa e joga automaticamente a parada pulada para o fim
-
       function redirectTrailToStop(targetStopId) {
 
         const targetStop = appState.stops.find((s) => s.id === targetStopId);
@@ -2918,9 +2906,9 @@
 
           isCurrentPending
 
-            ? `🎯 Trajeto desviado para "${targetStop.address}"! "${currentActive.address}" foi movida para a última parada.`
+            ? `Trajeto desviado para "${targetStop.address}"! "${currentActive.address}" foi movida para a última parada.`
 
-            : `🎯 Próxima parada definida: "${targetStop.address}".`,
+            : `Próxima parada definida: "${targetStop.address}".`,
 
           'success'
 
@@ -3107,8 +3095,6 @@
           }
 
         } catch (err) {
-
-          // Fallback automático para Haversine se offline ou timeout
 
         } finally {
 
@@ -4580,7 +4566,7 @@
 
         let bestStop = null;
 
-        let bestPixelDist = 52; // raio generoso de 52px para facilitar encaixe com o dedo
+        let bestPixelDist = 52;
 
 
 
@@ -4612,31 +4598,33 @@
 
 
 
-      function attachDraggableTrailHandle(activeStop, originPoint) {
+      function attachDraggableTrailHandle(activeStop, originPoint, tipLatLng) {
 
         if (!mapInstance || !routeTrailLayer || !activeStop) return;
 
-        if (typeof activeStop.lat !== 'number' || typeof activeStop.lng !== 'number') return;
+        const anchorCoord = tipLatLng || (typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number' ? [activeStop.lat, activeStop.lng] : null);
+
+        if (!anchorCoord) return;
 
 
 
-        // Posiciona a alça 🎯 ligeiramente deslocada ao lado/acima do pino ativo para não cobrir o número
+        // Bolinha rosa discreta e de alto contraste na ponta da trilha, sem cobrir o número do pino
 
         const handleIcon = L.divIcon({
 
           className: '',
 
-          html: `<div class="trail-drag-handle" title="Arraste com o dedo ou mouse até a parada desejada">🎯</div>`,
+          html: `<div class="trail-dot-handle" title="Arraste esta bolinha rosa até a parada desejada"></div>`,
 
-          iconSize: [30, 30],
+          iconSize: [16, 16],
 
-          iconAnchor: [15, 34]
+          iconAnchor: [8, 8]
 
         });
 
 
 
-        trailHandleMarker = L.marker([activeStop.lat, activeStop.lng], {
+        trailHandleMarker = L.marker(anchorCoord, {
 
           icon: handleIcon,
 
@@ -4662,15 +4650,15 @@
 
             ? [originPoint.lat, originPoint.lng]
 
-            : [activeStop.lat, activeStop.lng];
+            : anchorCoord;
 
-          dragPreviewLine = L.polyline([startCoord, [activeStop.lat, activeStop.lng]], {
+          dragPreviewLine = L.polyline([startCoord, anchorCoord], {
 
-            color: '#f59e0b',
+            color: '#ec4899',
 
-            weight: 5,
+            weight: 4,
 
-            dashArray: '8, 6',
+            dashArray: '7, 6',
 
             opacity: 0.95
 
@@ -4690,7 +4678,7 @@
 
               ? [originPoint.lat, originPoint.lng]
 
-              : [activeStop.lat, activeStop.lng];
+              : anchorCoord;
 
             dragPreviewLine.setLatLngs([startCoord, [currentPos.lat, currentPos.lng]]);
 
@@ -4722,11 +4710,9 @@
 
           } else {
 
-            // Retorna a alça suavemente ao pino ativo se não soltou sobre nenhuma parada
+            e.target.setLatLng(anchorCoord);
 
-            e.target.setLatLng([activeStop.lat, activeStop.lng]);
-
-            showBanner('Solte a alça 🎯 em cima de outro pino no mapa para desviar a rota.', 'info');
+            showBanner('Solte a bolinha rosa em cima de outro pino no mapa para desviar a rota.', 'info');
 
           }
 
@@ -4762,7 +4748,7 @@
 
           routeTrailLayer.clearLayers();
 
-          attachDraggableTrailHandle(activeStop, null);
+          attachDraggableTrailHandle(activeStop, null, [activeStop.lat, activeStop.lng]);
 
           if (legBadge) legBadge.classList.add('hidden');
 
@@ -4778,7 +4764,7 @@
 
           routeTrailLayer.clearLayers();
 
-          attachDraggableTrailHandle(activeStop, origin);
+          attachDraggableTrailHandle(activeStop, origin, [activeStop.lat, activeStop.lng]);
 
           if (legBadge) legBadge.classList.add('hidden');
 
@@ -4870,7 +4856,29 @@
 
 
 
-          attachDraggableTrailHandle(activeStop, origin);
+          // Coloca a bolinha rosa um passo antes do centro do pino para deixar o número da parada livre
+
+          let tipCoord = [activeStop.lat, activeStop.lng];
+
+          if (Array.isArray(latLngs) && latLngs.length >= 2) {
+
+            const penult = latLngs[latLngs.length - 2];
+
+            const last = latLngs[latLngs.length - 1];
+
+            tipCoord = [
+
+              penult[0] + (last[0] - penult[0]) * 0.72,
+
+              penult[1] + (last[1] - penult[1]) * 0.72
+
+            ];
+
+          }
+
+
+
+          attachDraggableTrailHandle(activeStop, origin, tipCoord);
 
 
 
