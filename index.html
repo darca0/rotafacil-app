@@ -36,7 +36,15 @@
 
       rel="apple-touch-icon"
 
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cg transform='translate(256 256) scale(0.76) translate(-256 -256)'%3E%3Crect x='88' y='408' width='104' height='22' rx='11' fill='%233b82f6'/%3E%3Crect x='204' y='408' width='104' height='22' rx='11' fill='%2310b981'/%3E%3Crect x='320' y='408' width='104' height='22' rx='11' fill='%23ef4444'/%3E%3Cpath d='M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z' fill='%23dc2626'/%3E%3Ccircle cx='256' cy='212' r='82' fill='%230f172a'/%3E%3Cpolygon points='256,154 312,184 256,214 200,184' fill='%23fde68a'/%3E%3Cpolygon points='200,184 256,214 256,272 200,242' fill='%23f59e0b'/%3E%3Cpolygon points='312,184 256,214 256,272 312,242' fill='%23b45309'/%3E%3C/g%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cg transform='translate(256 256) scale(0.76) translate(-256 -256)'%3E%3Crect x='88' y='408' width='104' height='22' rx='11' fill='%233b82f6'/%3E%3Crect x='204' y='408' width='104' height='22' rx='11' fill='%2310b981'/%3E%3Crect x='320' y='408' width='104' height='22' rx='11' fill='%23ef4444'/%3E%3Cpath d='M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z' fill='%23dc2626'/%3E%3Ccircle cx="256" cy="212" r="82" fill="#0f172a" />
+
+                <polygon points="256,154 312,184 256,214 200,184" fill="#fde68a" />
+
+                <polygon points="200,184 256,214 256,272 200,242" fill="#f59e0b" />
+
+                <polygon points="312,184 256,214 256,272 312,242" fill="#b45309" />
+
+              </g></svg>"
 
     />
 
@@ -776,6 +784,8 @@
 
       .bg-emerald-600 { background-color: #059669; }
 
+      .bg-rose-100 { background-color: #ffe4e6; }
+
       .bg-blue-600 { background-color: #2563eb; }
 
       .bg-sky-500 { background-color: #0ea5e9; }
@@ -807,6 +817,8 @@
       .text-emerald-700 { color: #047857; }
 
       .text-emerald-800 { color: #065f46; }
+
+      .text-rose-800 { color: #9f1239; }
 
       .text-blue-600 { color: #2563eb; }
 
@@ -1578,13 +1590,15 @@
 
               <button
 
+                id="reorderOsrmBtn"
+
                 type="button"
 
                 onclick="reorderPendingFromCurrentLocation()"
 
                 class="px-2 py-1 rounded-md font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer"
 
-                title="Reordenar paradas pendentes a partir da posição atual"
+                title="Reordenar paradas pendentes pelo trajeto real das ruas (OSRM)"
 
               >
 
@@ -1640,9 +1654,11 @@
 
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
 
-              <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+              <div class="flex items-center gap-2 text-xs font-bold text-slate-700 flex-wrap">
 
                 <span>🗺️ Mapa da Rota</span>
+
+                <span id="osrmTrailBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold"></span>
 
                 <span id="gpsDistanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold"></span>
 
@@ -1654,7 +1670,7 @@
 
                 onclick="centerMapOnActiveStop()"
 
-                class="text-xs font-bold text-blue-600 hover:text-blue-800 cursor-pointer"
+                class="text-xs font-bold text-blue-600 hover:text-blue-800 cursor-pointer shrink-0"
 
               >
 
@@ -1878,6 +1894,8 @@
 
         deliveredTimestamps: {},
 
+        lastDeliveredLocation: null,
+
         routeStartTime: Date.now(),
 
         boxLabels: {},
@@ -1904,9 +1922,15 @@
 
       let markersLayer = null;
 
+      let routeTrailLayer = null;
+
       let userMarker = null;
 
       let audioCtx = null;
+
+      let trailFetchController = null;
+
+      let lastTrailCacheKey = '';
 
 
 
@@ -2016,11 +2040,7 @@
 
           osc.stop(now + 0.25);
 
-        } catch (e) {
-
-          // Ignora se bloqueado pela multimídia
-
-        }
+        } catch (e) {}
 
       }
 
@@ -2193,8 +2213,6 @@
           window.speechSynthesis.speak(utterance);
 
 
-
-          // Em multimídias Android sem motor TTS funcional, o speak() às vezes não dispara onstart
 
           setTimeout(() => {
 
@@ -2410,55 +2428,15 @@
 
 
 
-      function reorderPendingFromCurrentLocation() {
+      function orderStopsByHaversine(pending, startLat, startLng) {
 
-        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+        let refLat = startLat;
 
-        if (pending.length <= 1) {
-
-          showBanner('Não há paradas pendentes suficientes para reordenar.', 'info');
-
-          return;
-
-        }
-
-
-
-        const activeStop = appState.stops.find((s) => s.id === appState.activeStopId) || pending[0];
-
-        let refLat = appState.userLocation ? appState.userLocation.lat : activeStop.lat;
-
-        let refLng = appState.userLocation ? appState.userLocation.lng : activeStop.lng;
-
-
-
-        if (typeof refLat !== 'number' || typeof refLng !== 'number') {
-
-          appState.sortMode = 'sequence';
-
-          appState.stops = buildStopsFromPackages(appState.rawPackages);
-
-          if (!appState.activeStopId || appState.deliveredStopIds.includes(appState.activeStopId)) {
-
-            const firstPending = appState.stops.find((s) => !appState.deliveredStopIds.includes(s.id));
-
-            appState.activeStopId = firstPending ? firstPending.id : (appState.stops[0] ? appState.stops[0].id : null);
-
-          }
-
-          renderAll(true);
-
-          showBanner('Sem coordenadas GPS na parada atual: paradas pendentes organizadas pela sequência.', 'warning');
-
-          return;
-
-        }
-
-
+        let refLng = startLng;
 
         const remaining = [...pending];
 
-        const orderedPending = [];
+        const ordered = [];
 
 
 
@@ -2490,7 +2468,7 @@
 
           const nextStop = remaining.shift();
 
-          orderedPending.push(nextStop);
+          ordered.push(nextStop);
 
           if (typeof nextStop.lat === 'number' && typeof nextStop.lng === 'number') {
 
@@ -2499,6 +2477,196 @@
             refLng = nextStop.lng;
 
           }
+
+        }
+
+        return ordered;
+
+      }
+
+
+
+      async function reorderPendingFromCurrentLocation() {
+
+        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+
+        if (pending.length <= 1) {
+
+          showBanner('Não há paradas pendentes suficientes para reordenar.', 'info');
+
+          return;
+
+        }
+
+
+
+        const activeStop = appState.stops.find((s) => s.id === appState.activeStopId) || pending[0];
+
+        let refLat = appState.userLocation
+
+          ? appState.userLocation.lat
+
+          : (appState.lastDeliveredLocation ? appState.lastDeliveredLocation.lat : activeStop.lat);
+
+        let refLng = appState.userLocation
+
+          ? appState.userLocation.lng
+
+          : (appState.lastDeliveredLocation ? appState.lastDeliveredLocation.lng : activeStop.lng);
+
+
+
+        if (typeof refLat !== 'number' || typeof refLng !== 'number') {
+
+          appState.sortMode = 'sequence';
+
+          appState.stops = buildStopsFromPackages(appState.rawPackages);
+
+          if (!appState.activeStopId || appState.deliveredStopIds.includes(appState.activeStopId)) {
+
+            const firstPending = appState.stops.find((s) => !appState.deliveredStopIds.includes(s.id));
+
+            appState.activeStopId = firstPending ? firstPending.id : (appState.stops[0] ? appState.stops[0].id : null);
+
+          }
+
+          renderAll(true);
+
+          showBanner('Sem coordenadas GPS na parada atual: paradas pendentes organizadas pela sequência.', 'warning');
+
+          return;
+
+        }
+
+
+
+        const btn = document.getElementById('reorderOsrmBtn');
+
+        const originalBtnText = btn ? btn.innerHTML : '🧭 Reordenar daqui';
+
+        if (btn) {
+
+          btn.disabled = true;
+
+          btn.innerHTML = '⏳ Calculando ruas...';
+
+        }
+
+
+
+        const withCoords = pending.filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number');
+
+        const withoutCoords = pending.filter((s) => typeof s.lat !== 'number' || typeof s.lng !== 'number');
+
+
+
+        let orderedPending = [];
+
+        let usedOsrm = false;
+
+        let totalMinutes = null;
+
+        let totalKm = null;
+
+
+
+        try {
+
+          if (withCoords.length >= 2 && withCoords.length <= 45) {
+
+            // OSRM Trip API: calcula a ordem ideal pelas ruas (mão única, retornos, tempo real) saindo do ponto 0
+
+            const coordsList = [`${refLng.toFixed(6)},${refLat.toFixed(6)}`];
+
+            withCoords.forEach((s) => {
+
+              coordsList.push(`${s.lng.toFixed(6)},${s.lat.toFixed(6)}`);
+
+            });
+
+
+
+            const tripUrl = `https://router.project-osrm.org/trip/v1/driving/${coordsList.join(';')}?source=first&roundtrip=false&overview=false`;
+
+            const controller = new AbortController();
+
+            const timeoutId = setTimeout(() => controller.abort(), 7000);
+
+
+
+            const resp = await fetch(tripUrl, { signal: controller.signal });
+
+            clearTimeout(timeoutId);
+
+
+
+            if (resp.ok) {
+
+              const data = await resp.json();
+
+              if (data && data.code === 'Ok' && Array.isArray(data.waypoints) && data.waypoints.length === withCoords.length + 1) {
+
+                const orderedStopsFromOsrm = new Array(withCoords.length);
+
+                for (let i = 1; i < data.waypoints.length; i++) {
+
+                  const wp = data.waypoints[i];
+
+                  const stopObj = withCoords[i - 1];
+
+                  if (wp && typeof wp.waypoint_index === 'number' && wp.waypoint_index >= 1) {
+
+                    orderedStopsFromOsrm[wp.waypoint_index - 1] = stopObj;
+
+                  }
+
+                }
+
+                const compactList = orderedStopsFromOsrm.filter(Boolean);
+
+                if (compactList.length === withCoords.length) {
+
+                  orderedPending = [...compactList, ...withoutCoords];
+
+                  usedOsrm = true;
+
+                  if (data.trips && data.trips[0]) {
+
+                    totalKm = (data.trips[0].distance / 1000).toFixed(1);
+
+                    totalMinutes = Math.max(1, Math.round(data.trips[0].duration / 60));
+
+                  }
+
+                }
+
+              }
+
+            }
+
+          }
+
+        } catch (err) {
+
+          // Fallback automático para Haversine se offline ou timeout
+
+        } finally {
+
+          if (btn) {
+
+            btn.disabled = false;
+
+            btn.innerHTML = originalBtnText;
+
+          }
+
+        }
+
+
+
+        if (!usedOsrm) {
+
+          orderedPending = orderStopsByHaversine(pending, refLat, refLng);
 
         }
 
@@ -2520,15 +2688,35 @@
 
         appState.activeStopId = orderedPending[0] ? orderedPending[0].id : (appState.stops[0] ? appState.stops[0].id : null);
 
+        lastTrailCacheKey = '';
+
         renderAll(true);
 
-        showBanner(
 
-          `Rota dinâmica aplicada: ${orderedPending.length} paradas pendentes ordenadas por proximidade a partir da posição atual.`,
 
-          'success'
+        if (usedOsrm) {
 
-        );
+          const extraInfo = totalKm && totalMinutes ? ` (~${totalKm} km • ${totalMinutes} min de percurso)` : '';
+
+          showBanner(
+
+            `Rota viária OSRM aplicada: ${orderedPending.length} paradas ordenadas pelo trajeto real das ruas${extraInfo}.`,
+
+            'success'
+
+          );
+
+        } else {
+
+          showBanner(
+
+            `Rota por proximidade aplicada (sem resposta do OSRM): ${orderedPending.length} paradas pendentes ordenadas.`,
+
+            'warning'
+
+          );
+
+        }
 
       }
 
@@ -2552,6 +2740,8 @@
 
             : (firstPending ? firstPending.id : (appState.stops[0] ? appState.stops[0].id : null));
 
+        lastTrailCacheKey = '';
+
         renderAll(true);
 
       }
@@ -2569,6 +2759,8 @@
           appState.activeStopId = visibleStops[0].id;
 
         }
+
+        lastTrailCacheKey = '';
 
         renderAll(true);
 
@@ -2608,6 +2800,8 @@
 
         appState.activeStopId = stopId;
 
+        lastTrailCacheKey = '';
+
         renderAll(true);
 
         centerMapOnActiveStop();
@@ -2642,6 +2836,40 @@
 
 
 
+        // Guarda exatamente o ponto onde esta entrega foi concluída (coordenada da parada ou GPS atual)
+
+        if (typeof stop.lat === 'number' && typeof stop.lng === 'number') {
+
+          appState.lastDeliveredLocation = {
+
+            lat: stop.lat,
+
+            lng: stop.lng,
+
+            stopNumber: stop.stopNumber,
+
+            address: stop.address
+
+          };
+
+        } else if (appState.userLocation) {
+
+          appState.lastDeliveredLocation = {
+
+            lat: appState.userLocation.lat,
+
+            lng: appState.userLocation.lng,
+
+            stopNumber: stop.stopNumber,
+
+            address: stop.address
+
+          };
+
+        }
+
+
+
         const nextPending = appState.stops.find(
 
           (s) =>
@@ -2662,6 +2890,8 @@
 
 
 
+        lastTrailCacheKey = '';
+
         renderAll(true);
 
         if (nextPending && appState.voiceEnabled) {
@@ -2681,6 +2911,8 @@
         delete appState.deliveredTimestamps[stopId];
 
         appState.activeStopId = stopId;
+
+        lastTrailCacheKey = '';
 
         renderAll(true);
 
@@ -3334,6 +3566,8 @@
 
 
 
+        routeTrailLayer = L.layerGroup().addTo(mapInstance);
+
         markersLayer = L.layerGroup().addTo(mapInstance);
 
 
@@ -3383,6 +3617,298 @@
         if (typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
 
           mapInstance.setView([activeStop.lat, activeStop.lng], 15, { animate: true });
+
+        }
+
+      }
+
+
+
+      function getTrailOriginPoint(activeStop) {
+
+        // Prioridade 1: ponto onde a última entrega foi concluída
+
+        if (appState.lastDeliveredLocation && typeof appState.lastDeliveredLocation.lat === 'number') {
+
+          return {
+
+            lat: appState.lastDeliveredLocation.lat,
+
+            lng: appState.lastDeliveredLocation.lng,
+
+            label: `Última entrega (#${appState.lastDeliveredLocation.stopNumber})`
+
+          };
+
+        }
+
+        // Prioridade 2: GPS atual do motorista
+
+        if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
+
+          return {
+
+            lat: appState.userLocation.lat,
+
+            lng: appState.userLocation.lng,
+
+            label: 'Sua posição GPS'
+
+          };
+
+        }
+
+        // Prioridade 3: parada imediatamente anterior na lista visível
+
+        const stops = getFilteredStops();
+
+        const idx = stops.findIndex((s) => s.id === activeStop.id);
+
+        if (idx > 0) {
+
+          const prev = stops[idx - 1];
+
+          if (typeof prev.lat === 'number' && typeof prev.lng === 'number') {
+
+            return {
+
+              lat: prev.lat,
+
+              lng: prev.lng,
+
+              label: `Parada #${prev.stopNumber}`
+
+            };
+
+          }
+
+        }
+
+        return null;
+
+      }
+
+
+
+      async function updateRedOsrmTrail(activeStop) {
+
+        if (!mapInstance || !routeTrailLayer || typeof L === 'undefined') return;
+
+        const trailBadge = document.getElementById('osrmTrailBadge');
+
+
+
+        if (!activeStop || typeof activeStop.lat !== 'number' || typeof activeStop.lng !== 'number') {
+
+          routeTrailLayer.clearLayers();
+
+          if (trailBadge) trailBadge.classList.add('hidden');
+
+          return;
+
+        }
+
+
+
+        const origin = getTrailOriginPoint(activeStop);
+
+        if (!origin || (Math.abs(origin.lat - activeStop.lat) < 0.00005 && Math.abs(origin.lng - activeStop.lng) < 0.00005)) {
+
+          routeTrailLayer.clearLayers();
+
+          if (trailBadge) trailBadge.classList.add('hidden');
+
+          return;
+
+        }
+
+
+
+        const cacheKey = `${origin.lat.toFixed(5)},${origin.lng.toFixed(5)}->${activeStop.lat.toFixed(5)},${activeStop.lng.toFixed(5)}`;
+
+        if (cacheKey === lastTrailCacheKey && routeTrailLayer.getLayers().length > 0) {
+
+          return;
+
+        }
+
+        lastTrailCacheKey = cacheKey;
+
+
+
+        if (trailFetchController) {
+
+          try { trailFetchController.abort(); } catch (e) {}
+
+        }
+
+        trailFetchController = new AbortController();
+
+
+
+        try {
+
+          const url = `https://router.project-osrm.org/route/v1/driving/${origin.lng.toFixed(6)},${origin.lat.toFixed(6)};${activeStop.lng.toFixed(6)},${activeStop.lat.toFixed(6)}?overview=full&geometries=geojson`;
+
+          const resp = await fetch(url, { signal: trailFetchController.signal });
+
+          if (!resp.ok) throw new Error('OSRM route unavailable');
+
+          const data = await resp.json();
+
+
+
+          if (!data || data.code !== 'Ok' || !data.routes || !data.routes[0] || !data.routes[0].geometry) {
+
+            throw new Error('Invalid OSRM route');
+
+          }
+
+
+
+          const route = data.routes[0];
+
+          const latLngs = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+
+
+
+          routeTrailLayer.clearLayers();
+
+
+
+          // Contorno branco sutil por baixo para destacar a linha vermelha sobre qualquer mapa
+
+          L.polyline(latLngs, {
+
+            color: '#ffffff',
+
+            weight: 8,
+
+            opacity: 0.85,
+
+            lineCap: 'round',
+
+            lineJoin: 'round'
+
+          }).addTo(routeTrailLayer);
+
+
+
+          // Linha vermelha principal do trajeto OSRM
+
+          const redLine = L.polyline(latLngs, {
+
+            color: '#ef4444',
+
+            weight: 5,
+
+            opacity: 0.95,
+
+            lineCap: 'round',
+
+            lineJoin: 'round'
+
+          }).addTo(routeTrailLayer);
+
+
+
+          // Marcador pequeno de origem da última entrega
+
+          L.circleMarker([origin.lat, origin.lng], {
+
+            radius: 6,
+
+            fillColor: '#10b981',
+
+            color: '#ffffff',
+
+            weight: 2,
+
+            fillOpacity: 1
+
+          }).addTo(routeTrailLayer);
+
+
+
+          if (trailBadge) {
+
+            const distText =
+
+              route.distance >= 1000
+
+                ? `${(route.distance / 1000).toFixed(1)} km`
+
+                : `${Math.round(route.distance)} m`;
+
+            const minText = Math.max(1, Math.round(route.duration / 60));
+
+            trailBadge.textContent = `🔴 Trajeto OSRM: ${distText} (~${minText} min)`;
+
+            trailBadge.classList.remove('hidden');
+
+          }
+
+
+
+          const trailBounds = redLine.getBounds();
+
+          if (trailBounds && trailBounds.isValid()) {
+
+            mapInstance.fitBounds(trailBounds, { padding: [38, 38], maxZoom: 16 });
+
+          }
+
+        } catch (err) {
+
+          if (err && err.name === 'AbortError') return;
+
+          // Fallback visual tracejado vermelho se estiver offline
+
+          routeTrailLayer.clearLayers();
+
+          L.polyline(
+
+            [
+
+              [origin.lat, origin.lng],
+
+              [activeStop.lat, activeStop.lng]
+
+            ],
+
+            {
+
+              color: '#ef4444',
+
+              weight: 4,
+
+              opacity: 0.85,
+
+              dashArray: '8, 8'
+
+            }
+
+          ).addTo(routeTrailLayer);
+
+
+
+          if (trailBadge) {
+
+            const straightDist = haversineMeters(origin.lat, origin.lng, activeStop.lat, activeStop.lng);
+
+            if (typeof straightDist === 'number') {
+
+              trailBadge.textContent = `🔴 Trecho: ${
+
+                straightDist >= 1000 ? `${(straightDist / 1000).toFixed(1)} km` : `${Math.round(straightDist)} m`
+
+              }`;
+
+              trailBadge.classList.remove('hidden');
+
+            }
+
+          }
 
         }
 
@@ -3484,6 +4010,8 @@
 
           mapInstance.setView([activeStop.lat, activeStop.lng], 15, { animate: false });
 
+          updateRedOsrmTrail(activeStop);
+
         } else if (bounds.length > 0) {
 
           mapInstance.fitBounds(bounds, { padding: [24, 24] });
@@ -3564,11 +4092,7 @@
 
           osc.stop(audioCtx.currentTime + durationSec);
 
-        } catch (err) {
-
-          // Ignora bloqueio de áudio
-
-        }
+        } catch (err) {}
 
       }
 
@@ -3948,6 +4472,8 @@
 
         appState.deliveredTimestamps = {};
 
+        appState.lastDeliveredLocation = null;
+
         appState.checkedPackages = {};
 
         appState.routeStartTime = Date.now();
@@ -3957,6 +4483,8 @@
         appState.stops = buildStopsFromPackages(appState.rawPackages);
 
         appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+
+        lastTrailCacheKey = '';
 
 
 
@@ -3982,6 +4510,8 @@
 
         appState.deliveredTimestamps = {};
 
+        appState.lastDeliveredLocation = null;
+
         appState.checkedPackages = {};
 
         appState.routeStartTime = Date.now();
@@ -3991,6 +4521,8 @@
         appState.stops = buildStopsFromPackages(appState.rawPackages);
 
         appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+
+        lastTrailCacheKey = '';
 
         renderAll(true);
 
@@ -4600,11 +5132,7 @@
 
           }
 
-        } catch (err) {
-
-          // Ignora se bloqueado pelo navegador
-
-        }
+        } catch (err) {}
 
       }
 
@@ -4616,6 +5144,8 @@
 
         appState.deliveredTimestamps = {};
 
+        appState.lastDeliveredLocation = null;
+
         appState.checkedPackages = {};
 
         appState.routeStartTime = Date.now();
@@ -4625,6 +5155,8 @@
         appState.stops = buildStopsFromPackages(appState.rawPackages);
 
         appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+
+        lastTrailCacheKey = '';
 
         renderAll(true);
 
