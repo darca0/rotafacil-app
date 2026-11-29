@@ -804,6 +804,8 @@
 
       .bg-blue-600 { background-color: #2563eb; }
 
+      .bg-sky-100 { background-color: #e0f2fe; }
+
       .bg-sky-500 { background-color: #0ea5e9; }
 
       .bg-rose-50 { background-color: #fff1f2; }
@@ -841,6 +843,8 @@
       .text-emerald-800 { color: #065f46; }
 
       .text-blue-600 { color: #2563eb; }
+
+      .text-sky-800 { color: #075985; }
 
       .text-rose-700 { color: #be123c; }
 
@@ -2726,7 +2730,7 @@
 
             code,
 
-            recipient: recipient || stop.recipient || 'Destinatário',
+            recipient: recipient || stop.recipient || '',
 
             seq
 
@@ -2771,6 +2775,76 @@
 
 
         return stopsList;
+
+      }
+
+
+
+      function moveStopToEdge(stopId, position) {
+
+        const idx = appState.stops.findIndex((s) => s.id === stopId);
+
+        if (idx === -1) return;
+
+
+
+        const targetStop = appState.stops[idx];
+
+        const remainingStops = appState.stops.filter((s) => s.id !== stopId);
+
+
+
+        let reordered = [];
+
+        if (position === 'first') {
+
+          const delivered = remainingStops.filter((s) => appState.deliveredStopIds.includes(s.id));
+
+          const pending = remainingStops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+
+          reordered = [...delivered, targetStop, ...pending];
+
+          appState.activeStopId = targetStop.id;
+
+        } else {
+
+          reordered = [...remainingStops, targetStop];
+
+          if (appState.activeStopId === targetStop.id) {
+
+            const nextPending = reordered.find((s) => !appState.deliveredStopIds.includes(s.id));
+
+            if (nextPending) appState.activeStopId = nextPending.id;
+
+          }
+
+        }
+
+
+
+        appState.stops = reordered.map((s, i) => ({
+
+          ...s,
+
+          stopNumber: i + 1
+
+        }));
+
+        lastTrailCacheKey = '';
+
+        renderAll(true);
+
+        showBanner(
+
+          position === 'first'
+
+            ? `⏫ "${targetStop.address}" puxada para a 1ª parada pendente!`
+
+            : `⏭️ "${targetStop.address}" enviada para a última parada da rota!`,
+
+          'info'
+
+        );
 
       }
 
@@ -3884,15 +3958,59 @@
 
 
 
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
+            <div class="flex items-center gap-1.5 flex-wrap">
 
-              isDelivered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
+              ${
 
-            }">
+                !isDelivered
 
-              ${isDelivered ? '✅ Entregue' : '⏳ Pendente'}
+                  ? `<button
 
-            </span>
+                      type="button"
+
+                      onclick="moveStopToEdge('${stop.id}', 'first')"
+
+                      class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-800 cursor-pointer"
+
+                      title="Colocar como 1ª parada pendente"
+
+                    >
+
+                      ⏫ 1ª
+
+                    </button>
+
+                    <button
+
+                      type="button"
+
+                      onclick="moveStopToEdge('${stop.id}', 'last')"
+
+                      class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+
+                      title="Jogar parada distante para o final da rota"
+
+                    >
+
+                      ⏭️ Última
+
+                    </button>`
+
+                  : ''
+
+              }
+
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
+
+                isDelivered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
+
+              }">
+
+                ${isDelivered ? '✅ Entregue' : '⏳ Pendente'}
+
+              </span>
+
+            </div>
 
           </div>
 
@@ -3906,9 +4024,9 @@
 
           <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
 
-            Destinatário: <strong class="text-slate-800">${escapeHtml(stop.recipient || 'Não informado')}</strong>
+            ${stop.recipient ? `Destinatário: <strong class="text-slate-800">${escapeHtml(stop.recipient)}</strong> • ` : ''}
 
-            ${stop.city ? ` • ${escapeHtml(stop.city)}` : ''}
+            Seq. Planilha: <strong>#${stop.minSeq}</strong>${stop.city ? ` • ${escapeHtml(stop.city)}` : ''}
 
           </p>
 
@@ -4164,7 +4282,7 @@
 
                       <strong style="color: ${stop.color.text};">${escapeHtml(stop.neighborhood)}</strong>
 
-                      ${stop.recipient ? ` • ${escapeHtml(stop.recipient)}` : ''}
+                      ${stop.recipient ? ` • ${escapeHtml(stop.recipient)}` : ` • Seq #${stop.minSeq}`}
 
                     </p>
 
@@ -4192,19 +4310,55 @@
 
                     !isDelivered
 
-                      ? `<button
+                      ? `<div class="flex items-center gap-1">
 
-                          type="button"
+                          <button
 
-                          onclick="event.stopPropagation(); markStopDelivered('${stop.id}');"
+                            type="button"
 
-                          class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                            onclick="event.stopPropagation(); moveStopToEdge('${stop.id}', 'first');"
 
-                        >
+                            class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 cursor-pointer"
 
-                          OK
+                            title="Puxar para 1ª parada"
 
-                        </button>`
+                          >
+
+                            ⏫1ª
+
+                          </button>
+
+                          <button
+
+                            type="button"
+
+                            onclick="event.stopPropagation(); moveStopToEdge('${stop.id}', 'last');"
+
+                            class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer"
+
+                            title="Jogar para última parada"
+
+                          >
+
+                            ⏭️Fim
+
+                          </button>
+
+                          <button
+
+                            type="button"
+
+                            onclick="event.stopPropagation(); markStopDelivered('${stop.id}');"
+
+                            class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+
+                          >
+
+                            OK
+
+                          </button>
+
+                        </div>`
 
                       : ''
 
@@ -5052,7 +5206,7 @@
 
           const n = normalizeText(l);
 
-          return n.includes('parada') || n.includes('codigo') || n.includes('endereco');
+          return n.includes('parada') || n.includes('sequence') || n.includes('codigo') || n.includes('spx tn') || n.includes('endereco') || n.includes('destination address');
 
         });
 
@@ -5146,19 +5300,19 @@
 
           const seqRaw = parseNumberOrNull(
 
-            findVal(['parada', 'seq', 'ordem', 'stop', 'sequencia'])
+            findVal(['sequence', 'parada', 'seq', 'ordem', 'stop', 'sequencia'])
 
           );
 
           const code =
 
-            findVal(['codigo', 'pacote', 'rastreio', 'tracking', 'etiqueta', 'br', 'id']) ||
+            findVal(['spx tn', 'codigo', 'pacote', 'rastreio', 'tracking', 'etiqueta', 'br', 'id']) ||
 
             `PCT-${index + 1}`;
 
           const address =
 
-            findVal(['endereco', 'logradouro', 'rua', 'address', 'destino']) ||
+            findVal(['destination address', 'endereco', 'logradouro', 'rua', 'address', 'destino']) ||
 
             `Endereço Linha ${index + 1}`;
 
@@ -5168,11 +5322,11 @@
 
           const recipient = findVal(['destinatario', 'cliente', 'nome', 'recipient']) || '';
 
-          const city = findVal(['cidade', 'municipio', 'city']) || '';
+          const city = findVal(['city', 'cidade', 'municipio']) || '';
 
-          const lat = parseNumberOrNull(findVal(['lat', 'latitude']));
+          const lat = parseNumberOrNull(findVal(['latitude', 'lat']));
 
-          const lng = parseNumberOrNull(findVal(['lng', 'lon', 'longitude']));
+          const lng = parseNumberOrNull(findVal(['longitude', 'lng', 'lon']));
 
 
 
