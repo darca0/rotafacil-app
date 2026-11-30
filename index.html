@@ -555,6 +555,17 @@
         position: relative;
         z-index: 1;
         background-color: #e2e8f0;
+        touch-action: pan-x pan-y pinch-zoom !important;
+        -ms-touch-action: pan-x pan-y pinch-zoom !important;
+      }
+
+      #map .leaflet-container,
+      .leaflet-pane,
+      .leaflet-map-pane,
+      .leaflet-tile-pane {
+        max-width: none !important;
+        touch-action: pan-x pan-y pinch-zoom !important;
+        -ms-touch-action: pan-x pan-y pinch-zoom !important;
       }
 
       #map .leaflet-container,
@@ -1243,8 +1254,8 @@
       let audioCtx = null;
       let qrScannerInstance = null;
       let isDraggingTrailDot = false;
-
-      function loadSavedBase() {
+      let userInteractingWithMap = false;
+      let lastMapGestureEndedAt = 0;
         try {
           const saved = localStorage.getItem('rotafacil_base_location_v1');
           if (saved) {
@@ -2297,28 +2308,70 @@
         const mapContainer = document.getElementById('map');
         if (!mapContainer || mapInstance) return;
 
-        mapInstance = L.map('map', { zoomControl: true }).setView([-22.7065, -47.6525], 14);
+        mapInstance = L.map('map', {
+          zoomControl: true,
+          tap: false,
+          bounceAtZoomLimits: false
+        }).setView([-22.7065, -47.6525], 14);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '&copy; OpenStreetMap',
           maxZoom: 19
         }).addTo(mapInstance);
+
+        mapInstance.on('movestart zoomstart', function () {
+          userInteractingWithMap = true;
+        });
+
+        mapInstance.on('moveend zoomend', function () {
+          userInteractingWithMap = false;
+          lastMapGestureEndedAt = Date.now();
+        });
+
+        const mapDomEl = mapInstance.getContainer();
+        if (mapDomEl) {
+          mapDomEl.addEventListener(
+            'touchstart',
+            function (ev) {
+              if (ev.touches && ev.touches.length >= 2) {
+                userInteractingWithMap = true;
+              }
+            },
+            { passive: true }
+          );
+          mapDomEl.addEventListener(
+            'touchend',
+            function (ev) {
+              if (!ev.touches || ev.touches.length < 2) {
+                userInteractingWithMap = false;
+                lastMapGestureEndedAt = Date.now();
+              }
+            },
+            { passive: true }
+          );
+        }
 
         trailLayer = L.layerGroup().addTo(mapInstance);
         markersLayer = L.layerGroup().addTo(mapInstance);
 
         [150, 500, 1200, 2500].forEach((delay) => {
           setTimeout(() => {
-            if (mapInstance) mapInstance.invalidateSize({ animate: false });
+            if (mapInstance && !userInteractingWithMap) {
+              mapInstance.invalidateSize({ animate: false });
+            }
           }, delay);
         });
 
         window.addEventListener('resize', () => {
-          if (mapInstance) mapInstance.invalidateSize({ animate: false });
+          if (mapInstance && !userInteractingWithMap) {
+            mapInstance.invalidateSize({ animate: false });
+          }
         });
 
         if (typeof ResizeObserver !== 'undefined') {
           const ro = new ResizeObserver(() => {
-            if (mapInstance) mapInstance.invalidateSize({ animate: false });
+            if (mapInstance && !userInteractingWithMap && Date.now() - lastMapGestureEndedAt > 400) {
+              mapInstance.invalidateSize({ animate: false });
+            }
           });
           ro.observe(mapContainer);
         }
@@ -2332,7 +2385,7 @@
         }
       }
 
-      function renderMapMarkers() {
+      function renderMapMarkers(shouldRecenter = true) {
         if (!mapInstance || !markersLayer || typeof L === 'undefined') return;
         if (isDraggingTrailDot) return;
         markersLayer.clearLayers();
@@ -2387,12 +2440,17 @@
           bounds.push([appState.userLocation.lat, appState.userLocation.lng]);
         }
 
-        mapInstance.invalidateSize({ animate: false });
+        const recentlyGestured = userInteractingWithMap || Date.now() - lastMapGestureEndedAt < 600;
+        if (!recentlyGestured) {
+          mapInstance.invalidateSize({ animate: false });
+        }
 
-        if (activeStop && typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
-          mapInstance.setView([activeStop.lat, activeStop.lng], 15, { animate: false });
-        } else if (bounds.length > 0) {
-          mapInstance.fitBounds(bounds, { padding: [24, 24] });
+        if (shouldRecenter && !recentlyGestured) {
+          if (activeStop && typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
+            mapInstance.setView([activeStop.lat, activeStop.lng], 15, { animate: false });
+          } else if (bounds.length > 0) {
+            mapInstance.fitBounds(bounds, { padding: [24, 24] });
+          }
         }
 
         renderTrailOnMap();
@@ -2486,7 +2544,7 @@
               lat: pos.coords.latitude,
               lng: pos.coords.longitude
             };
-            renderMapMarkers();
+            renderMapMarkers(false);
             renderActiveStopCard();
             refreshActiveTrail(appState.userLocation);
 
@@ -3156,7 +3214,7 @@
         renderActiveStopCard();
         renderStopsList();
         if (shouldUpdateMap) {
-          renderMapMarkers();
+          renderMapMarkers(shouldUpdateMap);
         }
       }
 
