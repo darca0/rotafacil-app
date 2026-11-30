@@ -1256,6 +1256,8 @@
       let isDraggingTrailDot = false;
       let userInteractingWithMap = false;
       let lastMapGestureEndedAt = 0;
+
+      function loadSavedBase() {
         try {
           const saved = localStorage.getItem('rotafacil_base_location_v1');
           if (saved) {
