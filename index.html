@@ -48,6 +48,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
     <link
 
       rel="stylesheet"
@@ -1030,7 +1032,7 @@
 
 
 
-      #baseModal.hidden, #homeBaseModal.hidden, #feedbackBanner.hidden, #printableLabelsArea.hidden, .hidden {
+      #baseModal.hidden, #homeBaseModal.hidden, #scannerModal.hidden, #feedbackBanner.hidden, #printableLabelsArea.hidden, .hidden {
 
         display: none !important;
 
@@ -1038,7 +1040,7 @@
 
 
 
-      #baseModal, #homeBaseModal {
+      #baseModal, #homeBaseModal, #scannerModal {
 
         position: fixed;
 
@@ -1052,7 +1054,7 @@
 
         z-index: 50;
 
-        background: rgba(2, 6, 23, 0.75);
+        background: rgba(2, 6, 23, 0.78);
 
         display: flex;
 
@@ -1066,7 +1068,7 @@
 
 
 
-      #baseModal > div, #homeBaseModal > div {
+      #baseModal > div, #homeBaseModal > div, #scannerModal > div {
 
         background: #ffffff;
 
@@ -1076,7 +1078,7 @@
 
         width: 100%;
 
-        max-height: 90vh;
+        max-height: 92vh;
 
         display: flex;
 
@@ -1091,6 +1093,14 @@
       #homeBaseModal > div {
 
         max-width: 480px;
+
+      }
+
+
+
+      #scannerModal > div {
+
+        max-width: 560px;
 
       }
 
@@ -1552,6 +1562,26 @@
 
               type="button"
 
+              onclick="openBaseScannerModal()"
+
+              class="flex items-center gap-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+
+              title="Bipar pacotes pela câmera na base e ver cor/posição inversa"
+
+            >
+
+              <span>📷</span>
+
+              <span class="hidden sm:inline">Bipar</span>
+
+            </button>
+
+
+
+            <button
+
+              type="button"
+
               onclick="openBaseSeparationModal()"
 
               class="flex items-center gap-1 bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"
@@ -1972,6 +2002,98 @@
 
 
 
+    <!-- Modal Bipagem na Base por Câmera / QR Code + Ordem Inversa (LIFO) + Nome do Dono -->
+
+    <div id="scannerModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 flex items-center justify-center p-3 sm:p-6">
+
+      <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden">
+
+        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2">
+
+          <div>
+
+            <h3 class="font-extrabold text-sm sm:text-base">📷 Bipagem na Base (Cor &amp; Ordem Inversa)</h3>
+
+            <p id="scannerStatsSubtitle" class="text-[11px] text-slate-300">0/0 bipados • Último entra no fundo, 1ª parada fica no topo</p>
+
+          </div>
+
+          <button
+
+            type="button"
+
+            onclick="closeBaseScannerModal()"
+
+            class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer"
+
+          >
+
+            ✕ Fechar
+
+          </button>
+
+        </div>
+
+
+
+        <div class="p-4 overflow-y-auto space-y-3">
+
+          <div id="qrReaderViewport" class="w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800 min-h-[210px]"></div>
+
+
+
+          <div class="flex gap-2">
+
+            <input
+
+              id="manualScanCodeInput"
+
+              type="text"
+
+              placeholder="Bipar ou digitar SPX / finais (ex: 011BR)"
+
+              onkeydown="if(event.key==='Enter'){handleManualScanSubmit();}"
+
+              class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold text-slate-900"
+
+            />
+
+            <button
+
+              type="button"
+
+              onclick="handleManualScanSubmit()"
+
+              class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-xs cursor-pointer shrink-0"
+
+            >
+
+              Ler
+
+            </button>
+
+          </div>
+
+
+
+          <div id="lastScannedResultBox" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+
+            <div class="text-xs text-slate-500 text-center py-2">
+
+              Aponte a câmera para o QR Code / código de barras do pacote ou digite o código acima.
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
     <!-- Modal Separação na Base e Etiquetas A4 -->
 
     <div id="baseModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
@@ -2318,6 +2440,10 @@
 
         checkedPackages: {},
 
+        scannedCodes: {},
+
+        lastScannedInfo: null,
+
         a4Preset: 'a4-14',
 
         phoneSimActive: false,
@@ -2353,6 +2479,12 @@
       let trailFetchController = null;
 
       let lastTrailCacheKey = '';
+
+      let qrScannerInstance = null;
+
+      let lastScanCooldownCode = '';
+
+      let lastScanCooldownAt = 0;
 
 
 
@@ -2624,6 +2756,48 @@
 
 
 
+      function speakText(text) {
+
+        if (!appState.voiceEnabled || !text) return;
+
+        if (!('speechSynthesis' in window)) {
+
+          playFallbackChime();
+
+          return;
+
+        }
+
+        try {
+
+          window.speechSynthesis.cancel();
+
+          const utt = new SpeechSynthesisUtterance(text);
+
+          utt.lang = 'pt-BR';
+
+          utt.rate = 1.08;
+
+          const voices = window.speechSynthesis.getVoices();
+
+          const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) ||
+
+                          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
+
+          if (ptVoice) utt.voice = ptVoice;
+
+          window.speechSynthesis.speak(utt);
+
+        } catch (e) {
+
+          playFallbackChime();
+
+        }
+
+      }
+
+
+
       function speakStopDetails(stop) {
 
         if (!stop) return;
@@ -2735,6 +2909,588 @@
           triggerVisualAndChimeFallback(stop, 'Aviso visual/sonoro ativo');
 
         }
+
+      }
+
+
+
+      // --- Bipagem na Base por Câmera / QR Code + Ordem Inversa (LIFO) + Nome do Dono ---
+
+      function updateScannerStatsSubtitle() {
+
+        const sub = document.getElementById('scannerStatsSubtitle');
+
+        if (!sub) return;
+
+        const totalPkgs = appState.rawPackages.length;
+
+        const scannedCount = Object.keys(appState.scannedCodes).length;
+
+        sub.textContent = `${scannedCount}/${totalPkgs} bipados • Último entra no fundo, 1ª parada fica no topo`;
+
+      }
+
+
+
+      function computeLifoPositionForStop(stop) {
+
+        const sameNbStops = appState.stops.filter((s) => s.neighborhood === stop.neighborhood);
+
+        const totalInBag = sameNbStops.length;
+
+        const posFromStart = sameNbStops.findIndex((s) => s.id === stop.id) + 1;
+
+
+
+        if (totalInBag <= 1) {
+
+          return {
+
+            lifoIndex: 1,
+
+            totalInBag: 1,
+
+            positionLabel: 'ÚNICO DO BAIRRO (1/1)',
+
+            speechPosition: 'único pacote deste bairro'
+
+          };
+
+        }
+
+
+
+        if (posFromStart === totalInBag) {
+
+          return {
+
+            lifoIndex: 1,
+
+            totalInBag,
+
+            positionLabel: `1º NO FUNDO DA CAIXA (Parada ${posFromStart}/${totalInBag})`,
+
+            speechPosition: 'primeiro no fundo da caixa'
+
+          };
+
+        }
+
+
+
+        if (posFromStart === 1) {
+
+          return {
+
+            lifoIndex: totalInBag,
+
+            totalInBag,
+
+            positionLabel: `ÚLTIMO NO TOPO • SAI 1º (Parada 1/${totalInBag})`,
+
+            speechPosition: 'por cima no topo, primeira entrega'
+
+          };
+
+        }
+
+
+
+        return {
+
+          lifoIndex: totalInBag - posFromStart + 1,
+
+          totalInBag,
+
+          positionLabel: `MEIO DA CAIXA • Parada ${posFromStart} de ${totalInBag}`,
+
+          speechPosition: `no meio da caixa, parada ${posFromStart} de ${totalInBag}`
+
+        };
+
+      }
+
+
+
+      function renderLastScannedResultBox() {
+
+        const box = document.getElementById('lastScannedResultBox');
+
+        if (!box) return;
+
+        const info = appState.lastScannedInfo;
+
+        if (!info) {
+
+          box.innerHTML = `<div class="text-xs text-slate-500 text-center py-2">Aponte a câmera para o QR Code / código de barras do pacote ou digite o código acima.</div>`;
+
+          return;
+
+        }
+
+
+
+        if (!info.found) {
+
+          box.innerHTML = `
+
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
+
+              ⚠️ Código <strong>${escapeHtml(info.rawCode)}</strong> não encontrado no romaneio carregado.
+
+            </div>
+
+          `;
+
+          return;
+
+        }
+
+
+
+        const { stop, pkg, lifo, bagName, currentRecipient } = info;
+
+        box.innerHTML = `
+
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+
+            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white" style="background-color: ${stop.color.hex};">
+
+              ${escapeHtml(bagName)}
+
+            </span>
+
+            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-900 text-amber-300">
+
+              Parada #${stop.stopNumber}
+
+            </span>
+
+          </div>
+
+
+
+          <div class="p-3 rounded-xl border-2 text-center" style="background-color: ${stop.color.bg}; border-color: ${stop.color.border}; color: ${stop.color.text};">
+
+            <div class="text-xs font-extrabold uppercase tracking-wide">Posição Inversa na Sacola/Caixa</div>
+
+            <div class="text-base font-extrabold mt-0.5">${escapeHtml(lifo.positionLabel)}</div>
+
+            <div class="text-[11px] font-mono mt-1">Código: ${escapeHtml(pkg.code)}</div>
+
+          </div>
+
+
+
+          <div class="text-xs text-slate-700">
+
+            <strong>Endereço:</strong> ${escapeHtml(stop.address)} (${escapeHtml(stop.neighborhood)})
+
+          </div>
+
+
+
+          <div class="pt-1 border-t border-slate-200">
+
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">
+
+              Nome do dono / destinatário (salva na lista de entregas)
+
+            </label>
+
+            <div class="flex gap-1.5">
+
+              <input
+
+                id="scannedRecipientInput"
+
+                type="text"
+
+                value="${escapeHtml(currentRecipient || '')}"
+
+                placeholder="Ex: Maria Silva (ou toque no microfone)"
+
+                class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900 bg-white"
+
+              />
+
+              <button
+
+                type="button"
+
+                onclick="dictateScannedRecipientName()"
+
+                class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer shrink-0"
+
+                title="Falar nome por voz"
+
+              >
+
+                🎤
+
+              </button>
+
+              <button
+
+                type="button"
+
+                onclick="saveScannedRecipientName()"
+
+                class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer shrink-0"
+
+              >
+
+                Salvar Nome
+
+              </button>
+
+            </div>
+
+          </div>
+
+        `;
+
+      }
+
+
+
+      function saveScannedRecipientName() {
+
+        const info = appState.lastScannedInfo;
+
+        const input = document.getElementById('scannedRecipientInput');
+
+        if (!info || !info.found || !input) return;
+
+
+
+        const cleanName = input.value.trim();
+
+        info.pkg.recipient = cleanName;
+
+        info.currentRecipient = cleanName;
+
+
+
+        const rawMatch = appState.rawPackages.find((r) => r.code === info.pkg.code);
+
+        if (rawMatch) rawMatch.recipient = cleanName;
+
+
+
+        const stopObj = appState.stops.find((s) => s.id === info.stop.id);
+
+        if (stopObj) {
+
+          const allHaveName = stopObj.packages.every((p) => p.recipient && p.recipient.trim() !== '');
+
+          if (!stopObj.recipient || allHaveName) {
+
+            stopObj.recipient = cleanName;
+
+          }
+
+        }
+
+
+
+        renderActiveStopCard();
+
+        renderStopsList();
+
+        renderLastScannedResultBox();
+
+        showBanner(
+
+          cleanName
+
+            ? `Nome "${cleanName}" salvo na Parada #${info.stop.stopNumber} (${info.pkg.code}).`
+
+            : `Nome do destinatário removido na Parada #${info.stop.stopNumber}.`,
+
+          'success'
+
+        );
+
+      }
+
+
+
+      function dictateScannedRecipientName() {
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRec) {
+
+          showBanner('Ditagem por voz não disponível neste navegador; digite o nome no campo.', 'info');
+
+          return;
+
+        }
+
+        try {
+
+          const rec = new SpeechRec();
+
+          rec.lang = 'pt-BR';
+
+          rec.interimResults = false;
+
+          rec.maxAlternatives = 1;
+
+          rec.onresult = function (ev) {
+
+            const spoken = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+
+            const input = document.getElementById('scannedRecipientInput');
+
+            if (input && spoken) {
+
+              input.value = spoken.trim();
+
+              saveScannedRecipientName();
+
+            }
+
+          };
+
+          rec.onerror = function () {
+
+            showBanner('Não deu para ouvir o nome; tente falar novamente ou digitar.', 'warning');
+
+          };
+
+          rec.start();
+
+          showBanner('🎤 Ouvindo o nome do dono do pacote...', 'info');
+
+        } catch (e) {
+
+          showBanner('Não foi possível iniciar o microfone.', 'warning');
+
+        }
+
+      }
+
+
+
+      function processScannedPackageCode(rawCodeInput) {
+
+        const cleaned = String(rawCodeInput || '').trim();
+
+        if (!cleaned) return;
+
+
+
+        const now = Date.now();
+
+        if (cleaned === lastScanCooldownCode && now - lastScanCooldownAt < 1800) {
+
+          return;
+
+        }
+
+        lastScanCooldownCode = cleaned;
+
+        lastScanCooldownAt = now;
+
+
+
+        const normCode = normalizeText(cleaned);
+
+        let matchedStop = null;
+
+        let matchedPkg = null;
+
+
+
+        for (const stop of appState.stops) {
+
+          const foundPkg = stop.packages.find((p) => {
+
+            const pNorm = normalizeText(p.code);
+
+            return pNorm === normCode || pNorm.includes(normCode) || pNorm.endsWith(normCode);
+
+          });
+
+          if (foundPkg) {
+
+            matchedStop = stop;
+
+            matchedPkg = foundPkg;
+
+            break;
+
+          }
+
+        }
+
+
+
+        if (!matchedStop || !matchedPkg) {
+
+          appState.lastScannedInfo = { found: false, rawCode: cleaned };
+
+          playFallbackChime();
+
+          renderLastScannedResultBox();
+
+          return;
+
+        }
+
+
+
+        appState.scannedCodes[matchedPkg.uid] = true;
+
+        appState.checkedPackages[matchedPkg.uid] = true;
+
+        updateScannerStatsSubtitle();
+
+
+
+        const lifo = computeLifoPositionForStop(matchedStop);
+
+        const bagName = appState.boxLabels[matchedStop.neighborhood] || `Sacola ${matchedStop.color.name.trim()} • ${matchedStop.neighborhood}`;
+
+        const currentRecipient = matchedPkg.recipient || matchedStop.recipient || '';
+
+
+
+        appState.lastScannedInfo = {
+
+          found: true,
+
+          stop: matchedStop,
+
+          pkg: matchedPkg,
+
+          lifo,
+
+          bagName,
+
+          currentRecipient
+
+        };
+
+
+
+        playFallbackChime();
+
+        speakText(`${bagName}, ${lifo.speechPosition}. Parada ${matchedStop.stopNumber}.`);
+
+        renderLastScannedResultBox();
+
+        renderStopsList();
+
+      }
+
+
+
+      function handleManualScanSubmit() {
+
+        const input = document.getElementById('manualScanCodeInput');
+
+        if (!input) return;
+
+        const val = input.value.trim();
+
+        if (!val) return;
+
+        processScannedPackageCode(val);
+
+        input.value = '';
+
+      }
+
+
+
+      async function startQrCameraScanner() {
+
+        if (typeof Html5Qrcode === 'undefined') {
+
+          showBanner('Leitor de câmera indisponível; use o campo de digitação rápida.', 'warning');
+
+          return;
+
+        }
+
+        try {
+
+          if (!qrScannerInstance) {
+
+            qrScannerInstance = new Html5Qrcode('qrReaderViewport');
+
+          }
+
+          await qrScannerInstance.start(
+
+            { facingMode: 'environment' },
+
+            { fps: 10, qrbox: { width: 220, height: 140 } },
+
+            (decodedText) => {
+
+              processScannedPackageCode(decodedText);
+
+            },
+
+            () => {}
+
+          );
+
+        } catch (err) {
+
+          showBanner('Câmera não iniciada (verifique permissão HTTPS). Você pode digitar/bipar no campo abaixo.', 'warning');
+
+        }
+
+      }
+
+
+
+      async function stopQrCameraScanner() {
+
+        if (qrScannerInstance && qrScannerInstance.isScanning) {
+
+          try {
+
+            await qrScannerInstance.stop();
+
+          } catch (e) {}
+
+        }
+
+      }
+
+
+
+      function openBaseScannerModal() {
+
+        const modal = document.getElementById('scannerModal');
+
+        if (!modal) return;
+
+        updateScannerStatsSubtitle();
+
+        renderLastScannedResultBox();
+
+        modal.classList.remove('hidden');
+
+        startQrCameraScanner();
+
+      }
+
+
+
+      function closeBaseScannerModal() {
+
+        const modal = document.getElementById('scannerModal');
+
+        if (modal) modal.classList.add('hidden');
+
+        stopQrCameraScanner();
 
       }
 
@@ -2884,7 +3640,7 @@
 
             code,
 
-            recipient: recipient || stop.recipient || '',
+            recipient: recipient || '',
 
             seq
 
@@ -4078,6 +4834,12 @@
 
 
 
+        const pkgRecipients = stop.packages.map((p) => p.recipient).filter(Boolean);
+
+        const displayRecipient = pkgRecipients.length > 0 ? Array.from(new Set(pkgRecipients)).join(' / ') : stop.recipient;
+
+
+
         const codesHtml = stop.packages
 
           .map((p) => {
@@ -4089,6 +4851,8 @@
               <span>${escapeHtml(p.code)}</span>
 
               <span class="px-1 rounded bg-amber-200 text-slate-950 font-extrabold">#${escapeHtml(last4)}</span>
+
+              ${p.recipient ? `<span class="font-sans text-[11px] text-slate-700">• ${escapeHtml(p.recipient)}</span>` : ''}
 
             </span>`;
 
@@ -4162,7 +4926,7 @@
 
           <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
 
-            ${stop.recipient ? `Destinatário: <strong class="text-slate-800">${escapeHtml(stop.recipient)}</strong> • ` : ''}
+            ${displayRecipient ? `Destinatário: <strong class="text-slate-800">${escapeHtml(displayRecipient)}</strong> • ` : ''}
 
             Seq. Planilha: <strong>#${stop.minSeq}</strong>${stop.city ? ` • ${escapeHtml(stop.city)}` : ''}
 
@@ -4368,6 +5132,10 @@
 
             const last4List = stop.packages.map((p) => String(p.code).slice(-4)).join(', ');
 
+            const pkgNames = stop.packages.map((p) => p.recipient).filter(Boolean);
+
+            const listRecipient = pkgNames.length > 0 ? Array.from(new Set(pkgNames)).join(' / ') : stop.recipient;
+
 
 
             return `
@@ -4420,7 +5188,7 @@
 
                       <strong style="color: ${stop.color.text};">${escapeHtml(stop.neighborhood)}</strong>
 
-                      ${stop.recipient ? ` • ${escapeHtml(stop.recipient)}` : ` • Seq #${stop.minSeq}`}
+                      ${listRecipient ? ` • <strong class="text-slate-700">${escapeHtml(listRecipient)}</strong>` : ` • Seq #${stop.minSeq}`}
 
                     </p>
 
@@ -4723,8 +5491,6 @@
         const stopCoord = [activeStop.lat, activeStop.lng];
 
 
-
-        // Desloca 22px para a direita do centro do pino em qualquer zoom/tela (celular, tablet ou PC), nunca cobrindo o número
 
         const handleIcon = L.divIcon({
 
@@ -5624,6 +6390,10 @@
 
         appState.checkedPackages = {};
 
+        appState.scannedCodes = {};
+
+        appState.lastScannedInfo = null;
+
         appState.routeStartTime = Date.now();
 
         appState.selectedNeighborhood = 'ALL';
@@ -5663,6 +6433,10 @@
         appState.activeOriginMode = 'auto';
 
         appState.checkedPackages = {};
+
+        appState.scannedCodes = {};
+
+        appState.lastScannedInfo = null;
 
         appState.routeStartTime = Date.now();
 
@@ -5899,6 +6673,8 @@
                     <span class="font-bold text-slate-700">#${stop.stopNumber}</span>
 
                     <span class="truncate text-slate-800">${escapeHtml(stop.address)}</span>
+
+                    ${pkg.recipient ? `<span class="text-[11px] text-slate-500 truncate">(${escapeHtml(pkg.recipient)})</span>` : ''}
 
                   </div>
 
@@ -6299,6 +7075,10 @@
         appState.activeOriginMode = 'auto';
 
         appState.checkedPackages = {};
+
+        appState.scannedCodes = {};
+
+        appState.lastScannedInfo = null;
 
         appState.routeStartTime = Date.now();
 
