@@ -324,7 +324,7 @@
 
         flex-direction: column;
 
-        gap: 8px;
+        gap: 6px;
 
         font-size: 12px;
 
@@ -354,7 +354,7 @@
 
         grid-template-columns: repeat(4, minmax(0, 1fr));
 
-        gap: 6px;
+        gap: 5px;
 
         width: 100%;
 
@@ -364,21 +364,19 @@
 
       .cmd-rect-btn {
 
-        display: flex !important;
-
-        flex-direction: column;
+        display: inline-flex !important;
 
         align-items: center;
 
         justify-content: center;
 
-        gap: 2px;
+        gap: 4px;
 
-        min-height: 44px;
+        height: 32px;
 
-        padding: 6px 6px !important;
+        padding: 4px 6px !important;
 
-        border-radius: 8px !important;
+        border-radius: 7px !important;
 
         background-color: #38bdf8 !important;
 
@@ -386,11 +384,11 @@
 
         color: #ffffff !important;
 
-        font-size: 14px !important;
+        font-size: 13px !important;
 
         font-weight: 800 !important;
 
-        line-height: 1.05;
+        line-height: 1;
 
         text-shadow: 0 1px 2px rgba(2, 6, 23, 0.35);
 
@@ -430,28 +428,6 @@
 
 
 
-      .cmd-rect-btn .cmd-sub {
-
-        font-size: 10px;
-
-        font-weight: 800;
-
-        color: #ffffff;
-
-        letter-spacing: -0.02em;
-
-        white-space: nowrap;
-
-        overflow: hidden;
-
-        text-overflow: ellipsis;
-
-        max-width: 100%;
-
-      }
-
-
-
       .card-action-grid {
 
         display: grid;
@@ -460,9 +436,9 @@
 
         gap: 6px;
 
-        margin-top: 12px;
+        margin-top: 10px;
 
-        padding-top: 12px;
+        padding-top: 10px;
 
         border-top: 1px solid #f1f5f9;
 
@@ -478,9 +454,9 @@
 
           gap: 8px;
 
-          margin-top: 14px;
+          margin-top: 12px;
 
-          padding-top: 14px;
+          padding-top: 12px;
 
         }
 
@@ -498,7 +474,7 @@
 
         gap: 5px;
 
-        min-height: 38px;
+        min-height: 36px;
 
         padding: 6px 8px !important;
 
@@ -558,7 +534,7 @@
 
         max-width: 1280px;
 
-        margin: 8px auto 0;
+        margin: 6px auto 0;
 
         display: flex;
 
@@ -678,7 +654,7 @@
 
       #activeStopCard {
 
-        padding: 16px;
+        padding: 12px 14px;
 
       }
 
@@ -686,9 +662,9 @@
 
       #activeStopCard h3 {
 
-        margin: 8px 0 4px;
+        margin: 6px 0 2px;
 
-        font-size: 18px;
+        font-size: 17px;
 
         font-weight: 800;
 
@@ -1122,7 +1098,7 @@
 
       #map {
 
-        height: 280px;
+        height: 310px;
 
         width: 100% !important;
 
@@ -1156,7 +1132,7 @@
 
         #map {
 
-          height: 340px;
+          height: 370px;
 
         }
 
@@ -1426,7 +1402,7 @@
 
       body.phone-sim-active #map {
 
-        height: 220px !important;
+        height: 240px !important;
 
       }
 
@@ -1726,7 +1702,7 @@
 
                 <span>📍</span>
 
-                <span id="gpsBtnText" class="cmd-sub">GPS</span>
+                <span id="gpsBtnText" class="text-[11px] font-extrabold">GPS</span>
 
               </button>
 
@@ -1748,7 +1724,7 @@
 
                 <span>☢️</span>
 
-                <span id="geigerBtnText" class="cmd-sub">Geiger OFF</span>
+                <span id="geigerBtnText" class="text-[11px] font-extrabold">OFF</span>
 
               </button>
 
@@ -1770,7 +1746,7 @@
 
                 <span>🎨</span>
 
-                <span class="cmd-sub">Bairro</span>
+                <span class="text-[11px] font-extrabold">Bairro</span>
 
               </button>
 
@@ -1792,7 +1768,7 @@
 
                 <span>🔢</span>
 
-                <span class="cmd-sub">Parada</span>
+                <span class="text-[11px] font-extrabold">Seq</span>
 
               </button>
 
@@ -1812,7 +1788,7 @@
 
                 <span>🧭</span>
 
-                <span class="cmd-sub">Daqui</span>
+                <span class="text-[11px] font-extrabold">Daqui</span>
 
               </button>
 
@@ -1832,7 +1808,7 @@
 
                 <span>🏠</span>
 
-                <span class="cmd-sub">Sair Base</span>
+                <span class="text-[11px] font-extrabold">Sair</span>
 
               </button>
 
@@ -1852,7 +1828,7 @@
 
                 <span>⚙️</span>
 
-                <span class="cmd-sub">Base</span>
+                <span class="text-[11px] font-extrabold">Base</span>
 
               </button>
 
@@ -1872,7 +1848,7 @@
 
                 <span>↺</span>
 
-                <span class="cmd-sub">Reset</span>
+                <span class="text-[11px] font-extrabold">Reset</span>
 
               </button>
 
@@ -1912,7 +1888,7 @@
 
                 <span id="gpsDistanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold"></span>
 
-                <span class="text-[11px] font-semibold text-pink-600">● Arraste a bolinha rosa para redirecionar</span>
+                <span class="text-[11px] font-semibold text-pink-600">● Arraste a bolinha rosa</span>
 
               </div>
 
@@ -3786,13 +3762,13 @@
 
         if (gpsBtn) gpsBtn.classList.toggle('is-active', !!appState.gpsWatching);
 
-        if (gpsText) gpsText.textContent = appState.gpsWatching ? 'GPS ON' : 'GPS';
+        if (gpsText) gpsText.textContent = appState.gpsWatching ? 'ON' : 'GPS';
 
 
 
         if (geigerBtn) geigerBtn.classList.toggle('is-active', !!appState.geigerEnabled);
 
-        if (geigerText) geigerText.textContent = appState.geigerEnabled ? 'Geiger ON' : 'Geiger OFF';
+        if (geigerText) geigerText.textContent = appState.geigerEnabled ? 'ON' : 'OFF';
 
 
 
@@ -3958,9 +3934,9 @@
 
               dist >= 1000
 
-                ? `<span class="text-xs font-bold text-slate-600">• ${(dist / 1000).toFixed(1)} km de você</span>`
+                ? `<span class="text-xs font-bold text-slate-600">• ${(dist / 1000).toFixed(1)} km</span>`
 
-                : `<span class="text-xs font-bold text-emerald-700">• ${Math.round(dist)}m de você</span>`;
+                : `<span class="text-xs font-bold text-emerald-700">• ${Math.round(dist)}m</span>`;
 
           }
 
@@ -3990,13 +3966,13 @@
 
         card.innerHTML = `
 
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
 
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
 
               <span
 
-                class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white shadow-xs"
+                class="px-2 py-0.5 rounded-md text-xs font-extrabold text-white"
 
                 style="background-color: ${stop.color.hex};"
 
@@ -4008,7 +3984,7 @@
 
               <span
 
-                class="px-2.5 py-1 rounded-lg text-xs font-bold border"
+                class="px-2 py-0.5 rounded-md text-xs font-bold border truncate"
 
                 style="background-color: ${stop.color.bg}; color: ${stop.color.text}; border-color: ${stop.color.border};"
 
@@ -4018,7 +3994,7 @@
 
               </span>
 
-              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-900 text-amber-300">
+              <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-900 text-amber-300">
 
                 ${pkgCount} ${pkgCount === 1 ? 'PCT' : 'PCTS'}
 
@@ -4030,7 +4006,7 @@
 
 
 
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${
 
               isDelivered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
 
@@ -6138,7 +6114,7 @@
 
             const manifestObj = {
 
-              id: `${baseUrl}?v=4`,
+              id: `${baseUrl}?v=5`,
 
               name: 'RotaFácil SPX & ML',
 
@@ -6146,7 +6122,7 @@
 
               description: 'Roteirizador e Organizador de Entregas SPX & Mercado Livre',
 
-              start_url: `${baseUrl}?v=4`,
+              start_url: `${baseUrl}?v=5`,
 
               scope: baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1) || './',
 
