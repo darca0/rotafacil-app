@@ -1559,20 +1559,21 @@
           return;
         }
 
+        const idx = appState.stops.findIndex((s) => s.id === activeStop.id);
+        const prevStop = idx > 0 ? appState.stops[idx - 1] : null;
+        const hasPrevStopCoords =
+          prevStop && typeof prevStop.lat === 'number' && typeof prevStop.lng === 'number';
+
         let startPt = originOverride;
         if (!startPt) {
-          if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
+          if (appState.gpsWatching && appState.userLocation && typeof appState.userLocation.lat === 'number') {
+            startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
+          } else if (hasPrevStopCoords) {
+            startPt = { lat: prevStop.lat, lng: prevStop.lng };
+          } else if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
             startPt = { lat: appState.baseLocation.lat, lng: appState.baseLocation.lng };
           } else if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
             startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
-          }
-        }
-
-        if (!startPt) {
-          const idx = appState.stops.findIndex((s) => s.id === activeStop.id);
-          const prevStop = idx > 0 ? appState.stops[idx - 1] : null;
-          if (prevStop && typeof prevStop.lat === 'number' && typeof prevStop.lng === 'number') {
-            startPt = { lat: prevStop.lat, lng: prevStop.lng };
           }
         }
 
@@ -2236,17 +2237,20 @@
 
         let coords = appState.routeTrailCoords;
         if (!Array.isArray(coords) || coords.length < 2) {
+          const idx = appState.stops.findIndex((s) => s.id === activeStop.id);
+          const prevStop = idx > 0 ? appState.stops[idx - 1] : null;
+          const hasPrevStopCoords =
+            prevStop && typeof prevStop.lat === 'number' && typeof prevStop.lng === 'number';
+
           let startPt = null;
-          if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
+          if (appState.gpsWatching && appState.userLocation && typeof appState.userLocation.lat === 'number') {
+            startPt = [appState.userLocation.lat, appState.userLocation.lng];
+          } else if (hasPrevStopCoords) {
+            startPt = [prevStop.lat, prevStop.lng];
+          } else if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
             startPt = [appState.baseLocation.lat, appState.baseLocation.lng];
           } else if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
             startPt = [appState.userLocation.lat, appState.userLocation.lng];
-          } else {
-            const idx = appState.stops.findIndex((s) => s.id === activeStop.id);
-            const prevStop = idx > 0 ? appState.stops[idx - 1] : null;
-            if (prevStop && typeof prevStop.lat === 'number' && typeof prevStop.lng === 'number') {
-              startPt = [prevStop.lat, prevStop.lng];
-            }
           }
           if (startPt) {
             coords = [startPt, [activeStop.lat, activeStop.lng]];
