@@ -144,7 +144,7 @@
 
         margin: 0 auto;
 
-        padding: 10px 14px;
+        padding: 8px 14px;
 
         display: flex;
 
@@ -246,7 +246,9 @@
 
 
 
-      header button, header label {
+      header > div:first-child button,
+
+      header > div:first-child label {
 
         display: inline-flex;
 
@@ -306,43 +308,117 @@
 
         border-top: 1px solid #1e293b;
 
-        padding: 8px 14px;
+        padding: 6px 14px;
 
       }
 
 
 
-      header > div:nth-child(2) > div:first-child {
+      .cmd-grid-bar {
 
-        max-width: 1280px;
+        display: grid;
 
-        margin: 0 auto;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
 
-        display: flex;
+        gap: 5px;
 
-        flex-wrap: wrap;
-
-        align-items: center;
-
-        justify-content: space-between;
-
-        gap: 8px;
-
-        font-size: 12px;
+        width: 100%;
 
       }
 
 
 
-      header > div:nth-child(2) > div:first-child > div {
+      @media (min-width: 768px) {
 
-        display: flex;
+        .cmd-grid-bar {
+
+          width: auto;
+
+          min-width: 320px;
+
+        }
+
+      }
+
+
+
+      .cmd-rect-btn {
+
+        display: inline-flex !important;
 
         align-items: center;
 
-        gap: 6px;
+        justify-content: center;
 
-        flex-wrap: wrap;
+        gap: 4px;
+
+        height: 30px;
+
+        width: 100%;
+
+        padding: 0 6px !important;
+
+        border-radius: 6px !important;
+
+        background-color: #38bdf8 !important;
+
+        border: 1px solid #7dd3fc !important;
+
+        color: #ffffff !important;
+
+        font-size: 14px !important;
+
+        font-weight: 800 !important;
+
+        line-height: 1;
+
+        text-shadow: 0 1px 2px rgba(2, 6, 23, 0.35);
+
+        cursor: pointer;
+
+        transition: background-color 0.15s ease, transform 0.1s ease;
+
+      }
+
+
+
+      .cmd-rect-btn:hover {
+
+        background-color: #0ea5e9 !important;
+
+      }
+
+
+
+      .cmd-rect-btn:active {
+
+        transform: scale(0.97);
+
+      }
+
+
+
+      .cmd-rect-btn.is-active {
+
+        background-color: #0284c7 !important;
+
+        border-color: #ffffff !important;
+
+        box-shadow: inset 0 0 0 1px #ffffff;
+
+      }
+
+
+
+      .cmd-rect-btn .cmd-sub {
+
+        font-size: 10px;
+
+        font-weight: 800;
+
+        color: #ffffff;
+
+        letter-spacing: -0.02em;
 
       }
 
@@ -352,7 +428,7 @@
 
         max-width: 1280px;
 
-        margin: 8px auto 0;
+        margin: 6px auto 0;
 
         display: flex;
 
@@ -376,7 +452,11 @@
 
         font-size: 11px;
 
+        font-weight: 700;
+
         white-space: nowrap;
+
+        cursor: pointer;
 
       }
 
@@ -390,7 +470,7 @@
 
         margin: 0 auto;
 
-        padding: 14px;
+        padding: 12px 14px;
 
         display: grid;
 
@@ -1052,7 +1132,7 @@
 
       #map {
 
-        height: 290px;
+        height: 315px;
 
         width: 100% !important;
 
@@ -1086,7 +1166,7 @@
 
         #map {
 
-          height: 360px;
+          height: 375px;
 
         }
 
@@ -1118,9 +1198,9 @@
 
       .trail-dot-handle {
 
-        width: 16px;
+        width: 18px;
 
-        height: 16px;
+        height: 18px;
 
         border-radius: 9999px;
 
@@ -1128,7 +1208,7 @@
 
         border: 3px solid #ffffff;
 
-        box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.35), 0 3px 8px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.38), 0 3px 8px rgba(0, 0, 0, 0.45);
 
         cursor: grab;
 
@@ -1330,7 +1410,7 @@
 
       body.phone-sim-active #map {
 
-        height: 230px !important;
+        height: 255px !important;
 
       }
 
@@ -1356,7 +1436,7 @@
 
       <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
 
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
 
           <div class="flex items-center gap-2.5 min-w-0">
 
@@ -1546,17 +1626,15 @@
 
         <div class="bg-slate-950/90 border-t border-slate-800">
 
-          <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs">
 
-            <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center justify-between sm:justify-start gap-2.5 flex-wrap">
 
-              <div class="flex items-center gap-2">
-
-                <span class="text-slate-400 font-medium">Progresso:</span>
+              <div class="flex items-center gap-1.5">
 
                 <span id="progressText" class="font-extrabold text-white">0/0 (0%)</span>
 
-                <div class="w-24 sm:w-32 h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="w-20 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
 
                   <div id="progressBarFill" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
 
@@ -1566,7 +1644,7 @@
 
 
 
-              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md">
+              <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md">
 
                 <span class="text-amber-300 font-bold">⚡</span>
 
@@ -1576,9 +1654,9 @@
 
 
 
-              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md">
+              <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md">
 
-                <span class="text-sky-300 font-bold">📊 Média dia:</span>
+                <span class="text-sky-300 font-bold">📊</span>
 
                 <span id="dailyAvgText" class="font-bold text-sky-200">0.0/h</span>
 
@@ -1588,7 +1666,9 @@
 
 
 
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <!-- 4 colunas retangulares uniformes com fundo azul clarinho e símbolos em branco -->
+
+            <div class="cmd-grid-bar" aria-label="Comandos da rota">
 
               <button
 
@@ -1598,15 +1678,17 @@
 
                 onclick="toggleGpsTracking()"
 
-                class="flex items-center gap-1 px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+                class="cmd-rect-btn"
 
-                title="Ativar GPS ao vivo"
+                title="GPS ao vivo"
+
+                aria-label="GPS ao vivo"
 
               >
 
                 <span>📍</span>
 
-                <span id="gpsBtnText">GPS</span>
+                <span id="gpsBtnText" class="cmd-sub">OFF</span>
 
               </button>
 
@@ -1620,15 +1702,17 @@
 
                 onclick="toggleGeigerMode()"
 
-                class="flex items-center gap-1 px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+                class="cmd-rect-btn"
 
-                title="Geiger opcional (desligado por padrão)"
+                title="Sensor Geiger de proximidade"
+
+                aria-label="Sensor Geiger"
 
               >
 
                 <span>☢️</span>
 
-                <span id="geigerBtnText">Geiger: OFF</span>
+                <span id="geigerBtnText" class="cmd-sub">OFF</span>
 
               </button>
 
@@ -1642,13 +1726,15 @@
 
                 onclick="setSortMode('neighborhood')"
 
-                class="px-2 py-1 rounded-md font-bold bg-amber-400 text-slate-950 transition cursor-pointer"
+                class="cmd-rect-btn is-active"
 
-                title="Ordenar por bairro"
+                title="Ordenar por Bairro"
+
+                aria-label="Ordenar por Bairro"
 
               >
 
-                🎨 Bairro
+                <span>🎨</span>
 
               </button>
 
@@ -1662,13 +1748,15 @@
 
                 onclick="setSortMode('sequence')"
 
-                class="px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+                class="cmd-rect-btn"
 
-                title="Ordenar pela sequência original"
+                title="Ordenar por Número de Parada"
+
+                aria-label="Ordenar por Número de Parada"
 
               >
 
-                🔢 Parada
+                <span>🔢</span>
 
               </button>
 
@@ -1682,13 +1770,15 @@
 
                 onclick="reorderPendingFromCurrentLocation()"
 
-                class="px-2 py-1 rounded-md font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer"
+                class="cmd-rect-btn"
 
-                title="Reordenar paradas pendentes pelo trajeto real das ruas (OSRM)"
+                title="Reordenar pelas ruas a partir daqui"
+
+                aria-label="Reordenar daqui"
 
               >
 
-                🧭 Reordenar daqui
+                <span>🧭</span>
 
               </button>
 
@@ -1702,13 +1792,15 @@
 
                 onclick="handleHomeBaseButtonClick()"
 
-                class="px-2 py-1 rounded-md font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 transition cursor-pointer"
+                class="cmd-rect-btn"
 
-                title="Sair da Base / Casa para iniciar a rota pelas ruas mais próximas"
+                title="Sair da Base / Casa"
+
+                aria-label="Sair da Base"
 
               >
 
-                🏠 Sair da Base
+                <span>🏠</span>
 
               </button>
 
@@ -1720,13 +1812,15 @@
 
                 onclick="openHomeBaseModal()"
 
-                class="px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer"
+                class="cmd-rect-btn"
 
-                title="Configurar endereço ou GPS da sua Base / Casa"
+                title="Configurar Base / Casa"
+
+                aria-label="Configurar Base"
 
               >
 
-                ⚙️ Base
+                <span>⚙️</span>
 
               </button>
 
@@ -1738,13 +1832,15 @@
 
                 onclick="resetDemoOrProgress()"
 
-                class="px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-rose-950 text-rose-300 border border-slate-700 transition cursor-pointer"
+                class="cmd-rect-btn"
 
                 title="Resetar progresso"
 
+                aria-label="Resetar progresso"
+
               >
 
-                ↺ Reset
+                <span>↺</span>
 
               </button>
 
@@ -1754,7 +1850,7 @@
 
 
 
-          <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="neighborhoodFilterBar"></div>
+          <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="neighborhoodFilterBar"></div>
 
         </div>
 
@@ -1770,13 +1866,13 @@
 
 
 
-      <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+      <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
 
         <section class="lg:col-span-7 flex flex-col gap-4">
 
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
 
-            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+            <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
 
               <div class="flex items-center gap-2 text-xs font-bold text-slate-700 flex-wrap">
 
@@ -1785,8 +1881,6 @@
                 <span id="gpsDistanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold"></span>
 
                 <span id="routeTrailLegBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold"></span>
-
-                <span class="text-[10px] font-semibold text-slate-500 hidden sm:inline">• Arraste a bolinha rosa na ponta p/ mudar próxima</span>
 
               </div>
 
@@ -2840,6 +2934,28 @@
 
 
 
+      function updateSortButtonHighlight() {
+
+        const nbBtn = document.getElementById('sortNeighborhoodBtn');
+
+        const seqBtn = document.getElementById('sortSequenceBtn');
+
+        if (nbBtn) {
+
+          nbBtn.classList.toggle('is-active', appState.sortMode === 'neighborhood');
+
+        }
+
+        if (seqBtn) {
+
+          seqBtn.classList.toggle('is-active', appState.sortMode === 'sequence');
+
+        }
+
+      }
+
+
+
       function redirectTrailToStop(targetStopId) {
 
         const targetStop = appState.stops.find((s) => s.id === targetStopId);
@@ -2992,13 +3108,13 @@
 
         const btn = document.getElementById(isFromBase ? 'homeBaseBtn' : 'reorderOsrmBtn');
 
-        const originalBtnText = btn ? btn.innerHTML : (isFromBase ? '🏠 Sair da Base' : '🧭 Reordenar daqui');
+        const originalBtnText = btn ? btn.innerHTML : (isFromBase ? '<span>🏠</span>' : '<span>🧭</span>');
 
         if (btn) {
 
           btn.disabled = true;
 
-          btn.innerHTML = '⏳ Calculando ruas...';
+          btn.innerHTML = '<span>⏳</span>';
 
         }
 
@@ -4566,7 +4682,7 @@
 
         let bestStop = null;
 
-        let bestPixelDist = 52;
+        let bestPixelDist = 56;
 
 
 
@@ -4598,17 +4714,17 @@
 
 
 
-      function attachDraggableTrailHandle(activeStop, originPoint, tipLatLng) {
+      function attachDraggableTrailHandle(activeStop, originPoint) {
 
         if (!mapInstance || !routeTrailLayer || !activeStop) return;
 
-        const anchorCoord = tipLatLng || (typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number' ? [activeStop.lat, activeStop.lng] : null);
+        if (typeof activeStop.lat !== 'number' || typeof activeStop.lng !== 'number') return;
 
-        if (!anchorCoord) return;
+        const stopCoord = [activeStop.lat, activeStop.lng];
 
 
 
-        // Bolinha rosa discreta e de alto contraste na ponta da trilha, sem cobrir o número do pino
+        // Desloca 22px para a direita do centro do pino em qualquer zoom/tela (celular, tablet ou PC), nunca cobrindo o número
 
         const handleIcon = L.divIcon({
 
@@ -4616,15 +4732,15 @@
 
           html: `<div class="trail-dot-handle" title="Arraste esta bolinha rosa até a parada desejada"></div>`,
 
-          iconSize: [16, 16],
+          iconSize: [18, 18],
 
-          iconAnchor: [8, 8]
+          iconAnchor: [-16, 9]
 
         });
 
 
 
-        trailHandleMarker = L.marker(anchorCoord, {
+        trailHandleMarker = L.marker(stopCoord, {
 
           icon: handleIcon,
 
@@ -4650,9 +4766,9 @@
 
             ? [originPoint.lat, originPoint.lng]
 
-            : anchorCoord;
+            : stopCoord;
 
-          dragPreviewLine = L.polyline([startCoord, anchorCoord], {
+          dragPreviewLine = L.polyline([startCoord, stopCoord], {
 
             color: '#ec4899',
 
@@ -4678,7 +4794,7 @@
 
               ? [originPoint.lat, originPoint.lng]
 
-              : anchorCoord;
+              : stopCoord;
 
             dragPreviewLine.setLatLngs([startCoord, [currentPos.lat, currentPos.lng]]);
 
@@ -4710,7 +4826,7 @@
 
           } else {
 
-            e.target.setLatLng(anchorCoord);
+            e.target.setLatLng(stopCoord);
 
             showBanner('Solte a bolinha rosa em cima de outro pino no mapa para desviar a rota.', 'info');
 
@@ -4748,7 +4864,7 @@
 
           routeTrailLayer.clearLayers();
 
-          attachDraggableTrailHandle(activeStop, null, [activeStop.lat, activeStop.lng]);
+          attachDraggableTrailHandle(activeStop, null);
 
           if (legBadge) legBadge.classList.add('hidden');
 
@@ -4764,7 +4880,7 @@
 
           routeTrailLayer.clearLayers();
 
-          attachDraggableTrailHandle(activeStop, origin, [activeStop.lat, activeStop.lng]);
+          attachDraggableTrailHandle(activeStop, origin);
 
           if (legBadge) legBadge.classList.add('hidden');
 
@@ -4856,29 +4972,7 @@
 
 
 
-          // Coloca a bolinha rosa um passo antes do centro do pino para deixar o número da parada livre
-
-          let tipCoord = [activeStop.lat, activeStop.lng];
-
-          if (Array.isArray(latLngs) && latLngs.length >= 2) {
-
-            const penult = latLngs[latLngs.length - 2];
-
-            const last = latLngs[latLngs.length - 1];
-
-            tipCoord = [
-
-              penult[0] + (last[0] - penult[0]) * 0.72,
-
-              penult[1] + (last[1] - penult[1]) * 0.72
-
-            ];
-
-          }
-
-
-
-          attachDraggableTrailHandle(activeStop, origin, tipCoord);
+          attachDraggableTrailHandle(activeStop, origin);
 
 
 
@@ -4888,7 +4982,7 @@
 
             const minText = durationSec ? ` • ${Math.max(1, Math.round(durationSec / 60))} min` : '';
 
-            legBadge.textContent = `🔴 Trecho: ${kmText}${minText}`;
+            legBadge.textContent = `🔴 ${kmText}${minText}`;
 
             legBadge.classList.remove('hidden');
 
@@ -5098,15 +5192,11 @@
 
         const btn = document.getElementById('geigerBtn');
 
-        if (btnText) btnText.textContent = appState.geigerEnabled ? 'Geiger: ON' : 'Geiger: OFF';
+        if (btnText) btnText.textContent = appState.geigerEnabled ? 'ON' : 'OFF';
 
         if (btn) {
 
-          btn.className = appState.geigerEnabled
-
-            ? 'flex items-center gap-1 px-2 py-1 rounded-md font-bold bg-amber-400 text-slate-950 transition cursor-pointer'
-
-            : 'flex items-center gap-1 px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer';
+          btn.classList.toggle('is-active', appState.geigerEnabled);
 
         }
 
@@ -5258,15 +5348,9 @@
 
           appState.gpsWatchId = null;
 
-          if (btnText) btnText.textContent = 'GPS';
+          if (btnText) btnText.textContent = 'OFF';
 
-          if (btn) {
-
-            btn.className =
-
-              'flex items-center gap-1 px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer';
-
-          }
+          if (btn) btn.classList.remove('is-active');
 
           showBanner('GPS pausado.', 'info');
 
@@ -5276,15 +5360,9 @@
 
 
 
-        if (btnText) btnText.textContent = 'GPS ON';
+        if (btnText) btnText.textContent = 'ON';
 
-        if (btn) {
-
-          btn.className =
-
-            'flex items-center gap-1 px-2 py-1 rounded-md font-bold bg-emerald-500 text-slate-950 transition cursor-pointer';
-
-        }
+        if (btn) btn.classList.add('is-active');
 
 
 
@@ -6241,6 +6319,8 @@
 
 
       function renderAll(shouldUpdateMap = true) {
+
+        updateSortButtonHighlight();
 
         updatePaceMetrics();
 
