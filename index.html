@@ -2885,6 +2885,7 @@
 
       function loadPiracicabaTestRoute() {
         appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
+        applyCachedSampleCoordsToRawPackages();
         appState.deliveredStopIds = [];
         appState.deliveredTimestamps = {};
         appState.checkedPackages = {};
@@ -2896,6 +2897,19 @@
         refreshActiveTrail();
         geocodeSampleStopsIfNeeded();
         showBanner('Roteiro de teste (10 paradas) carregado!', 'success');
+      }
+
+      function applyCachedSampleCoordsToRawPackages() {
+        try {
+          const cache = JSON.parse(localStorage.getItem('rotafacil_sample_geo_v2') || '{}') || {};
+          appState.rawPackages.forEach((pkg) => {
+            const addrKey = `${pkg.address}|${pkg.city}`;
+            if (cache[addrKey] && typeof cache[addrKey].lat === 'number' && typeof cache[addrKey].lng === 'number') {
+              pkg.lat = cache[addrKey].lat;
+              pkg.lng = cache[addrKey].lng;
+            }
+          });
+        } catch (e) {}
       }
 
       async function geocodeSampleStopsIfNeeded() {
@@ -2912,6 +2926,12 @@
             if (cache[addrKey] && typeof cache[addrKey].lat === 'number') {
               stop.lat = cache[addrKey].lat;
               stop.lng = cache[addrKey].lng;
+              appState.rawPackages.forEach((pkg) => {
+                if (`${pkg.address}|${pkg.city}` === addrKey) {
+                  pkg.lat = cache[addrKey].lat;
+                  pkg.lng = cache[addrKey].lng;
+                }
+              });
               updatedAny = true;
               continue;
             }
@@ -2927,6 +2947,12 @@
                   stop.lat = lat;
                   stop.lng = lng;
                   cache[addrKey] = { lat, lng };
+                  appState.rawPackages.forEach((pkg) => {
+                    if (`${pkg.address}|${pkg.city}` === addrKey) {
+                      pkg.lat = lat;
+                      pkg.lng = lng;
+                    }
+                  });
                   updatedAny = true;
                 }
               }
@@ -3325,6 +3351,7 @@
         setupWebApkSupport();
         setupCopyProtection();
         appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
+        applyCachedSampleCoordsToRawPackages();
         appState.stops = buildStopsFromPackages(appState.rawPackages);
         appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
         initMap();
