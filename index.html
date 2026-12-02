@@ -534,44 +534,44 @@
       textarea,
       select {
         -webkit-user-select: text;
-        -moz-user-select: text;
-        -ms-user-select: text;
-        user-select: text;
+      .map-next-arrow-btn {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        z-index: 1100;
+        width: 40px;
+        height: 40px;
+        border-radius: 9999px;
+        background: transparent;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
       }
 
-      .no-scrollbar::-webkit-scrollbar {
-        display: none;
-      }
-      .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-      }
-
-      #map {
-        height: 310px;
-        width: 100% !important;
-        min-width: 100% !important;
-        display: block;
-        position: relative;
-        z-index: 1;
-        background-color: #e2e8f0;
-        touch-action: pan-x pan-y pinch-zoom !important;
-        -ms-touch-action: pan-x pan-y pinch-zoom !important;
+      .map-next-arrow-btn span {
+        width: 28px;
+        height: 28px;
+        border-radius: 9999px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #f8fafc;
+        font-size: 13px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+        transition: transform 0.12s ease, background-color 0.15s ease;
       }
 
-      #map .leaflet-container,
-      .leaflet-pane,
-      .leaflet-map-pane,
-      .leaflet-tile-pane {
-        max-width: none !important;
-        touch-action: pan-x pan-y pinch-zoom !important;
-        -ms-touch-action: pan-x pan-y pinch-zoom !important;
-      }
-
-      #map .leaflet-container,
-      .leaflet-pane,
-      .leaflet-map-pane {
-        max-width: none !important;
+      .map-next-arrow-btn:hover span,
+      .map-next-arrow-btn:active span {
+        background: rgba(2, 132, 199, 0.92);
+        transform: scale(0.95);
       }
 
       @media (min-width: 768px) {
@@ -974,7 +974,18 @@
                 Centralizar
               </button>
             </div>
-            <div id="map"></div>
+            <div style="position: relative; width: 100%;">
+              <div id="map"></div>
+              <button
+                type="button"
+                onclick="goToNextStop()"
+                class="map-next-arrow-btn"
+                title="Ir para a próxima parada"
+                aria-label="Ir para a próxima parada"
+              >
+                <span>→</span>
+              </button>
+            </div>
           </div>
 
           <div id="activeStopCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5"></div>
