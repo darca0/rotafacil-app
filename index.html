@@ -770,6 +770,16 @@
             </button>
 
             <button
+              type="button"
+              onclick="resetDemoOrProgress()"
+              class="flex items-center gap-1 bg-slate-800 hover:bg-rose-950 text-rose-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"
+              title="Resetar progresso da rota"
+            >
+              <span>↺</span>
+              <span class="hidden sm:inline">Reset</span>
+            </button>
+
+            <button
               id="phoneSimBtn"
               type="button"
               onclick="togglePhoneSimulator()"
@@ -909,6 +919,16 @@
 
               <button
                 type="button"
+                onclick="handleObstacleButton()"
+                class="cmd-rect-btn"
+                title="Rua com obstáculo: jogar parada para o final da rota"
+              >
+                <span>🚧</span>
+                <span class="text-[11px] font-extrabold">Obt</span>
+              </button>
+
+              <button
+                type="button"
                 onclick="departFromBaseRoute()"
                 class="cmd-rect-btn"
                 title="Sair da Base / Casa com trajeto real pelas ruas (OSRM)"
@@ -925,16 +945,6 @@
               >
                 <span>⚙️</span>
                 <span class="text-[11px] font-extrabold">Base</span>
-              </button>
-
-              <button
-                type="button"
-                onclick="resetDemoOrProgress()"
-                class="cmd-rect-btn"
-                title="Resetar progresso"
-              >
-                <span>↺</span>
-                <span class="text-[11px] font-extrabold">Reset</span>
               </button>
             </div>
           </div>
@@ -1685,6 +1695,42 @@
         renderAll(true);
         refreshActiveTrail({ lat: refLat, lng: refLng });
         showBanner('Rota dinâmica aplicada a partir da posição atual.', 'success');
+      }
+
+      function handleObstacleButton() {
+        const activeStop = getActiveStop();
+        if (!activeStop) {
+          showBanner('Nenhuma parada ativa para marcar obstáculo.', 'info');
+          return;
+        }
+
+        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+        const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
+
+        const targetInPending = pending.find((s) => s.id === activeStop.id);
+        const remainingPending = pending.filter((s) => s.id !== activeStop.id);
+
+        if (!targetInPending || remainingPending.length === 0) {
+          showBanner('Esta já é a última parada pendente da rota.', 'info');
+          return;
+        }
+
+        const reorderedPending = [...remainingPending, targetInPending];
+        appState.stops = [...delivered, ...reorderedPending].map((stop, idx) => ({
+          ...stop,
+          stopNumber: idx + 1
+        }));
+
+        appState.activeStopId = reorderedPending[0].id;
+        renderAll(true);
+        refreshActiveTrail();
+        showBanner(
+          `Obstáculo na Parada #${activeStop.stopNumber} (${activeStop.address}): movida para o final da rota.`,
+          'warning'
+        );
+        if (appState.voiceEnabled) {
+          speakStopDetails(reorderedPending[0]);
+        }
       }
 
       async function redirectTrailToStop(targetStopId) {
