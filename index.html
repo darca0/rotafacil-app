@@ -630,6 +630,75 @@
       body.phone-sim-active #map {
         height: 240px !important;
       }
+
+      /* Grade de comandos no celular: botões azul-claro, texto branco, sem moldura e com risquinho branco fino */
+      @media (max-width: 639px) {
+        .mobile-cmd-grid {
+          display: grid !important;
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+          gap: 0 !important;
+          border-radius: 10px;
+          overflow: hidden;
+          background-color: #38bdf8;
+        }
+
+        .mobile-cmd-grid > button {
+          background-color: #38bdf8 !important;
+          color: #ffffff !important;
+          border: none !important;
+          border-radius: 0 !important;
+          box-shadow: none !important;
+          padding: 7px 4px !important;
+          position: relative;
+        }
+
+        .mobile-cmd-grid > button:not(:nth-child(4n))::after {
+          content: '';
+          position: absolute;
+          right: 0;
+          top: 20%;
+          height: 60%;
+          width: 1px;
+          background-color: rgba(255, 255, 255, 0.75);
+        }
+
+        .mobile-cmd-grid > button:nth-child(n+5) {
+          border-top: 1px solid rgba(255, 255, 255, 0.75) !important;
+        }
+      }
+
+      body.phone-sim-active .mobile-cmd-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 0 !important;
+        border-radius: 10px;
+        overflow: hidden;
+        background-color: #38bdf8;
+      }
+
+      body.phone-sim-active .mobile-cmd-grid > button {
+        background-color: #38bdf8 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 7px 4px !important;
+        position: relative;
+      }
+
+      body.phone-sim-active .mobile-cmd-grid > button:not(:nth-child(4n))::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 20%;
+        height: 60%;
+        width: 1px;
+        background-color: rgba(255, 255, 255, 0.75);
+      }
+
+      body.phone-sim-active .mobile-cmd-grid > button:nth-child(n+5) {
+        border-top: 1px solid rgba(255, 255, 255, 0.75) !important;
+      }
     </style>
   </head>
   <body class="min-h-screen flex flex-col">
@@ -767,7 +836,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-4 gap-1.5 w-full lg:w-auto">
+            <div class="mobile-cmd-grid grid grid-cols-4 gap-1.5 w-full lg:w-auto">
               <button
                 id="gpsBtn"
                 type="button"
