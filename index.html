@@ -1124,18 +1124,29 @@
         lastGeigerBeepAt: 0,
         lastContinuousAlarmAt: 0,
         obstaclePoints: [],
-        detourPolylineCoords: []
+        detourPolylineCoords: [],
+        osrmRouteCoords: [],
+        magentaHandleLatLng: null
       };
 
       let mapInstance = null;
       let markersLayer = null;
       let trailLayer = null;
       let userMarker = null;
+      let magentaHandleMarker = null;
       let audioCtx = null;
 
+      function normalizeText(value) {
+        return String(value || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
       function escapeHtml(value) {
-        const str = value === null || value === undefined ? '' : String(value);
-        return str
+        return String(value ?? '')
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -1143,52 +1154,20 @@
           .replace(/'/g, '&#39;');
       }
 
-      function showBanner(message, type = 'info') {
-        const banner = document.getElementById('feedbackBanner');
-        const inner = document.getElementById('feedbackBannerInner');
-        if (!banner || !inner) return;
-
-        const styles = {
-          info: 'bg-sky-50 text-sky-900 border border-sky-200',
-          success: 'bg-emerald-50 text-emerald-900 border border-emerald-200',
-          warning: 'bg-amber-50 text-amber-950 border border-amber-300',
-          error: 'bg-rose-50 text-rose-900 border border-rose-200'
-        };
-
-        inner.className = `rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-sm ${styles[type] || styles.info}`;
-        inner.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" onclick="hideBanner()" class="text-xs font-extrabold opacity-70 hover:opacity-100 cursor-pointer">✕</button>`;
-        banner.classList.remove('hidden');
-      }
-
-      function hideBanner() {
-        const banner = document.getElementById('feedbackBanner');
-        if (banner) banner.classList.add('hidden');
-      }
-
-      function normalizeText(str) {
-        return String(str || '')
-          .trim()
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/\s+/g, ' ');
-      }
-
       function getNeighborhoodColor(neighborhood) {
         const key = normalizeText(neighborhood || 'Sem Bairro');
         let hash = 0;
         for (let i = 0; i < key.length; i++) {
-          hash = Math.abs((hash * 31 + key.charCodeAt(i)) | 0);
+          hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
         }
         return NEIGHBORHOOD_PALETTE[hash % NEIGHBORHOOD_PALETTE.length];
       }
 
       function haversineMeters(lat1, lng1, lat2, lng2) {
-        if ([lat1, lng1, lat2, lng2].some((v) => typeof v !== 'number' || Number.isNaN(v))) {
-          return null;
-        }
-        const R = 6371000;
+        const coords = [lat1, lng1, lat2, lng2];
+        if (coords.some((n) => typeof n !== 'number' || Number.isNaN(n))) return null;
         const toRad = (deg) => (deg * Math.PI) / 180;
+        const R = 6371000;
         const dLat = toRad(lat2 - lat1);
         const dLng = toRad(lng2 - lng1);
         const a =
@@ -1198,12 +1177,109 @@
         return R * c;
       }
 
-      function loadCachedSampleCoords() {
+      function showBanner(message, type = 'info') {
+        const banner = document.getElementById('feedbackBanner');
+        const inner = document.getElementById('feedbackBannerInner');
+        if (!banner || !inner) return;
+
+        const styles = {
+          success: 'bg-emerald-50 text-emerald-950 border border-emerald-200',
+          warning: 'bg-amber-50 text-amber-950 border border-amber-200',
+          error: 'bg-rose-50 text-rose-950 border border-rose-200',
+          info: 'bg-sky-50 text-sky-950 border border-sky-200'
+        };
+
+        inner.className = `rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-sm ${
+          styles[type] || styles.info
+        }`;
+
+        inner.innerHTML = `
+          <span>${escapeHtml(message)}</span>
+          <button
+            type="button"
+            onclick="document.getElementById('feedbackBanner').classList.add('hidden')"
+            class="text-xs font-extrabold px-2 py-0.5 rounded hover:bg-black/5 cursor-pointer shrink-0"
+            aria-label="Fechar aviso"
+          >
+            ✕
+          </button>
+        `;
+
+        banner.classList.remove('hidden');
+      }
+
+      async function fetchOsrmRoadGeometry(waypoints) {
+        if (!Array.isArray(waypoints) || waypoints.length < 2) return [];
+        const validPts = waypoints.filter(
+          (pt) => Array.isArray(pt) && typeof pt[0] === 'number' && typeof pt[1] === 'number'
+        );
+        if (validPts.length < 2) return [];
+
+        const coordParam = validPts.map(([lat, lng]) => `${lng},${lat}`).join(';');
         try {
-          const raw = localStorage.getItem(SAMPLE_COORDS_CACHE_KEY);
-          return raw ? JSON.parse(raw) : {};
+          const url = `https://router.project-osrm.org/route/v1/driving/${coordParam}?overview=full&geometries=geojson`;
+          const resp = await fetch(url);
+          if (!resp.ok) return validPts;
+          const json = await resp.json();
+          if (json.routes && json.routes[0] && json.routes[0].geometry && Array.isArray(json.routes[0].geometry.coordinates)) {
+            const roadCoords = json.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+            return roadCoords.length > 1 ? roadCoords : validPts;
+          }
         } catch (err) {
-          return {};
+          // Fallback direto para coordenadas das paradas
+        }
+        return validPts;
+      }
+
+      async function updateOsrmRouteAndDetour() {
+        const stops = getFilteredStops();
+        const coordStops = stops
+          .filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number')
+          .map((s) => [s.lat, s.lng]);
+
+        const routeWaypoints =
+          appState.userLocation && typeof appState.userLocation.lat === 'number'
+            ? [[appState.userLocation.lat, appState.userLocation.lng], ...coordStops]
+            : coordStops;
+
+        if (routeWaypoints.length >= 2) {
+          appState.osrmRouteCoords = await fetchOsrmRoadGeometry(routeWaypoints);
+        } else {
+          appState.osrmRouteCoords = [];
+        }
+
+        const activeStop = getActiveStop();
+        if (
+          appState.magentaHandleLatLng &&
+          activeStop &&
+          typeof activeStop.lat === 'number' &&
+          typeof activeStop.lng === 'number'
+        ) {
+          const originLat = appState.userLocation ? appState.userLocation.lat : activeStop.lat - 0.002;
+          const originLng = appState.userLocation ? appState.userLocation.lng : activeStop.lng - 0.002;
+          const handleWaypoints = [
+            [originLat, originLng],
+            [appState.magentaHandleLatLng.lat, appState.magentaHandleLatLng.lng],
+            [activeStop.lat, activeStop.lng]
+          ];
+          appState.detourPolylineCoords = await fetchOsrmRoadGeometry(handleWaypoints);
+        }
+
+        renderTrailAndObstacles(activeStop);
+      }
+
+      function ensureMagentaHandlePosition() {
+        const activeStop = getActiveStop();
+        if (!activeStop || typeof activeStop.lat !== 'number' || typeof activeStop.lng !== 'number') {
+          return;
+        }
+        if (!appState.magentaHandleLatLng) {
+          const baseLat = appState.userLocation ? appState.userLocation.lat : activeStop.lat - 0.0025;
+          const baseLng = appState.userLocation ? appState.userLocation.lng : activeStop.lng - 0.0025;
+          appState.magentaHandleLatLng = {
+            lat: (baseLat + activeStop.lat) / 2 + 0.0014,
+            lng: (baseLng + activeStop.lng) / 2 + 0.0016
+          };
         }
       }
 
@@ -1212,6 +1288,17 @@
           localStorage.setItem(SAMPLE_COORDS_CACHE_KEY, JSON.stringify(cacheMap));
         } catch (err) {
           // Ignora erro de storage
+        }
+      }
+
+      function loadCachedSampleCoords() {
+        try {
+          const raw = localStorage.getItem(SAMPLE_COORDS_CACHE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (err) {
+          return {};
         }
       }
 
@@ -2068,41 +2155,58 @@
       function renderTrailAndObstacles(activeStop) {
         if (!mapInstance || !trailLayer || typeof L === 'undefined') return;
         trailLayer.clearLayers();
+        magentaHandleMarker = null;
 
-        if (activeStop && typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
-          const idx = appState.stops.findIndex((s) => s.id === activeStop.id);
-          const prevStop = idx > 0 ? appState.stops[idx - 1] : null;
+        const stops = getFilteredStops().filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number');
+        const fallbackRouteCoords =
+          appState.userLocation && typeof appState.userLocation.lat === 'number'
+            ? [[appState.userLocation.lat, appState.userLocation.lng], ...stops.map((s) => [s.lat, s.lng])]
+            : stops.map((s) => [s.lat, s.lng]);
 
-          const startLat = appState.userLocation
-            ? appState.userLocation.lat
-            : (prevStop && typeof prevStop.lat === 'number' ? prevStop.lat : null);
-          const startLng = appState.userLocation
-            ? appState.userLocation.lng
-            : (prevStop && typeof prevStop.lng === 'number' ? prevStop.lng : null);
+        const trailCoords =
+          Array.isArray(appState.osrmRouteCoords) && appState.osrmRouteCoords.length > 1
+            ? appState.osrmRouteCoords
+            : fallbackRouteCoords;
 
-          if (typeof startLat === 'number' && typeof startLng === 'number') {
-            L.polyline(
-              [
-                [startLat, startLng],
-                [activeStop.lat, activeStop.lng]
-              ],
-              {
-                color: '#2563eb',
-                weight: 4,
-                opacity: 0.75,
-                dashArray: '6, 6'
-              }
-            ).addTo(trailLayer);
-          }
+        if (trailCoords.length > 1) {
+          L.polyline(trailCoords, {
+            color: '#dc2626',
+            weight: 4.5,
+            opacity: 0.85
+          }).addTo(trailLayer);
         }
 
         if (Array.isArray(appState.detourPolylineCoords) && appState.detourPolylineCoords.length > 1) {
           L.polyline(appState.detourPolylineCoords, {
-            color: '#ea580c',
+            color: '#d946ef',
             weight: 5,
-            opacity: 0.9,
+            opacity: 0.92,
             dashArray: '8, 6'
           }).addTo(trailLayer);
+        }
+
+        if (activeStop && typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
+          ensureMagentaHandlePosition();
+          if (appState.magentaHandleLatLng) {
+            const handleIcon = L.divIcon({
+              className: '',
+              html: `<div title="Arraste a alça magenta para ajustar o desvio" style="width:24px;height:24px;border-radius:9999px;background:#d946ef;color:#ffffff;border:2.5px solid #ffffff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;box-shadow:0 3px 10px rgba(15,23,42,0.45);cursor:grab;">⇄</div>`,
+              iconSize: [24, 24],
+              iconAnchor: [12, 12]
+            });
+
+            magentaHandleMarker = L.marker(
+              [appState.magentaHandleLatLng.lat, appState.magentaHandleLatLng.lng],
+              { icon: handleIcon, draggable: true }
+            ).addTo(trailLayer);
+
+            magentaHandleMarker.on('dragend', async function (evt) {
+              const newLatLng = evt.target.getLatLng();
+              appState.magentaHandleLatLng = { lat: newLatLng.lat, lng: newLatLng.lng };
+              await updateOsrmRouteAndDetour();
+              showBanner('Alça magenta movida: rota de desvio recalculada pelas ruas via OSRM.', 'info');
+            });
+          }
         }
 
         if (Array.isArray(appState.obstaclePoints)) {
@@ -2163,6 +2267,7 @@
         }
 
         renderTrailAndObstacles(activeStop);
+        updateOsrmRouteAndDetour();
         mapInstance.invalidateSize({ animate: false });
 
         if (activeStop && typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
