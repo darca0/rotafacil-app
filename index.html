@@ -2311,6 +2311,9 @@
           opacity: 0.9
         }).addTo(trailLayer);
 
+        const midIndex = Math.floor(coords.length / 2);
+        const handleLatLng = coords[midIndex] || [activeStop.lat, activeStop.lng];
+
         const dotIcon = L.divIcon({
           className: '',
           html: `<div class="trail-dot-handle" title="Arraste para outra parada"></div>`,
@@ -2318,35 +2321,19 @@
           iconAnchor: [12, 12]
         });
 
-        const dotMarker = L.marker([activeStop.lat, activeStop.lng], {
+        const dotMarker = L.marker(handleLatLng, {
           icon: dotIcon,
           draggable: true,
-          autoPan: true,
+          autoPan: false,
           zIndexOffset: 1000
         });
 
-        dotMarker.on('mousedown touchstart', function (ev) {
-          if (ev && ev.originalEvent) {
-            ev.originalEvent.stopPropagation();
-          }
-          isDraggingTrailDot = true;
-          userInteractingWithMap = true;
-          if (mapInstance && mapInstance.dragging) mapInstance.dragging.disable();
-        });
-
-        dotMarker.on('dragstart', function () {
-          isDraggingTrailDot = true;
-          userInteractingWithMap = true;
-          if (mapInstance && mapInstance.dragging) mapInstance.dragging.disable();
-        });
-
-        dotMarker.on('dragend', function (ev) {
+        const finishDragToClosestStop = (dropLatLng) => {
           isDraggingTrailDot = false;
           userInteractingWithMap = false;
           lastMapGestureEndedAt = Date.now();
           if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
 
-          const dropLatLng = ev.target.getLatLng();
           let closestStop = null;
           let minDist = Number.POSITIVE_INFINITY;
 
@@ -2359,11 +2346,71 @@
             }
           });
 
-          if (closestStop && closestStop.id !== activeStop.id && minDist <= 1500) {
+          if (closestStop && closestStop.id !== activeStop.id && minDist <= 2500) {
             redirectTrailToStop(closestStop.id);
           } else {
             renderTrailOnMap();
           }
+        };
+
+        dotMarker.on('dragstart', function () {
+          isDraggingTrailDot = true;
+          userInteractingWithMap = true;
+          if (mapInstance && mapInstance.dragging) mapInstance.dragging.disable();
+        });
+
+        dotMarker.on('dragend', function (ev) {
+          finishDragToClosestStop(ev.target.getLatLng());
+        });
+
+        dotMarker.on('add', function () {
+          const el = dotMarker.getElement();
+          if (!el || !mapInstance) return;
+
+          const startCustomDrag = (clientX, clientY) => {
+            isDraggingTrailDot = true;
+            userInteractingWithMap = true;
+            if (mapInstance.dragging) mapInstance.dragging.disable();
+
+            const onMove = (moveEv) => {
+              const pt = moveEv.touches ? moveEv.touches[0] : moveEv;
+              if (!pt) return;
+              if (moveEv.cancelable) moveEv.preventDefault();
+              const rect = mapInstance.getContainer().getBoundingClientRect();
+              const latLng = mapInstance.containerPointToLatLng([pt.clientX - rect.left, pt.clientY - rect.top]);
+              dotMarker.setLatLng(latLng);
+            };
+
+            const onEnd = () => {
+              window.removeEventListener('mousemove', onMove);
+              window.removeEventListener('mouseup', onEnd);
+              window.removeEventListener('touchmove', onMove);
+              window.removeEventListener('touchend', onEnd);
+              finishDragToClosestStop(dotMarker.getLatLng());
+            };
+
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+          };
+
+          el.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            startCustomDrag(e.clientX, e.clientY);
+          });
+
+          el.addEventListener(
+            'touchstart',
+            (e) => {
+              e.stopPropagation();
+              if (e.cancelable) e.preventDefault();
+              const t = e.touches[0];
+              if (t) startCustomDrag(t.clientX, t.clientY);
+            },
+            { passive: false }
+          );
         });
 
         dotMarker.addTo(trailLayer);
