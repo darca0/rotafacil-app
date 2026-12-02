@@ -633,10 +633,22 @@
 
       /* Grade de comandos no celular: botões azul-claro, texto branco, sem moldura e com risquinho branco fino */
       @media (max-width: 639px) {
+        header > div:nth-child(2) {
+          padding-left: 8px;
+          padding-right: 8px;
+        }
+
+        header > div:nth-child(2) > div:first-child {
+          padding-left: 0;
+          padding-right: 0;
+        }
+
         .mobile-cmd-grid {
           display: grid !important;
           grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+          grid-auto-rows: 34px !important;
           gap: 0 !important;
+          width: 100% !important;
           border-radius: 10px;
           overflow: hidden;
           background-color: #38bdf8;
@@ -648,16 +660,27 @@
           border: none !important;
           border-radius: 0 !important;
           box-shadow: none !important;
-          padding: 7px 4px !important;
+          padding: 0 4px !important;
+          margin: 0 !important;
+          height: 100%;
+          min-width: 0;
+          font-size: 11px !important;
+          line-height: 1 !important;
+          white-space: nowrap;
           position: relative;
+        }
+
+        .mobile-cmd-grid > button > span:last-child {
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .mobile-cmd-grid > button:not(:nth-child(4n))::after {
           content: '';
           position: absolute;
           right: 0;
-          top: 20%;
-          height: 60%;
+          top: 22%;
+          height: 56%;
           width: 1px;
           background-color: rgba(255, 255, 255, 0.75);
         }
@@ -667,10 +690,22 @@
         }
       }
 
+      body.phone-sim-active header > div:nth-child(2) {
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+
+      body.phone-sim-active header > div:nth-child(2) > div:first-child {
+        padding-left: 0;
+        padding-right: 0;
+      }
+
       body.phone-sim-active .mobile-cmd-grid {
         display: grid !important;
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        grid-auto-rows: 34px !important;
         gap: 0 !important;
+        width: 100% !important;
         border-radius: 10px;
         overflow: hidden;
         background-color: #38bdf8;
@@ -682,16 +717,27 @@
         border: none !important;
         border-radius: 0 !important;
         box-shadow: none !important;
-        padding: 7px 4px !important;
+        padding: 0 4px !important;
+        margin: 0 !important;
+        height: 100%;
+        min-width: 0;
+        font-size: 11px !important;
+        line-height: 1 !important;
+        white-space: nowrap;
         position: relative;
+      }
+
+      body.phone-sim-active .mobile-cmd-grid > button > span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       body.phone-sim-active .mobile-cmd-grid > button:not(:nth-child(4n))::after {
         content: '';
         position: absolute;
         right: 0;
-        top: 20%;
-        height: 60%;
+        top: 22%;
+        height: 56%;
         width: 1px;
         background-color: rgba(255, 255, 255, 0.75);
       }
