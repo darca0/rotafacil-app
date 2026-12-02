@@ -14,6 +14,12 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cg transform='translate(256 256) scale(0.76) translate(-256 -256)'%3E%3Crect x='88' y='408' width='104' height='22' rx='11' fill='%233b82f6'/%3E%3Crect x='204' y='408' width='104' height='22' rx='11' fill='%2310b981'/%3E%3Crect x='320' y='408' width='104' height='22' rx='11' fill='%23ef4444'/%3E%3Cpath d='M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z' fill='%23dc2626'/%3E%3Ccircle cx='256' cy='212' r='82' fill='%230f172a'/%3E%3Cpolygon points='256,154 312,184 256,214 200,184' fill='%23fde68a'/%3E%3Cpolygon points='200,184 256,214 256,272 200,242' fill='%23f59e0b'/%3E%3Cpolygon points='312,184 256,214 256,272 312,242' fill='%23b45309'/%3E%3C/g%3E%3C/svg%3E"
     />
+    <link
+      id="dynamic-apple-icon"
+      rel="apple-touch-icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cg transform='translate(256 256) scale(0.76) translate(-256 -256)'%3E%3Crect x='88' y='408' width='104' height='22' rx='11' fill='%233b82f6'/%3E%3Crect x='204' y='408' width='104' height='22' rx='11' fill='%2310b981'/%3E%3Crect x='320' y='408' width='104' height='22' rx='11' fill='%23ef4444'/%3E%3Cpath d='M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z' fill='%23dc2626'/%3E%3Ccircle cx='256' cy='212' r='82' fill='%230f172a'/%3E%3Cpolygon points='256,154 312,184 256,214 200,184' fill='%23fde68a'/%3E%3Cpolygon points='200,184 256,214 256,272 200,242' fill='%23f59e0b'/%3E%3Cpolygon points='312,184 256,214 256,272 312,242' fill='%23b45309'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <link id="pwa-manifest-link" rel="manifest" href="" />
     <title>RotaFácil SPX &amp; ML — Roteirizador e Organizador de Entregas</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -48,7 +54,123 @@
         display: flex;
         flex-direction: column;
         overflow-x: hidden;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
         user-select: none;
+      }
+
+      header {
+        background-color: #0f172a;
+        color: #ffffff;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      }
+
+      header > div:first-child {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      header > div:first-child > div:first-child {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      header > div:first-child > div:first-child > div:first-child {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 1px solid #334155;
+        background: #020617;
+      }
+
+      header svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      #routeStatusSubtitle {
+        margin: 2px 0 0;
+        font-size: 11px;
+        color: #cbd5e1;
+      }
+
+      header > div:first-child > div:last-child {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      header button, header label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid #334155;
+        background-color: #1e293b;
+        color: #f8fafc;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      header label {
+        background-color: #fbbf24;
+        color: #0f172a;
+        border-color: #f59e0b;
+      }
+
+      #installAppBtn {
+        background-color: #e11d48;
+        border-color: #be123c;
+        color: #ffffff;
+      }
+
+      header > div:nth-child(2) {
+        background-color: #020617;
+        border-top: 1px solid #1e293b;
+        padding: 8px 14px;
+      }
+
+      header > div:nth-child(2) > div:first-child {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+      }
+
+      .metrics-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
       }
 
       .cmd-rect-grid {
@@ -59,18 +181,18 @@
       }
 
       .cmd-rect-btn {
-        display: inline-flex;
+        display: inline-flex !important;
         align-items: center;
         justify-content: center;
         gap: 4px;
         height: 32px;
-        padding: 4px 6px;
-        border-radius: 7px;
-        background-color: #38bdf8;
-        border: 1px solid #7dd3fc;
-        color: #ffffff;
-        font-size: 12px;
-        font-weight: 800;
+        padding: 4px 6px !important;
+        border-radius: 7px !important;
+        background-color: #38bdf8 !important;
+        border: 1px solid #7dd3fc !important;
+        color: #ffffff !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
         line-height: 1;
         text-shadow: 0 1px 2px rgba(2, 6, 23, 0.35);
         cursor: pointer;
@@ -78,7 +200,7 @@
       }
 
       .cmd-rect-btn:hover {
-        background-color: #0ea5e9;
+        background-color: #0ea5e9 !important;
       }
 
       .cmd-rect-btn:active {
@@ -86,8 +208,8 @@
       }
 
       .cmd-rect-btn.is-active {
-        background-color: #0284c7;
-        border-color: #ffffff;
+        background-color: #0284c7 !important;
+        border-color: #ffffff !important;
         box-shadow: inset 0 0 0 1px #ffffff;
       }
 
@@ -110,18 +232,18 @@
       }
 
       .card-action-btn {
-        display: inline-flex;
+        display: inline-flex !important;
         align-items: center;
         justify-content: center;
         gap: 5px;
         min-height: 36px;
-        padding: 6px 8px;
-        border-radius: 7px;
-        background-color: #38bdf8;
-        border: 1px solid #7dd3fc;
-        color: #ffffff;
-        font-size: 12px;
-        font-weight: 800;
+        padding: 6px 8px !important;
+        border-radius: 7px !important;
+        background-color: #38bdf8 !important;
+        border: 1px solid #7dd3fc !important;
+        color: #ffffff !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
         line-height: 1.1;
         text-shadow: 0 1px 2px rgba(2, 6, 23, 0.35);
         text-decoration: none;
@@ -130,21 +252,326 @@
       }
 
       .card-action-btn:hover {
-        background-color: #0ea5e9;
+        background-color: #0ea5e9 !important;
+      }
+
+      .card-action-btn:active {
+        transform: scale(0.97);
       }
 
       .card-action-btn.is-delivered {
-        background-color: #0284c7;
-        border-color: #ffffff;
+        background-color: #0284c7 !important;
+        border-color: #ffffff !important;
+      }
+
+      #neighborhoodFilterBar {
+        max-width: 1280px;
+        margin: 6px auto 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      #neighborhoodFilterBar button {
+        border-radius: 9999px;
+        padding: 4px 10px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      main {
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 14px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        flex: 1;
+      }
+
+      @media (min-width: 900px) {
+        main {
+          grid-template-columns: 7fr 5fr;
+        }
+      }
+
+      main section {
+        background-color: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        overflow: hidden;
+      }
+
+      main > section:first-child {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      main > section:first-child > div {
+        background-color: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        overflow: hidden;
+        display: block;
+        width: 100%;
+      }
+
+      #activeStopCard {
+        padding: 12px 14px;
+      }
+
+      #activeStopCard h3 {
+        margin: 6px 0 2px;
+        font-size: 17px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+
+      #stopsList {
+        max-height: 520px;
+        overflow-y: auto;
+      }
+
+      #stopsList > div {
+        padding: 12px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        cursor: pointer;
+      }
+
+      .flex { display: flex; }
+      .inline-flex { display: inline-flex; }
+      .grid { display: grid; }
+      .flex-col { flex-direction: column; }
+      .flex-wrap { flex-wrap: wrap; }
+      .flex-1 { flex: 1 1 0%; }
+      .shrink-0 { flex-shrink: 0; }
+      .items-center { align-items: center; }
+      .items-start { align-items: flex-start; }
+      .items-end { align-items: flex-end; }
+      .justify-between { justify-content: space-between; }
+      .justify-center { justify-content: center; }
+      .min-w-0 { min-width: 0; }
+      .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      .gap-1 { gap: 4px; }
+      .gap-1\.5 { gap: 6px; }
+      .gap-2 { gap: 8px; }
+      .gap-2\.5 { gap: 10px; }
+      .gap-3 { gap: 12px; }
+      .gap-4 { gap: 16px; }
+
+      .flex > * + * { margin-left: 6px; }
+      .flex-col > * + * { margin-left: 0; margin-top: 8px; }
+      .divide-y > * + * { border-top: 1px solid #f1f5f9; }
+
+      .p-2 { padding: 8px; }
+      .p-3\.5 { padding: 14px; }
+      .p-4 { padding: 16px; }
+      .p-6 { padding: 24px; }
+      .px-1 { padding-left: 4px; padding-right: 4px; }
+      .px-1\.5 { padding-left: 6px; padding-right: 6px; }
+      .px-2 { padding-left: 8px; padding-right: 8px; }
+      .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+      .px-3 { padding-left: 12px; padding-right: 12px; }
+      .px-3\.5 { padding-left: 14px; padding-right: 14px; }
+      .px-4 { padding-left: 16px; padding-right: 16px; }
+      .px-5 { padding-left: 20px; padding-right: 20px; }
+      .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+      .py-1 { padding-top: 4px; padding-bottom: 4px; }
+      .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+      .py-2 { padding-top: 8px; padding-bottom: 8px; }
+      .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
+      .py-3 { padding-top: 12px; padding-bottom: 12px; }
+      .py-3\.5 { padding-top: 14px; padding-bottom: 14px; }
+      .pt-3 { padding-top: 12px; }
+      .pt-3\.5 { padding-top: 14px; }
+      .mt-0\.5 { margin-top: 2px; }
+      .mt-3 { margin-top: 12px; }
+      .mt-4 { margin-top: 16px; }
+      .mb-1\.5 { margin-bottom: 6px; }
+      .mb-3 { margin-bottom: 12px; }
+
+      .w-7 { width: 28px; }
+      .h-7 { height: 28px; }
+      .w-full { width: 100%; }
+
+      .rounded { border-radius: 4px; }
+      .rounded-md { border-radius: 6px; }
+      .rounded-lg { border-radius: 8px; }
+      .rounded-xl { border-radius: 12px; }
+      .rounded-2xl { border-radius: 16px; }
+      .rounded-full { border-radius: 9999px; }
+
+      .border { border: 1px solid #e2e8f0; }
+      .border-t { border-top: 1px solid #e2e8f0; }
+      .border-b { border-bottom: 1px solid #e2e8f0; }
+      .border-l-4 { border-left-width: 4px; border-left-style: solid; }
+      .border-l-amber-500 { border-left-color: #f59e0b; }
+      .border-slate-100 { border-color: #f1f5f9; }
+      .border-slate-200 { border-color: #e2e8f0; }
+
+      .bg-white { background-color: #ffffff; }
+      .bg-slate-50 { background-color: #f8fafc; }
+      .bg-slate-100 { background-color: #f1f5f9; }
+      .bg-slate-900 { background-color: #0f172a; }
+      .bg-amber-50\/90 { background-color: #fffbeb; }
+      .bg-amber-100 { background-color: #fef3c7; }
+      .bg-amber-200 { background-color: #fde68a; }
+      .bg-amber-400 { background-color: #fbbf24; }
+      .bg-emerald-100 { background-color: #d1fae5; }
+      .bg-emerald-600 { background-color: #059669; }
+      .bg-blue-600 { background-color: #2563eb; }
+      .bg-sky-500 { background-color: #0ea5e9; }
+
+      .text-white { color: #ffffff; }
+      .text-slate-400 { color: #94a3b8; }
+      .text-slate-500 { color: #64748b; }
+      .text-slate-600 { color: #475569; }
+      .text-slate-700 { color: #334155; }
+      .text-slate-800 { color: #1e293b; }
+      .text-slate-900 { color: #0f172a; }
+      .text-slate-950 { color: #020617; }
+      .text-amber-300 { color: #fcd34d; }
+      .text-amber-900 { color: #78350f; }
+      .text-amber-950 { color: #451a03; }
+      .text-emerald-700 { color: #047857; }
+      .text-emerald-800 { color: #065f46; }
+      .text-blue-600 { color: #2563eb; }
+
+      .text-\[10px\] { font-size: 10px; }
+      .text-\[11px\] { font-size: 11px; }
+      .text-xs { font-size: 12px; }
+      .text-sm { font-size: 14px; }
+      .text-base { font-size: 16px; }
+      .text-lg { font-size: 18px; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .font-semibold { font-weight: 600; }
+      .font-bold { font-weight: 700; }
+      .font-extrabold { font-weight: 800; }
+      .uppercase { text-transform: uppercase; }
+      .tracking-wider { letter-spacing: 0.05em; }
+      .leading-snug { line-height: 1.375; }
+      .opacity-65 { opacity: 0.65; }
+      .text-center { text-align: center; }
+      .cursor-pointer { cursor: pointer; }
+
+      main section > div:first-child {
+        padding: 10px 14px;
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      main > section:first-child > div:first-child {
+        padding: 0;
+        background-color: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        display: block;
+      }
+
+      main > section:first-child > div:first-child > div:first-child {
+        padding: 10px 14px;
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      main section > div:first-child p {
+        margin: 2px 0 0;
+        font-size: 11px;
+        color: #64748b;
+      }
+
+      #baseModal.hidden, #scannerModal.hidden, #baseConfigModal.hidden, #feedbackBanner.hidden, #printableLabelsArea.hidden, .hidden {
+        display: none !important;
+      }
+
+      .app-modal-backdrop {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 50;
+        background: rgba(2, 6, 23, 0.75);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+
+      .app-modal-panel {
+        background: #ffffff;
+        border-radius: 16px;
+        max-width: 900px;
+        width: 100%;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      input,
+      textarea,
+      select {
+        -webkit-user-select: text;
+        -moz-user-select: text;
+        -ms-user-select: text;
+        user-select: text;
+      }
+
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
       }
 
       #map {
         height: 310px;
-        width: 100%;
+        width: 100% !important;
+        min-width: 100% !important;
         display: block;
         position: relative;
         z-index: 1;
         background-color: #e2e8f0;
+        touch-action: pan-x pan-y pinch-zoom !important;
+        -ms-touch-action: pan-x pan-y pinch-zoom !important;
+      }
+
+      #map .leaflet-container,
+      .leaflet-pane,
+      .leaflet-map-pane,
+      .leaflet-tile-pane {
+        max-width: none !important;
+        touch-action: pan-x pan-y pinch-zoom !important;
+        -ms-touch-action: pan-x pan-y pinch-zoom !important;
+      }
+
+      #map .leaflet-container,
+      .leaflet-pane,
+      .leaflet-map-pane {
+        max-width: none !important;
       }
 
       @media (min-width: 768px) {
@@ -161,6 +588,7 @@
         color: #ffffff;
         border: 2.5px solid #ffffff;
         box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35);
+        transition: transform 0.15s ease;
       }
 
       .base-home-pin {
@@ -188,16 +616,61 @@
         touch-action: none;
       }
 
-      .no-scrollbar::-webkit-scrollbar {
-        display: none;
+      .trail-dot-handle:active {
+        cursor: grabbing;
+        transform: scale(1.18);
       }
-      .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
+
+      @page {
+        size: A4 portrait;
+        margin: 8mm 5mm;
+      }
+
+      @media print {
+        * {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        body {
+          background: #ffffff !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        body > *:not(#printableLabelsArea) {
+          display: none !important;
+        }
+        #printableLabelsArea.print-a4-14 {
+          display: grid !important;
+          grid-template-columns: repeat(2, 99mm);
+          grid-auto-rows: 38.1mm;
+          column-gap: 2mm;
+          row-gap: 0mm;
+          justify-content: center;
+          padding: 0;
+        }
+        #printableLabelsArea.print-a4-21 {
+          display: grid !important;
+          grid-template-columns: repeat(3, 63.5mm);
+          grid-auto-rows: 38.1mm;
+          column-gap: 2.5mm;
+          row-gap: 0mm;
+          justify-content: center;
+          padding: 0;
+        }
+      }
+
+      .footer-signature-darca {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #64748b;
+        padding: 10px 12px 14px;
+        user-select: none;
       }
 
       body.phone-sim-active {
-        background-color: #090d16;
+        background-color: #090d16 !important;
         padding: 16px 0;
         display: flex;
         align-items: center;
@@ -205,25 +678,53 @@
       }
 
       body.phone-sim-active .phone-sim-frame {
-        width: 390px;
-        max-width: 390px;
+        width: 390px !important;
+        max-width: 390px !important;
         min-height: 844px;
         border-radius: 36px;
         border: 8px solid #1e293b;
         box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
         overflow: hidden;
         background-color: #f8fafc;
+        position: relative;
+      }
+
+      body.phone-sim-active main {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px;
+        padding: 12px;
+      }
+
+      .phone-sim-notch {
+        display: none;
+      }
+
+      body.phone-sim-active .phone-sim-notch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #0f172a;
+        color: #cbd5e1;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 6px 18px 4px;
       }
 
       body.phone-sim-active #map {
-        height: 240px;
+        height: 240px !important;
       }
     </style>
   </head>
   <body class="min-h-screen flex flex-col">
     <div id="phoneSimFrame" class="phone-sim-frame w-full flex-1 flex flex-col">
+      <div class="phone-sim-notch">
+        <span>9:41</span>
+        <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] text-slate-300">Modo Celular (390px)</span>
+        <span>5G • 100%</span>
+      </div>
+
       <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-xl overflow-hidden shrink-0 shadow border border-slate-700 bg-slate-950 flex items-center justify-center">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-full h-full">
@@ -239,30 +740,33 @@
               </svg>
             </div>
             <div class="truncate">
-              <h1 class="font-extrabold text-sm sm:text-base tracking-tight truncate">RotaFácil SPX &amp; ML</h1>
+              <div class="flex items-center gap-1.5">
+                <h1 class="font-extrabold text-sm sm:text-base tracking-tight truncate">RotaFácil SPX &amp; ML</h1>
+              </div>
               <p id="routeStatusSubtitle" class="text-[11px] text-slate-300 truncate">Carregando rota...</p>
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="flex items-center gap-1.5 shrink-0">
             <button
+              id="installAppBtn"
               type="button"
-              onclick="loadPiracicabaTestRoute()"
-              class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"
-              title="Carregar roteiro de teste 10 paradas"
+              onclick="installPwaApp()"
+              class="hidden flex items-center gap-1 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-2.5 py-1.5 rounded-lg shadow transition cursor-pointer"
+              title="Instalar app limpo na tela inicial sem selo do navegador"
             >
-              <span>🧪</span>
-              <span class="hidden sm:inline">Teste 10P</span>
+              <span>📲</span>
+              <span>Instalar App</span>
             </button>
 
             <button
               type="button"
-              onclick="resetDemoOrProgress()"
-              class="flex items-center gap-1 bg-slate-800 hover:bg-rose-950 text-rose-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"
-              title="Resetar progresso da rota"
+              onclick="loadPiracicabaTestRoute()"
+              class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+              title="Carregar roteiro de teste 10 paradas (Vila Rezende & Jardim Witier)"
             >
-              <span>↺</span>
-              <span class="hidden sm:inline">Reset</span>
+              <span>🧪</span>
+              <span class="hidden sm:inline">Teste 10P</span>
             </button>
 
             <button
@@ -305,7 +809,7 @@
               <input
                 id="excelFileInput"
                 type="file"
-                accept=".xlsx,.xls,.csv,.md,.txt"
+                accept=".xlsx,.xls,.csv,.md,.txt,text/markdown,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                 class="hidden"
                 onchange="handleExcelUpload(event)"
               />
@@ -324,9 +828,9 @@
           </div>
         </div>
 
-        <div class="bg-slate-950/90 border-t border-slate-800 px-3 sm:px-6 py-2">
-          <div class="max-w-7xl mx-auto flex flex-col gap-2 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="bg-slate-950/90 border-t border-slate-800">
+          <div>
+            <div class="metrics-strip">
               <div class="flex items-center gap-3 flex-wrap">
                 <div class="flex items-center gap-2">
                   <span class="text-slate-400 font-medium">Progresso:</span>
@@ -335,10 +839,12 @@
                     <div id="progressBarFill" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
                   </div>
                 </div>
+
                 <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md">
                   <span class="text-amber-300 font-bold">⚡</span>
                   <span id="stopsPerHourText" class="font-bold text-white">0.0/h</span>
                 </div>
+
                 <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md">
                   <span class="text-sky-300 font-bold">📊 Média dia:</span>
                   <span id="dailyAvgText" class="font-bold text-sky-200">0.0/h</span>
@@ -347,184 +853,457 @@
             </div>
 
             <div class="cmd-rect-grid" aria-label="Comandos de ordenação e rota">
-              <button id="gpsBtn" type="button" onclick="toggleGpsTracking()" class="cmd-rect-btn" title="GPS ao vivo">
+              <button
+                id="gpsBtn"
+                type="button"
+                onclick="toggleGpsTracking()"
+                class="cmd-rect-btn"
+                title="GPS ao vivo"
+              >
                 <span>📍</span>
                 <span id="gpsBtnText" class="text-[11px] font-extrabold">GPS</span>
               </button>
-              <button id="geigerBtn" type="button" onclick="toggleGeigerMode()" class="cmd-rect-btn" title="Geiger de proximidade">
+
+              <button
+                id="geigerBtn"
+                type="button"
+                onclick="toggleGeigerMode()"
+                class="cmd-rect-btn"
+                title="Geiger de proximidade"
+              >
                 <span>☢️</span>
                 <span id="geigerBtnText" class="text-[11px] font-extrabold">OFF</span>
               </button>
-              <button id="sortNeighborhoodBtn" type="button" onclick="setSortMode('neighborhood')" class="cmd-rect-btn is-active" title="Ordenar por bairro">
+
+              <button
+                id="sortNeighborhoodBtn"
+                type="button"
+                onclick="setSortMode('neighborhood')"
+                class="cmd-rect-btn is-active"
+                title="Ordenar por bairro"
+              >
                 <span>🎨</span>
                 <span class="text-[11px] font-extrabold">Bairro</span>
               </button>
-              <button id="sortSequenceBtn" type="button" onclick="setSortMode('sequence')" class="cmd-rect-btn" title="Ordenar por sequência">
+
+              <button
+                id="sortSequenceBtn"
+                type="button"
+                onclick="setSortMode('sequence')"
+                class="cmd-rect-btn"
+                title="Ordenar por sequência da parada"
+              >
                 <span>🔢</span>
                 <span class="text-[11px] font-extrabold">Seq</span>
               </button>
-              <button type="button" onclick="reorderPendingFromCurrentLocation()" class="cmd-rect-btn" title="Reordenar pendentes a partir daqui">
+
+              <button
+                type="button"
+                onclick="reorderPendingFromCurrentLocation()"
+                class="cmd-rect-btn"
+                title="Reordenar paradas pendentes a partir daqui"
+              >
                 <span>🧭</span>
                 <span class="text-[11px] font-extrabold">Daqui</span>
               </button>
-              <button type="button" onclick="handleObstacleButton()" class="cmd-rect-btn" title="Registrar obstáculo / desvio ou adiar parada">
-                <span>🚧</span>
-                <span class="text-[11px] font-extrabold">Obt</span>
-              </button>
-              <button type="button" onclick="departFromBaseRoute()" class="cmd-rect-btn" title="Sair da Base com trajeto via OSRM">
+
+              <button
+                type="button"
+                onclick="departFromBaseRoute()"
+                class="cmd-rect-btn"
+                title="Sair da Base / Casa com trajeto real pelas ruas (OSRM)"
+              >
                 <span>🏠</span>
                 <span class="text-[11px] font-extrabold">Sair</span>
               </button>
-              <button type="button" onclick="openBaseModal()" class="cmd-rect-btn" title="Configurar Base">
+
+              <button
+                type="button"
+                onclick="openBaseConfigModal()"
+                class="cmd-rect-btn"
+                title="Configurar endereço ou GPS da Base / Casa"
+              >
                 <span>⚙️</span>
                 <span class="text-[11px] font-extrabold">Base</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="resetDemoOrProgress()"
+                class="cmd-rect-btn"
+                title="Resetar progresso"
+              >
+                <span>↺</span>
+                <span class="text-[11px] font-extrabold">Reset</span>
               </button>
             </div>
           </div>
 
-          <div id="neighborhoodFilterBar" class="max-w-7xl mx-auto mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="neighborhoodFilterBar"></div>
         </div>
       </header>
 
       <div id="feedbackBanner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
-        <div class="bg-amber-50 border border-amber-200 text-amber-950 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm">
-          <p id="feedbackBannerText" class="text-xs sm:text-sm font-medium"></p>
-          <button type="button" onclick="hideBanner()" class="text-amber-800 hover:text-amber-950 font-bold text-xs px-2 py-1 rounded cursor-pointer">✕</button>
-        </div>
+        <div id="feedbackBannerInner" class="rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-sm"></div>
       </div>
 
       <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
         <section class="lg:col-span-7 flex flex-col gap-4">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-bold text-slate-800">🗺️ Mapa da Rota • Arraste a alça magenta</h2>
-                <p class="text-[11px] text-slate-500">Trilha vermelha do trecho ativo atual via OSRM.</p>
+              <div class="flex items-center gap-2 text-xs font-bold text-slate-700 flex-wrap">
+                <span>🗺️ Mapa da Rota</span>
+                <span id="gpsDistanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold"></span>
+                <span class="text-[11px] font-semibold text-pink-600">● Arraste a bolinha rosa</span>
               </div>
-              <button type="button" onclick="centerMapOnActiveOrRoute()" class="text-xs font-semibold text-blue-600 hover:text-blue-800 px-2.5 py-1 rounded-lg hover:bg-blue-50 transition cursor-pointer">
+              <button
+                type="button"
+                onclick="centerMapOnActiveStop()"
+                class="text-xs font-bold text-blue-600 hover:text-blue-800 cursor-pointer shrink-0"
+              >
                 Centralizar
               </button>
             </div>
             <div id="map"></div>
           </div>
 
-          <div id="activeStopCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4"></div>
+          <div id="activeStopCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5"></div>
         </section>
 
         <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
-          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-bold text-slate-800">📋 Lista de Paradas</h2>
-              <p id="listCountCaption" class="text-[11px] text-slate-500">Mostrando paradas</p>
+              <h2 class="font-extrabold text-sm text-slate-800">Lista de Paradas</h2>
+              <p id="stopsCountSummary" class="text-[11px] text-slate-500">Toque em uma parada para focar no mapa</p>
             </div>
-            <span id="sortModeBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">
+            <span id="activeSortBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
               Ordenado: Bairro
             </span>
           </div>
+
           <div id="stopsList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto"></div>
         </section>
       </main>
 
-      <footer class="text-center text-[11px] font-bold tracking-wider text-slate-500 py-3">
+      <footer class="footer-signature-darca" aria-label="Assinatura do criador">
         by darca
       </footer>
     </div>
 
-    <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 class="font-extrabold text-base text-slate-900">📷 Bipagem na Base (LIFO)</h3>
-          <button type="button" onclick="closeScannerModal()" class="text-slate-500 hover:text-slate-900 font-bold text-sm px-2 py-1 rounded cursor-pointer">✕</button>
+    <!-- Modal Conferente de Base por Câmera & Ordem Inversa (LIFO) -->
+    <div id="scannerModal" class="app-modal-backdrop hidden">
+      <div class="app-modal-panel">
+        <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-base">📷 Bipar Pacotes na Base (Ordem Inversa)</h3>
+            <p id="scannerStatsText" class="text-xs text-slate-300">0 conferidos • Sacola/caixa + posição LIFO</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeScannerModal()"
+            class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer"
+          >
+            ✕ Fechar
+          </button>
         </div>
-        <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[200px]"></div>
-        <div class="flex gap-2">
-          <input id="manualScanInput" type="text" placeholder="Digite código SPX/ML ou finais (ex: 4011)" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-          <button type="button" onclick="handleManualScanSubmit()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm px-4 py-2 rounded-xl cursor-pointer">Bipar</button>
-        </div>
-        <div id="scanResultBox" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
-          Aponte a câmera ou digite o código/final para conferir caixa/bairro e ordem inversa (LIFO).
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-700">Leitor Câmera (QR / Código)</span>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="startCameraScanner()"
+                    class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                  >
+                    ▶ Ligar Câmera
+                  </button>
+                  <button
+                    type="button"
+                    onclick="stopCameraScanner()"
+                    class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
+                  >
+                    ⏹ Parar
+                  </button>
+                </div>
+              </div>
+              <div id="qrReaderBox" class="w-full min-h-[210px] rounded-xl bg-slate-950 text-slate-300 flex items-center justify-center text-xs overflow-hidden border border-slate-200">
+                Toque em "Ligar Câmera" ou digite/cole o código ao lado.
+              </div>
+            </div>
+
+            <div class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Código do Pacote / Final</label>
+                <div class="flex gap-2">
+                  <input
+                    id="manualScanCodeInput"
+                    type="text"
+                    placeholder="Ex: SPX89104011BR ou 4011"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();processScannedPackage(this.value);}"
+                    class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono font-bold text-slate-900 bg-white"
+                  />
+                  <button
+                    type="button"
+                    onclick="processScannedPackage(document.getElementById('manualScanCodeInput').value)"
+                    class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
+                  >
+                    Bipar
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Nome do Dono / Destinatário (opcional)</label>
+                <div class="flex gap-2">
+                  <input
+                    id="scanRecipientNameInput"
+                    type="text"
+                    placeholder="Digite ou dite o nome do dono do pacote"
+                    class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-900 bg-white"
+                  />
+                  <button
+                    type="button"
+                    onclick="dictateRecipientName()"
+                    class="px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer"
+                    title="Falar nome pelo microfone"
+                  >
+                    🎤
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="saveRecipientNameToLastMatchedStop()"
+                class="w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer"
+              >
+                💾 Salvar Nome na Parada e na Lista
+              </button>
+            </div>
+          </div>
+
+          <div id="scanResultCard" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+            Aponte a câmera ou digite um código de pacote para ver <strong>qual sacola/caixa usar</strong> e a <strong>ordem inversa (LIFO)</strong> dentro dela.
+          </div>
         </div>
       </div>
     </div>
 
-    <div id="baseModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 class="font-extrabold text-base text-slate-900">⚙️ Base / Casa</h3>
-          <button type="button" onclick="closeBaseModal()" class="text-slate-500 hover:text-slate-900 font-bold text-sm px-2 py-1 rounded cursor-pointer">✕</button>
+    <!-- Modal Configuração da Base / Casa -->
+    <div id="baseConfigModal" class="app-modal-backdrop hidden">
+      <div class="app-modal-panel" style="max-width: 520px;">
+        <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-base">⚙️ Configurar Base / Casa</h3>
+            <p class="text-xs text-slate-300">Ponto de partida para "Sair da Base" e trilha no mapa</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeBaseConfigModal()"
+            class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer"
+          >
+            ✕ Fechar
+          </button>
         </div>
-        <p class="text-xs text-slate-600">Salve o endereço da base ou use sua posição atual de GPS.</p>
-        <input id="baseAddressInput" type="text" placeholder="Ex: Av. Paulista, 1000, Piracicaba" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="useCurrentGpsAsBase()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-3 py-2 rounded-xl cursor-pointer">📍 Usar GPS Atual</button>
-          <button type="button" onclick="saveBaseAddress()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">Salvar Base</button>
+
+        <div class="p-4 sm:p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">Endereço da Base / Casa</label>
+            <div class="flex gap-2">
+              <input
+                id="baseAddressInput"
+                type="text"
+                placeholder="Ex: Rua Exemplo, 123, Piracicaba"
+                class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-slate-900 font-semibold"
+              />
+              <button
+                type="button"
+                onclick="geocodeAndSaveBaseAddress()"
+                class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-extrabold cursor-pointer"
+              >
+                Buscar
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onclick="useCurrentGpsAsBase()"
+              class="flex-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold cursor-pointer"
+            >
+              📍 Usar GPS Atual como Base
+            </button>
+            <button
+              type="button"
+              onclick="clearSavedBase()"
+              class="py-2 px-3 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer"
+            >
+              Limpar Base
+            </button>
+          </div>
+
+          <div id="baseStatusSummary" class="p-3 rounded-xl bg-slate-100 text-slate-700 font-semibold"></div>
         </div>
       </div>
     </div>
+
+    <!-- Modal Separação na Base & Etiquetas A4 -->
+    <div id="baseModal" class="app-modal-backdrop hidden">
+      <div class="app-modal-panel">
+        <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-base">🏷️ Separação na Base &amp; Etiquetas A4</h3>
+            <p class="text-xs text-slate-300">Escolha o modelo de folha adesiva A4 antes de imprimir</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select
+              id="a4LabelPresetSelect"
+              onchange="setA4LabelPreset(this.value)"
+              class="bg-slate-800 text-white border border-slate-600 rounded-lg text-xs font-bold px-2.5 py-1.5 cursor-pointer"
+              title="Formato do papel etiqueta A4"
+            >
+              <option value="a4-14">A4 • 14 etiq. (2×7 • 99×38mm)</option>
+              <option value="a4-21">A4 • 21 etiq. (3×7 • 63,5×38mm)</option>
+            </select>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-lg cursor-pointer"
+            >
+              🖨️ Imprimir A4
+            </button>
+            <button
+              type="button"
+              onclick="closeBaseSeparationModal()"
+              class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer"
+            >
+              ✕ Fechar
+            </button>
+          </div>
+        </div>
+
+        <div id="baseModalContent" class="p-4 sm:p-5 overflow-y-auto space-y-4"></div>
+      </div>
+    </div>
+
+    <div id="printableLabelsArea" class="hidden print-a4-14"></div>
 
     <script>
-      const SAMPLE_STOPS = [
-        { id: '1', sequence: 1, neighborhood: 'Jardim Monumento', address: 'Rua Acácio do Canto, 180', city: 'Piracicaba', recipient: 'Leticia Rocha', packages: 1, codes: ['SPX89104126BR'], lat: -22.7124, lng: -47.6612, delivered: false },
-        { id: '2', sequence: 2, neighborhood: 'Jardim Monumento', address: 'Rua Tiradentes, 410', city: 'Piracicaba', recipient: 'Lucas Almeida', packages: 1, codes: ['SPX89104011BR'], lat: -22.7151, lng: -47.6584, delivered: false },
-        { id: '3', sequence: 3, neighborhood: 'Jardim Witier', address: 'Rua Joana D\'Arc, 1595', city: 'Piracicaba', recipient: 'Beatriz Martins', packages: 2, codes: ['SPX89104038BR', 'SPX89104039BR'], lat: -22.7082, lng: -47.6648, delivered: false },
-        { id: '4', sequence: 4, neighborhood: 'Jardim Witier', address: 'Rua Regente Feijó, 920', city: 'Piracicaba', recipient: 'Rafael Costa', packages: 1, codes: ['SPX89104044BR'], lat: -22.7061, lng: -47.6621, delivered: false },
-        { id: '5', sequence: 5, neighborhood: 'Jardim Witier', address: 'Rua Dom Pedro II, 740', city: 'Piracicaba', recipient: 'Mariana Souza', packages: 1, codes: ['SPX89104050BR'], lat: -22.7098, lng: -47.6602, delivered: false },
-        { id: '6', sequence: 6, neighborhood: 'Vila Rezende', address: 'Avenida Rui Barbosa, 820', city: 'Piracicaba', recipient: 'Henrique Gomes', packages: 1, codes: ['SPX89104054BR'], lat: -22.7035, lng: -47.6558, delivered: false },
-        { id: '7', sequence: 7, neighborhood: 'Vila Rezende', address: 'Avenida Manoel Conceição, 540', city: 'Piracicaba', recipient: 'Fernanda Lima', packages: 1, codes: ['SPX89104061BR'], lat: -22.7012, lng: -47.6589, delivered: false },
-        { id: '8', sequence: 8, neighborhood: 'Vila Rezende', address: 'Rua do Vergueiro, 315', city: 'Piracicaba', recipient: 'Gabriel Dias', packages: 2, codes: ['SPX89104072BR', 'SPX89104073BR'], lat: -22.7048, lng: -47.6525, delivered: false },
-        { id: '9', sequence: 9, neighborhood: 'Vila Rezende', address: 'Rua Moraes Barros, 610', city: 'Piracicaba', recipient: 'Amanda Nunes', packages: 1, codes: ['SPX89104080BR'], lat: -22.7004, lng: -47.6534, delivered: false },
-        { id: '10', sequence: 10, neighborhood: 'Vila Rezende', address: 'Avenida Dr. Paulo de Moraes, 1120', city: 'Piracicaba', recipient: 'Bruno Carvalho', packages: 1, codes: ['SPX89104095BR'], lat: -22.6982, lng: -47.6567, delivered: false }
+      const NEIGHBORHOOD_PALETTE = [
+        { name: 'Âmbar', hex: '#d97706', bg: '#fef3c7', text: '#78350f', border: '#f59e0b' },
+        { name: 'Azul', hex: '#2563eb', bg: '#dbeafe', text: '#1e3a8a', border: '#3b82f6' },
+        { name: 'Esmeralda', hex: '#059669', bg: '#d1fae5', text: '#064e3b', border: '#10b981' },
+        { name: 'Roxo', hex: '#7c3aed', bg: '#ede9fe', text: '#4c1d95', border: '#8b5cf6' },
+        { name: 'Rosa', hex: '#db2777', bg: '#fce7f3', text: '#831843', border: '#ec4899' },
+        { name: 'Ciano', hex: '#0891b2', bg: '#cffafe', text: '#164e63', border: '#06b6d4' },
+        { name: 'Laranja', hex: '#ea580c', bg: '#ffedd5', text: '#7c2d12', border: '#f97316' },
+        { name: 'Ardósia', hex: '#475569', bg: '#e2e8f0', text: '#0f172a', border: '#64748b' }
       ];
 
-      const NEIGHBORHOOD_COLORS = [
-        '#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#4f46e5', '#65a30d'
+      const RAW_SAMPLE_DATA = [
+        { seq: 1, code: 'SPX89104011BR', recipient: 'Camila Ferreira', address: 'Rua Antonio de Toledo Cunha, 145', neighborhood: 'Jardim Witier', city: 'Piracicaba', lat: -22.7042, lng: -47.6561 },
+        { seq: 1, code: 'SPX89104012BR', recipient: 'Camila Ferreira', address: 'Rua Antonio de Toledo Cunha, 145', neighborhood: 'Jardim Witier', city: 'Piracicaba', lat: -22.7042, lng: -47.6561 },
+        { seq: 2, code: 'SPX89104025BR', recipient: 'Rodrigo Alves', address: 'Rua Alceu Maynardi Araújo, 210', neighborhood: 'Jardim Witier', city: 'Piracicaba', lat: -22.7028, lng: -47.6584 },
+        { seq: 3, code: 'SPX89104038BR', recipient: 'Beatriz Martins', address: "Rua Joana D'Arc, 1595", neighborhood: 'Jardim Witier', city: 'Piracicaba', lat: -22.7056, lng: -47.6548 },
+        { seq: 3, code: 'SPX89104039BR', recipient: 'Beatriz Martins', address: "Rua Joana D'Arc, 1595", neighborhood: 'Jardim Witier', city: 'Piracicaba', lat: -22.7056, lng: -47.6548 },
+        { seq: 4, code: 'SPX89104054BR', recipient: 'Henrique Gomes', address: 'Avenida Rui Barbosa, 820', neighborhood: 'Vila Rezende', city: 'Piracicaba', lat: -22.7089, lng: -47.6502 },
+        { seq: 5, code: 'SPX89104067BR', recipient: 'Tatiane Ribeiro', address: 'Avenida Manoel Conceição, 540', neighborhood: 'Vila Rezende', city: 'Piracicaba', lat: -22.7115, lng: -47.6485 },
+        { seq: 6, code: 'SPX89104081BR', recipient: 'Diego Santos', address: 'Rua Adolfo Schievano, 95', neighborhood: 'Vila Rezende', city: 'Piracicaba', lat: -22.7074, lng: -47.6529 },
+        { seq: 6, code: 'SPX89104082BR', recipient: 'Diego Santos', address: 'Rua Adolfo Schievano, 95', neighborhood: 'Vila Rezende', city: 'Piracicaba', lat: -22.7074, lng: -47.6529 },
+        { seq: 7, code: 'SPX89104099BR', recipient: 'Vanessa Oliveira', address: 'Avenida Doutor Eulálio, 310', neighborhood: 'Vila Rezende', city: 'Piracicaba', lat: -22.7061, lng: -47.6491 },
+        { seq: 8, code: 'SPX89104112BR', recipient: 'Gustavo Pereira', address: 'Rua Dom João Bosco, 425', neighborhood: 'Vila Rezende', city: 'Piracicaba', lat: -22.7102, lng: -47.6518 },
+        { seq: 9, code: 'SPX89104126BR', recipient: 'Letícia Rocha', address: 'Rua Acácio do Canto, 180', neighborhood: 'Jardim Monumento', city: 'Piracicaba', lat: -22.7019, lng: -47.6512 },
+        { seq: 10, code: 'SPX89104140BR', recipient: 'Marcos Lima', address: 'Rua Capitão Humberto Aldrovandi, 260', neighborhood: 'Jardim Monumento', city: 'Piracicaba', lat: -22.7005, lng: -47.6498 }
       ];
 
-      const appState = {
+      let appState = {
+        rawPackages: [],
         stops: [],
+        activeStopId: null,
         selectedNeighborhood: 'ALL',
         sortMode: 'neighborhood',
-        activeStopId: null,
         voiceEnabled: true,
+        geigerEnabled: false,
+        gpsWatching: false,
         gpsWatchId: null,
         userLocation: null,
-        geigerEnabled: false,
         baseLocation: null,
-        osrmRouteCoords: [],
-        detourPolylineCoords: null,
-        magentaHandleLatLng: null,
-        obstacles: [],
+        routeTrailCoords: [],
+        deliveredStopIds: [],
+        deliveredTimestamps: {},
         routeStartTime: Date.now(),
-        deliveredTimestamps: []
+        boxLabels: {},
+        checkedPackages: {},
+        a4Preset: 'a4-14',
+        phoneSimActive: false,
+        deferredInstallPrompt: null,
+        lastAnnouncedStopId: null,
+        lastGeigerBeepAt: 0,
+        lastContinuousAlarmAt: 0,
+        lastScannedStopId: null
       };
 
       let mapInstance = null;
       let markersLayer = null;
       let trailLayer = null;
-      let magentaHandleMarker = null;
-      let html5QrCodeInstance = null;
+      let userMarker = null;
+      let audioCtx = null;
+      let qrScannerInstance = null;
+      let isDraggingTrailDot = false;
+      let userInteractingWithMap = false;
+      let lastMapGestureEndedAt = 0;
+
+      function loadSavedBase() {
+        try {
+          const saved = localStorage.getItem('rotafacil_base_location_v1');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && typeof parsed.lat === 'number' && typeof parsed.lng === 'number') {
+              appState.baseLocation = parsed;
+            }
+          }
+        } catch (e) {}
+      }
+
+      function persistBaseLocation(baseObj) {
+        appState.baseLocation = baseObj;
+        try {
+          if (baseObj) {
+            localStorage.setItem('rotafacil_base_location_v1', JSON.stringify(baseObj));
+          } else {
+            localStorage.removeItem('rotafacil_base_location_v1');
+          }
+        } catch (e) {}
+      }
 
       function escapeHtml(value) {
-        return String(value ?? '')
+        var str = value === null || value === undefined ? '' : String(value);
+        return str
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      function normalizeText(value) {
-        return String(value ?? '')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .trim();
-      }
-
-      function showBanner(message) {
+      function showBanner(message, type = 'info') {
         const banner = document.getElementById('feedbackBanner');
-        const text = document.getElementById('feedbackBannerText');
-        if (!banner || !text) return;
-        text.textContent = message;
+        const inner = document.getElementById('feedbackBannerInner');
+        if (!banner || !inner) return;
+
+        const styles = {
+          info: 'bg-sky-50 text-sky-900 border border-sky-200',
+          success: 'bg-emerald-50 text-emerald-900 border border-emerald-200',
+          warning: 'bg-amber-50 text-amber-950 border border-amber-300',
+          error: 'bg-rose-50 text-rose-900 border border-rose-200'
+        };
+
+        inner.className = `rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-sm ${styles[type] || styles.info}`;
+        inner.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" onclick="hideBanner()" class="text-xs font-extrabold opacity-70 hover:opacity-100 cursor-pointer">✕</button>`;
         banner.classList.remove('hidden');
       }
 
@@ -533,731 +1312,637 @@
         if (banner) banner.classList.add('hidden');
       }
 
-      function speakText(message) {
-        if (!appState.voiceEnabled || typeof window.speechSynthesis === 'undefined') return;
+      function speakText(text) {
+        if (!appState.voiceEnabled || !text || !('speechSynthesis' in window)) return;
         try {
           window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(message);
-          utter.lang = 'pt-BR';
-          utter.rate = 1.05;
-          window.speechSynthesis.speak(utter);
-        } catch (err) {
-          console.warn('Falha na síntese de voz:', err);
-        }
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'pt-BR';
+          utterance.rate = 1.06;
+          const voices = window.speechSynthesis.getVoices();
+          const ptVoice =
+            voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) ||
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
+          if (ptVoice) utterance.voice = ptVoice;
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {}
       }
 
       function toggleVoiceGuide() {
         appState.voiceEnabled = !appState.voiceEnabled;
-        const icon = document.getElementById('voiceIcon');
-        const label = document.getElementById('voiceLabel');
-        if (icon) icon.textContent = appState.voiceEnabled ? '🔊' : '🔇';
-        if (label) label.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
-        showBanner(appState.voiceEnabled ? 'Narração por voz ativada.' : 'Narração por voz desativada.');
+        const iconEl = document.getElementById('voiceIcon');
+        const labelEl = document.getElementById('voiceLabel');
+        const btnEl = document.getElementById('voiceToggleBtn');
+
+        if (iconEl) iconEl.textContent = appState.voiceEnabled ? '🔊' : '🔇';
+        if (labelEl) labelEl.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
+        if (btnEl) {
+          btnEl.style.color = appState.voiceEnabled ? '#6ee7b7' : '#94a3b8';
+        }
+
+        if (appState.voiceEnabled) {
+          const activeStop = getActiveStop();
+          if (activeStop) speakStopDetails(activeStop);
+          showBanner('Narração por voz ativada.', 'info');
+        } else {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          showBanner('Narração por voz desativada.', 'info');
+        }
       }
 
-      function togglePhoneSimulator() {
-        const active = document.body.classList.toggle('phone-sim-active');
-        const label = document.getElementById('phoneSimBtnLabel');
-        if (label) label.textContent = active ? 'PC' : 'Simular';
-        scheduleMapInvalidateSize();
+      function speakStopDetails(stop) {
+        if (!stop || !appState.voiceEnabled) return;
+        const pkgCount = stop.packages.length;
+        const finais = stop.packages
+          .map((p) => String(p.code).slice(-4).split('').join(' '))
+          .join(', e ');
+
+        const textToSpeak = [
+          `Parada ${stop.stopNumber}.`,
+          `${stop.address}, bairro ${stop.neighborhood}.`,
+          stop.recipient ? `Destinatário ${stop.recipient}.` : '',
+          `${pkgCount} ${pkgCount === 1 ? 'pacote' : 'pacotes'}, final ${finais}.`
+        ]
+          .filter(Boolean)
+          .join(' ');
+
+        speakText(textToSpeak);
       }
 
-      function scheduleMapInvalidateSize() {
-        if (!mapInstance) return;
-        requestAnimationFrame(() => {
-          if (mapInstance) mapInstance.invalidateSize({ animate: false });
-        });
-        setTimeout(() => {
-          if (mapInstance) mapInstance.invalidateSize({ animate: false });
-        }, 160);
-      }
+      function playScanBeep(isSuccess = true) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
 
-      function getNeighborhoodColorMap() {
-        const map = new Map();
-        let idx = 0;
-        appState.stops.forEach((stop) => {
-          const key = stop.neighborhood || 'Sem Bairro';
-          if (!map.has(key)) {
-            map.set(key, NEIGHBORHOOD_COLORS[idx % NEIGHBORHOOD_COLORS.length]);
-            idx += 1;
+          const now = audioCtx.currentTime;
+          if (isSuccess) {
+            const osc1 = audioCtx.createOscillator();
+            const gain1 = audioCtx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(1320, now);
+            gain1.gain.setValueAtTime(0.18, now);
+            osc1.connect(gain1);
+            gain1.connect(audioCtx.destination);
+            osc1.start(now);
+            osc1.stop(now + 0.08);
+
+            const osc2 = audioCtx.createOscillator();
+            const gain2 = audioCtx.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(1760, now + 0.09);
+            gain2.gain.setValueAtTime(0.18, now + 0.09);
+            osc2.connect(gain2);
+            gain2.connect(audioCtx.destination);
+            osc2.start(now + 0.09);
+            osc2.stop(now + 0.19);
+          } else {
+            const oscErr = audioCtx.createOscillator();
+            const gainErr = audioCtx.createGain();
+            oscErr.type = 'sawtooth';
+            oscErr.frequency.setValueAtTime(240, now);
+            gainErr.gain.setValueAtTime(0.16, now);
+            oscErr.connect(gainErr);
+            gainErr.connect(audioCtx.destination);
+            oscErr.start(now);
+            oscErr.stop(now + 0.25);
           }
-        });
-        return map;
+        } catch (e) {}
+      }
+
+      function playSoundTest() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(740, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.18);
+
+          const activeStop = getActiveStop();
+          if (activeStop) {
+            setTimeout(() => speakStopDetails(activeStop), 220);
+          }
+          showBanner('Áudio e saída de voz testados.', 'info');
+        } catch (e) {}
+      }
+
+      function normalizeText(str) {
+        return String(str || '')
+          .trim()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/\s+/g, ' ');
       }
 
       function getNeighborhoodColor(neighborhood) {
-        const colorMap = getNeighborhoodColorMap();
-        return colorMap.get(neighborhood || 'Sem Bairro') || '#2563eb';
-      }
-
-      function getSortedAllStops() {
-        const list = [...appState.stops];
-        if (appState.sortMode === 'sequence') {
-          list.sort((a, b) => (a.sequence || 0) - (b.sequence || 0));
-        } else {
-          list.sort((a, b) => {
-            const nCmp = normalizeText(a.neighborhood).localeCompare(normalizeText(b.neighborhood));
-            if (nCmp !== 0) return nCmp;
-            return (a.sequence || 0) - (b.sequence || 0);
-          });
+        const key = normalizeText(neighborhood || 'Sem Bairro');
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) {
+          hash = Math.abs((hash * 31 + key.charCodeAt(i)) | 0);
         }
-        return list;
-      }
-
-      function getFilteredStops() {
-        const sorted = getSortedAllStops();
-        if (appState.selectedNeighborhood === 'ALL') return sorted;
-        return sorted.filter((s) => (s.neighborhood || 'Sem Bairro') === appState.selectedNeighborhood);
-      }
-
-      function getActiveStop() {
-        const filtered = getFilteredStops();
-        if (!filtered.length) return null;
-        const found = filtered.find((s) => s.id === appState.activeStopId && !s.delivered);
-        if (found) return found;
-        const firstPending = filtered.find((s) => !s.delivered);
-        return firstPending || filtered[0];
+        return NEIGHBORHOOD_PALETTE[hash % NEIGHBORHOOD_PALETTE.length];
       }
 
       function haversineMeters(lat1, lng1, lat2, lng2) {
-        const toRad = (deg) => (deg * Math.PI) / 180;
+        if ([lat1, lng1, lat2, lng2].some((v) => typeof v !== 'number' || Number.isNaN(v))) {
+          return null;
+        }
         const R = 6371000;
+        const toRad = (deg) => (deg * Math.PI) / 180;
         const dLat = toRad(lat2 - lat1);
         const dLng = toRad(lng2 - lng1);
         const a =
           Math.sin(dLat / 2) * Math.sin(dLat / 2) +
           Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
       }
 
-      function setSortMode(mode) {
-        appState.sortMode = mode;
-        document.getElementById('sortNeighborhoodBtn')?.classList.toggle('is-active', mode === 'neighborhood');
-        document.getElementById('sortSequenceBtn')?.classList.toggle('is-active', mode === 'sequence');
-        const badge = document.getElementById('sortModeBadge');
-        if (badge) badge.textContent = mode === 'sequence' ? 'Ordenado: Seq' : 'Ordenado: Bairro';
-        appState.detourPolylineCoords = null;
-        appState.magentaHandleLatLng = null;
-        renderAll();
-      }
+      function buildStopsFromPackages(packages) {
+        const groupsMap = new Map();
 
-      function selectNeighborhoodFilter(name) {
-        appState.selectedNeighborhood = name;
-        appState.detourPolylineCoords = null;
-        appState.magentaHandleLatLng = null;
-        renderAll();
-      }
+        packages.forEach((pkg, idx) => {
+          const seq = Number(pkg.seq) || idx + 1;
+          const address = String(pkg.address || 'Endereço não informado').trim();
+          const neighborhood = String(pkg.neighborhood || 'Sem Bairro').trim();
+          const city = String(pkg.city || '').trim();
+          const recipient = String(pkg.recipient || '').trim();
+          const code = String(pkg.code || `PCT-${seq}`).trim();
+          const lat = typeof pkg.lat === 'number' && !Number.isNaN(pkg.lat) ? pkg.lat : null;
+          const lng = typeof pkg.lng === 'number' && !Number.isNaN(pkg.lng) ? pkg.lng : null;
 
-      function selectStop(stopId) {
-        appState.activeStopId = stopId;
-        appState.detourPolylineCoords = null;
-        appState.magentaHandleLatLng = null;
-        renderAll();
-        const stop = appState.stops.find((s) => s.id === stopId);
-        if (stop && typeof stop.lat === 'number' && typeof stop.lng === 'number' && mapInstance) {
-          mapInstance.setView([stop.lat, stop.lng], 16);
+          const groupKey = `${normalizeText(address)}|${normalizeText(neighborhood)}`;
+          if (!groupsMap.has(groupKey)) {
+            groupsMap.set(groupKey, {
+              id: `stop-${groupsMap.size + 1}-${normalizeText(address).slice(0, 12).replace(/[^a-z0-9]/g, '')}`,
+              stopNumber: groupsMap.size + 1,
+              minSeq: seq,
+              address,
+              neighborhood,
+              city,
+              recipient,
+              lat,
+              lng,
+              color: getNeighborhoodColor(neighborhood),
+              packages: []
+            });
+          }
+
+          const stop = groupsMap.get(groupKey);
+          if (seq < stop.minSeq) stop.minSeq = seq;
+          if (!stop.recipient && recipient) stop.recipient = recipient;
+          if (stop.lat === null && lat !== null) stop.lat = lat;
+          if (stop.lng === null && lng !== null) stop.lng = lng;
+
+          stop.packages.push({
+            uid: `${code}-${idx}`,
+            code,
+            recipient: recipient || stop.recipient || 'Destinatário',
+            seq
+          });
+        });
+
+        let stopsList = Array.from(groupsMap.values());
+
+        if (appState.sortMode === 'sequence') {
+          stopsList.sort((a, b) => a.minSeq - b.minSeq);
+        } else {
+          stopsList.sort((a, b) => {
+            const nCmp = a.neighborhood.localeCompare(b.neighborhood, 'pt-BR');
+            if (nCmp !== 0) return nCmp;
+            return a.minSeq - b.minSeq;
+          });
         }
+
+        return stopsList.map((stop, index) => ({
+          ...stop,
+          stopNumber: index + 1
+        }));
       }
 
-      function toggleDelivered(stopId) {
-        const stop = appState.stops.find((s) => s.id === stopId);
-        if (!stop) return;
-        stop.delivered = !stop.delivered;
-        if (stop.delivered) {
-          appState.deliveredTimestamps.push(Date.now());
-          speakText(`Parada ${stop.sequence}, ${stop.address}, marcada como entregue.`);
+      async function fetchOsrmTrail(originLat, originLng, destLat, destLng) {
+        if ([originLat, originLng, destLat, destLng].some((v) => typeof v !== 'number' || Number.isNaN(v))) {
+          return [];
         }
-        const nextPending = getFilteredStops().find((s) => !s.delivered);
-        appState.activeStopId = nextPending ? nextPending.id : stop.id;
-        appState.detourPolylineCoords = null;
-        appState.magentaHandleLatLng = null;
-        renderAll();
+        try {
+          const url = `https://router.project-osrm.org/route/v1/driving/${originLng},${originLat};${destLng},${destLat}?overview=full&geometries=geojson`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('OSRM HTTP');
+          const data = await res.json();
+          const coords = data && data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates;
+          if (Array.isArray(coords) && coords.length > 1) {
+            return coords.map((pt) => [pt[1], pt[0]]);
+          }
+        } catch (e) {}
+        return [
+          [originLat, originLng],
+          [destLat, destLng]
+        ];
       }
 
-      function reorderPendingFromCurrentLocation() {
-        const origin = appState.userLocation || getActiveStop();
-        if (!origin || typeof origin.lat !== 'number' || typeof origin.lng !== 'number') {
-          showBanner('Ative o GPS ou selecione uma parada com coordenadas para reordenar a partir daqui.');
+      async function refreshActiveTrail(originOverride = null) {
+        const activeStop = getActiveStop();
+        if (!activeStop || typeof activeStop.lat !== 'number' || typeof activeStop.lng !== 'number') {
+          appState.routeTrailCoords = [];
+          renderTrailOnMap();
           return;
         }
-        const pending = appState.stops.filter((s) => !s.delivered && typeof s.lat === 'number' && typeof s.lng === 'number');
-        const delivered = appState.stops.filter((s) => s.delivered);
 
-        let curLat = origin.lat;
-        let curLng = origin.lng;
-        const orderedPending = [];
-        const remaining = [...pending];
+        const idx = appState.stops.findIndex((s) => s.id === activeStop.id);
+        const prevStop = idx > 0 ? appState.stops[idx - 1] : null;
+        const hasPrevStopCoords =
+          prevStop && typeof prevStop.lat === 'number' && typeof prevStop.lng === 'number';
 
-        while (remaining.length > 0) {
-          remaining.sort(
-            (a, b) => haversineMeters(curLat, curLng, a.lat, a.lng) - haversineMeters(curLat, curLng, b.lat, b.lng)
-          );
-          const next = remaining.shift();
-          orderedPending.push(next);
-          curLat = next.lat;
-          curLng = next.lng;
+        let startPt = originOverride;
+        if (!startPt) {
+          if (appState.gpsWatching && appState.userLocation && typeof appState.userLocation.lat === 'number') {
+            startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
+          } else if (hasPrevStopCoords) {
+            startPt = { lat: prevStop.lat, lng: prevStop.lng };
+          } else if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
+            startPt = { lat: appState.baseLocation.lat, lng: appState.baseLocation.lng };
+          } else if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
+            startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
+          }
         }
 
-        const combined = [...delivered, ...orderedPending];
-        combined.forEach((stop, idx) => {
-          stop.sequence = idx + 1;
-        });
-        appState.stops = combined;
-        appState.sortMode = 'sequence';
-        appState.activeStopId = orderedPending[0] ? orderedPending[0].id : null;
-        appState.detourPolylineCoords = null;
-        appState.magentaHandleLatLng = null;
-        document.getElementById('sortNeighborhoodBtn')?.classList.remove('is-active');
-        document.getElementById('sortSequenceBtn')?.classList.add('is-active');
-        const badge = document.getElementById('sortModeBadge');
-        if (badge) badge.textContent = 'Ordenado: Seq';
-        showBanner('Paradas pendentes reordenadas por proximidade a partir da sua posição.');
-        renderAll();
+        if (!startPt) {
+          appState.routeTrailCoords = [];
+          renderTrailOnMap();
+          return;
+        }
+
+        appState.routeTrailCoords = await fetchOsrmTrail(startPt.lat, startPt.lng, activeStop.lat, activeStop.lng);
+        renderTrailOnMap();
       }
 
-      function handleObstacleButton() {
-        const active = getActiveStop();
-        if (!active) return;
+      function orderPendingByNearestFrom(startLat, startLng, preferredFirstStopId = null) {
+        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+        if (pending.length === 0) return;
 
-        if (typeof active.lat === 'number' && typeof active.lng === 'number') {
-          appState.obstacles.push({ lat: active.lat, lng: active.lng, label: active.address });
+        let refLat = startLat;
+        let refLng = startLng;
+        const remaining = [...pending];
+        const ordered = [];
+
+        if (preferredFirstStopId) {
+          const firstIdx = remaining.findIndex((s) => s.id === preferredFirstStopId);
+          if (firstIdx !== -1) {
+            const firstStop = remaining.splice(firstIdx, 1)[0];
+            ordered.push(firstStop);
+            if (typeof firstStop.lat === 'number' && typeof firstStop.lng === 'number') {
+              refLat = firstStop.lat;
+              refLng = firstStop.lng;
+            }
+          }
         }
 
-        const ordered = getSortedAllStops();
-        const idx = ordered.findIndex((s) => s.id === active.id);
-        if (idx >= 0 && ordered.length > 1) {
-          ordered.splice(idx, 1);
-          const insertAt = Math.min(idx + 2, ordered.length);
-          ordered.splice(insertAt, 0, active);
-          ordered.forEach((s, i) => {
-            s.sequence = i + 1;
+        while (remaining.length > 0) {
+          remaining.sort((a, b) => {
+            const aLat = typeof a.lat === 'number' ? a.lat : refLat;
+            const aLng = typeof a.lng === 'number' ? a.lng : refLng;
+            const bLat = typeof b.lat === 'number' ? b.lat : refLat;
+            const bLng = typeof b.lng === 'number' ? b.lng : refLng;
+            const da = haversineMeters(refLat, refLng, aLat, aLng);
+            const db = haversineMeters(refLat, refLng, bLat, bLng);
+            const distA = da !== null ? da : Number.POSITIVE_INFINITY;
+            const distB = db !== null ? db : Number.POSITIVE_INFINITY;
+            if (distA !== distB) return distA - distB;
+            return a.minSeq - b.minSeq;
           });
-          appState.stops = ordered;
-          const nextStop = ordered.find((s) => !s.delivered && s.id !== active.id) || ordered.find((s) => !s.delivered);
-          if (nextStop) appState.activeStopId = nextStop.id;
+          const nextStop = remaining.shift();
+          ordered.push(nextStop);
+          if (typeof nextStop.lat === 'number' && typeof nextStop.lng === 'number') {
+            refLat = nextStop.lat;
+            refLng = nextStop.lng;
+          }
         }
 
-        appState.detourPolylineCoords = null;
-        appState.magentaHandleLatLng = null;
-        showBanner(`Obstáculo marcado em ${active.address}. Parada adiada e rota atualizada.`);
-        renderAll();
+        const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
+        appState.stops = [...delivered, ...ordered].map((stop, idx) => ({
+          ...stop,
+          stopNumber: idx + 1
+        }));
+        appState.activeStopId = ordered[0] ? ordered[0].id : null;
       }
 
       async function departFromBaseRoute() {
-        const active = getActiveStop();
-        if (!active || typeof active.lat !== 'number' || typeof active.lng !== 'number') {
-          showBanner('Nenhuma parada ativa com coordenadas para traçar saída.');
-          return;
-        }
-        const startCoords = appState.baseLocation
-          ? [appState.baseLocation.lat, appState.baseLocation.lng]
-          : appState.userLocation
-          ? [appState.userLocation.lat, appState.userLocation.lng]
-          : null;
-
-        if (!startCoords) {
-          showBanner('Configure a Base (⚙️ Base) ou ative o GPS para traçar a saída.');
-          return;
+        let base = appState.baseLocation;
+        if (!base && appState.userLocation) {
+          base = {
+            label: 'GPS Atual',
+            lat: appState.userLocation.lat,
+            lng: appState.userLocation.lng
+          };
         }
 
-        appState.osrmRouteCoords = await fetchOsrmRoadGeometry([startCoords, [active.lat, active.lng]]);
-        renderTrailAndObstacles(active);
-        showBanner(`Rota traçada até a parada #${active.sequence} (${active.address}).`);
-      }
-
-      function toggleGpsTracking() {
-        const btn = document.getElementById('gpsBtn');
-        const btnText = document.getElementById('gpsBtnText');
-
-        if (appState.gpsWatchId !== null) {
-          navigator.geolocation.clearWatch(appState.gpsWatchId);
-          appState.gpsWatchId = null;
-          appState.userLocation = null;
-          btn?.classList.remove('is-active');
-          if (btnText) btnText.textContent = 'GPS';
-          showBanner('GPS ao vivo pausado.');
-          renderAll();
+        if (!base || typeof base.lat !== 'number' || typeof base.lng !== 'number') {
+          openBaseConfigModal();
+          showBanner('Configure o endereço ou GPS da Base / Casa primeiro.', 'warning');
           return;
         }
 
-        if (!navigator.geolocation) {
-          showBanner('Geolocalização não suportada neste dispositivo.');
+        orderPendingByNearestFrom(base.lat, base.lng);
+        renderAll(true);
+        await refreshActiveTrail(base);
+        showBanner(`Saindo da Base (${base.label || 'Casa'}): rota ordenada pelos pontos mais próximos.`, 'success');
+      }
+
+      function reorderPendingFromCurrentLocation() {
+        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+        if (pending.length <= 1) {
+          showBanner('Não há paradas pendentes suficientes para reordenar.', 'info');
           return;
         }
 
-        btn?.classList.add('is-active');
-        if (btnText) btnText.textContent = 'ON';
+        const activeStop = appState.stops.find((s) => s.id === appState.activeStopId) || pending[0];
+        const refLat = appState.userLocation ? appState.userLocation.lat : activeStop.lat;
+        const refLng = appState.userLocation ? appState.userLocation.lng : activeStop.lng;
 
-        appState.gpsWatchId = navigator.geolocation.watchPosition(
-          (pos) => {
-            appState.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-            updateOsrmRouteAndDetour();
-            if (appState.geigerEnabled) {
-              checkGeigerProximity();
-            }
-          },
-          (err) => {
-            console.warn('Erro GPS:', err);
-            showBanner('Não foi possível obter a posição do GPS.');
-          },
-          { enableHighAccuracy: true, maximumAge: 4000, timeout: 10000 }
-        );
-      }
-
-      function toggleGeigerMode() {
-        appState.geigerEnabled = !appState.geigerEnabled;
-        const btn = document.getElementById('geigerBtn');
-        const btnText = document.getElementById('geigerBtnText');
-        btn?.classList.toggle('is-active', appState.geigerEnabled);
-        if (btnText) btnText.textContent = appState.geigerEnabled ? 'ON' : 'OFF';
-        showBanner(appState.geigerEnabled ? 'Geiger de proximidade ativado.' : 'Geiger de proximidade desligado.');
-      }
-
-      function checkGeigerProximity() {
-        const active = getActiveStop();
-        if (!active || !appState.userLocation || typeof active.lat !== 'number' || typeof active.lng !== 'number') return;
-        const dist = Math.round(
-          haversineMeters(appState.userLocation.lat, appState.userLocation.lng, active.lat, active.lng)
-        );
-        if (dist <= 80) {
-          speakText(`Atenção: a ${dist} metros de ${active.address}.`);
-        }
-      }
-
-      function openBaseModal() {
-        document.getElementById('baseModal')?.classList.remove('hidden');
-      }
-
-      function closeBaseModal() {
-        document.getElementById('baseModal')?.classList.add('hidden');
-      }
-
-      function useCurrentGpsAsBase() {
-        if (!appState.userLocation) {
-          showBanner('Ative o GPS primeiro para capturar a posição da base.');
+        if (typeof refLat !== 'number' || typeof refLng !== 'number') {
+          appState.sortMode = 'sequence';
+          appState.stops = buildStopsFromPackages(appState.rawPackages);
+          const firstPending = appState.stops.find((s) => !appState.deliveredStopIds.includes(s.id));
+          appState.activeStopId = firstPending ? firstPending.id : (appState.stops[0] ? appState.stops[0].id : null);
+          renderAll(true);
+          refreshActiveTrail();
+          showBanner('Sem coordenadas na parada atual: paradas ordenadas pela sequência.', 'warning');
           return;
         }
-        appState.baseLocation = { ...appState.userLocation };
-        closeBaseModal();
-        showBanner('Posição GPS atual salva como Base.');
+
+        orderPendingByNearestFrom(refLat, refLng);
+        renderAll(true);
+        refreshActiveTrail({ lat: refLat, lng: refLng });
+        showBanner('Rota dinâmica aplicada a partir da posição atual.', 'success');
       }
 
-      async function saveBaseAddress() {
+      async function redirectTrailToStop(targetStopId) {
+        if (!targetStopId || targetStopId === appState.activeStopId) return;
+        const targetStop = appState.stops.find((s) => s.id === targetStopId);
+        if (!targetStop) return;
+
+        const prevActiveId = appState.activeStopId;
+        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+        const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
+
+        const targetObj = pending.find((s) => s.id === targetStopId) || targetStop;
+        const others = pending.filter((s) => s.id !== targetStopId);
+
+        let movedToEnd = null;
+        if (prevActiveId && prevActiveId !== targetStopId) {
+          const idx = others.findIndex((s) => s.id === prevActiveId);
+          if (idx !== -1) {
+            movedToEnd = others.splice(idx, 1)[0];
+          }
+        }
+
+        const reorderedPending = movedToEnd ? [targetObj, ...others, movedToEnd] : [targetObj, ...others];
+        appState.stops = [...delivered, ...reorderedPending].map((stop, idx) => ({
+          ...stop,
+          stopNumber: idx + 1
+        }));
+        appState.activeStopId = targetObj.id;
+
+        renderAll(true);
+        await refreshActiveTrail();
+
+        const msg = movedToEnd
+          ? `Trilha movida para Parada #${targetObj.stopNumber} (${targetObj.address}). Parada anterior enviada para o final.`
+          : `Trilha movida para Parada #${targetObj.stopNumber} (${targetObj.address}).`;
+        showBanner(msg, 'success');
+        if (appState.voiceEnabled) {
+          speakStopDetails(getActiveStop());
+        }
+      }
+
+      function openBaseConfigModal() {
+        const modal = document.getElementById('baseConfigModal');
         const input = document.getElementById('baseAddressInput');
-        const query = (input?.value || '').trim();
-        if (!query) return;
+        const summary = document.getElementById('baseStatusSummary');
+        if (!modal) return;
+        if (input) input.value = (appState.baseLocation && appState.baseLocation.label) || '';
+        if (summary) {
+          summary.textContent = appState.baseLocation
+            ? `Base ativa: ${appState.baseLocation.label || 'Casa'} (${appState.baseLocation.lat.toFixed(5)}, ${appState.baseLocation.lng.toFixed(5)})`
+            : 'Nenhuma Base cadastrada ainda.';
+        }
+        modal.classList.remove('hidden');
+      }
+
+      function closeBaseConfigModal() {
+        const modal = document.getElementById('baseConfigModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      async function geocodeAndSaveBaseAddress() {
+        const input = document.getElementById('baseAddressInput');
+        const query = input ? String(input.value || '').trim() : '';
+        if (!query) {
+          showBanner('Digite o endereço da Base / Casa para buscar.', 'warning');
+          return;
+        }
         try {
           const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
           const res = await fetch(url, { headers: { 'Accept-Language': 'pt-BR' } });
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
-            appState.baseLocation = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
-            closeBaseModal();
-            showBanner(`Base definida: ${query}`);
-            if (mapInstance) mapInstance.setView([appState.baseLocation.lat, appState.baseLocation.lng], 15);
+            const lat = Number(data[0].lat);
+            const lng = Number(data[0].lon);
+            persistBaseLocation({ label: query, lat, lng });
+            closeBaseConfigModal();
+            renderAll(true);
+            refreshActiveTrail();
+            showBanner(`Base salva em: ${query}`, 'success');
           } else {
-            showBanner('Endereço da base não encontrado.');
+            showBanner('Endereço não encontrado. Tente incluir cidade e estado.', 'warning');
           }
-        } catch (err) {
-          console.warn('Erro ao geocodificar base:', err);
-          showBanner('Erro ao buscar o endereço da base.');
+        } catch (e) {
+          showBanner('Erro ao consultar o endereço da Base.', 'error');
         }
       }
 
-      function openScannerModal() {
-        document.getElementById('scannerModal')?.classList.remove('hidden');
-        if (typeof Html5Qrcode !== 'undefined' && !html5QrCodeInstance) {
-          try {
-            html5QrCodeInstance = new Html5Qrcode('qr-reader');
-            html5QrCodeInstance.start(
-              { facingMode: 'environment' },
-              { fps: 10, qrbox: { width: 220, height: 140 } },
-              (decodedText) => {
-                processScannedCode(decodedText);
-              },
-              () => {}
-            ).catch(() => {});
-          } catch (err) {
-            console.warn('Câmera indisponível:', err);
-          }
+      function useCurrentGpsAsBase() {
+        const applyCoords = (lat, lng) => {
+          persistBaseLocation({ label: 'GPS Atual (Base)', lat, lng });
+          closeBaseConfigModal();
+          renderAll(true);
+          refreshActiveTrail();
+          showBanner('Localização GPS atual salva como Base!', 'success');
+        };
+
+        if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
+          applyCoords(appState.userLocation.lat, appState.userLocation.lng);
+          return;
         }
-      }
 
-      function closeScannerModal() {
-        document.getElementById('scannerModal')?.classList.add('hidden');
-        if (html5QrCodeInstance) {
-          html5QrCodeInstance.stop().catch(() => {}).finally(() => {
-            html5QrCodeInstance = null;
-          });
+        if (!navigator.geolocation) {
+          showBanner('Geolocalização indisponível neste aparelho.', 'warning');
+          return;
         }
-      }
 
-      function handleManualScanSubmit() {
-        const input = document.getElementById('manualScanInput');
-        const val = (input?.value || '').trim();
-        if (!val) return;
-        processScannedCode(val);
-      }
-
-      function processScannedCode(rawCode) {
-        const norm = normalizeText(rawCode).replace(/[^a-z0-9]/g, '');
-        const ordered = getSortedAllStops();
-        const total = ordered.length;
-        const idx = ordered.findIndex((s) =>
-          (s.codes || []).some((c) => {
-            const clean = normalizeText(c).replace(/[^a-z0-9]/g, '');
-            return clean.includes(norm) || clean.endsWith(norm);
-          })
+        navigator.geolocation.getCurrentPosition(
+          (pos) => applyCoords(pos.coords.latitude, pos.coords.longitude),
+          () => showBanner('Não foi possível capturar o GPS atual.', 'warning'),
+          { enableHighAccuracy: true, timeout: 8000 }
         );
-        const box = document.getElementById('scanResultBox');
-        if (idx === -1) {
-          if (box) box.innerHTML = `Código <strong>${escapeHtml(rawCode)}</strong> não encontrado na rota atual.`;
-          return;
-        }
-        const stop = ordered[idx];
-        const lifoPos = total - idx;
-        const lifoHint = lifoPos <= Math.ceil(total / 3) ? 'Topo/Frente (sai primeiro)' : lifoPos >= Math.ceil((total * 2) / 3) ? 'Fundo da caixa (sai por último)' : 'Meio da caixa';
-        if (box) {
-          box.innerHTML = `
-            <div><strong>Parada #${stop.sequence}</strong> • ${escapeHtml(stop.neighborhood)}</div>
-            <div>Endereço: <strong>${escapeHtml(stop.address)}</strong> (${escapeHtml(stop.recipient || 'Destinatário')})</div>
-            <div>Ordem inversa (LIFO): <strong>${lifoPos}ª de ${total}</strong> — ${lifoHint}</div>
-          `;
-        }
-        selectStop(stop.id);
       }
 
-      function openBaseSeparationModal() {
-        const summary = getSortedAllStops()
-          .map((s) => `#${s.sequence} [${s.neighborhood}] ${s.address} (${s.packages || 1} PCT)`)
-          .join(' • ');
-        showBanner(`Separação por bairro/ordem: ${summary}`);
+      function clearSavedBase() {
+        persistBaseLocation(null);
+        closeBaseConfigModal();
+        renderAll(true);
+        refreshActiveTrail();
+        showBanner('Base removida.', 'info');
       }
 
-      async function handleExcelUpload(event) {
-        const file = event.target?.files?.[0];
-        if (!file || typeof XLSX === 'undefined') return;
-        try {
-          const buffer = await file.arrayBuffer();
-          const workbook = XLSX.read(buffer, { type: 'array' });
-          const sheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-          if (!Array.isArray(rows) || rows.length === 0) {
-            showBanner('Planilha vazia ou sem linhas válidas.');
-            return;
+      function setSortMode(mode) {
+        appState.sortMode = mode;
+        const prevActiveId = appState.activeStopId;
+        appState.stops = buildStopsFromPackages(appState.rawPackages);
+        const firstPending = appState.stops.find((s) => !appState.deliveredStopIds.includes(s.id));
+        appState.activeStopId =
+          prevActiveId && appState.stops.some((s) => s.id === prevActiveId)
+            ? prevActiveId
+            : (firstPending ? firstPending.id : (appState.stops[0] ? appState.stops[0].id : null));
+        renderAll(true);
+        refreshActiveTrail();
+      }
+
+      function selectNeighborhood(neighborhood) {
+        appState.selectedNeighborhood = neighborhood;
+        const visibleStops = getFilteredStops();
+        if (visibleStops.length > 0 && !visibleStops.some((s) => s.id === appState.activeStopId)) {
+          appState.activeStopId = visibleStops[0].id;
+        }
+        renderAll(true);
+        refreshActiveTrail();
+      }
+
+      function getFilteredStops() {
+        if (appState.selectedNeighborhood === 'ALL') return appState.stops;
+        return appState.stops.filter((s) => s.neighborhood === appState.selectedNeighborhood);
+      }
+
+      function getActiveStop() {
+        return (
+          appState.stops.find((s) => s.id === appState.activeStopId) ||
+          getFilteredStops()[0] ||
+          appState.stops[0] ||
+          null
+        );
+      }
+
+      function selectStop(stopId, shouldSpeak = false) {
+        appState.activeStopId = stopId;
+        renderAll(true);
+        refreshActiveTrail();
+        centerMapOnActiveStop();
+        if (shouldSpeak && appState.voiceEnabled) {
+          const stop = getActiveStop();
+          if (stop) speakStopDetails(stop);
+        }
+      }
+
+      function markStopDelivered(stopId) {
+        const stop = appState.stops.find((s) => s.id === stopId);
+        if (!stop) return;
+
+        if (!appState.deliveredStopIds.includes(stopId)) {
+          appState.deliveredStopIds.push(stopId);
+          appState.deliveredTimestamps[stopId] = Date.now();
+        }
+
+        const nextPending = appState.stops.find(
+          (s) =>
+            !appState.deliveredStopIds.includes(s.id) &&
+            (appState.selectedNeighborhood === 'ALL' || s.neighborhood === appState.selectedNeighborhood)
+        ) || appState.stops.find((s) => !appState.deliveredStopIds.includes(s.id));
+
+        if (nextPending) {
+          appState.activeStopId = nextPending.id;
+        }
+
+        renderAll(true);
+        refreshActiveTrail();
+        if (nextPending && appState.voiceEnabled) {
+          speakStopDetails(nextPending);
+        }
+      }
+
+      function unmarkStopDelivered(stopId) {
+        appState.deliveredStopIds = appState.deliveredStopIds.filter((id) => id !== stopId);
+        delete appState.deliveredTimestamps[stopId];
+        appState.activeStopId = stopId;
+        renderAll(true);
+        refreshActiveTrail();
+      }
+
+      function updatePaceMetrics() {
+        const deliveredCount = appState.deliveredStopIds.length;
+        const totalCount = appState.stops.length;
+        const elapsedMs = Math.max(Date.now() - (appState.routeStartTime || Date.now()), 60000);
+        const elapsedHours = elapsedMs / 3600000;
+
+        const currentPace = deliveredCount > 0 ? deliveredCount / elapsedHours : 0;
+
+        let dailyAvg = 0;
+        if (deliveredCount > 0) {
+          const timestamps = Object.values(appState.deliveredTimestamps || {}).filter((t) => typeof t === 'number');
+          if (timestamps.length >= 2) {
+            const minTs = Math.min(...timestamps, appState.routeStartTime || timestamps[0]);
+            const maxTs = Math.max(...timestamps);
+            const spanHours = Math.max((maxTs - minTs) / 3600000, 0.25);
+            dailyAvg = deliveredCount / spanHours;
+          } else {
+            dailyAvg = currentPace;
           }
-          const imported = rows.map((row, index) => {
-            const address = String(row.address || row.endereco || row.Endereco || row.Rua || row.Logradouro || `Parada ${index + 1}`).trim();
-            const neighborhood = String(row.neighborhood || row.bairro || row.Bairro || 'Geral').trim() || 'Geral';
-            const recipient = String(row.recipient || row.destinatario || row.Destinatario || row.Cliente || '').trim();
-            const packages = Math.max(1, parseInt(row.packages || row.pacotes || row.Pacotes || row.Qtd || 1, 10) || 1);
-            const codeRaw = String(row.code || row.codigo || row.Codigo || row.BR || '').trim();
-            const latVal = parseFloat(row.lat || row.latitude || row.Latitude);
-            const lngVal = parseFloat(row.lng || row.lon || row.longitude || row.Longitude);
-            return {
-              id: String(index + 1),
-              sequence: index + 1,
-              neighborhood,
-              address,
-              city: String(row.city || row.cidade || row.Cidade || '').trim(),
-              recipient,
-              packages,
-              codes: codeRaw ? [codeRaw] : [],
-              lat: Number.isFinite(latVal) ? latVal : null,
-              lng: Number.isFinite(lngVal) ? lngVal : null,
-              delivered: false
-            };
-          });
-          appState.stops = imported;
-          appState.selectedNeighborhood = 'ALL';
-          appState.activeStopId = imported[0]?.id || null;
-          appState.detourPolylineCoords = null;
-          appState.magentaHandleLatLng = null;
-          appState.obstacles = [];
-          showBanner(`Importadas ${imported.length} paradas de "${file.name}".`);
-          renderAll();
-        } catch (err) {
-          console.warn('Erro ao importar planilha:', err);
-          showBanner('Não foi possível ler a planilha enviada.');
-        } finally {
-          event.target.value = '';
+        }
+
+        const paceEl = document.getElementById('stopsPerHourText');
+        const avgEl = document.getElementById('dailyAvgText');
+        if (paceEl) paceEl.textContent = `${currentPace.toFixed(1)}/h`;
+        if (avgEl) avgEl.textContent = `${dailyAvg.toFixed(1)}/h`;
+
+        const pct = totalCount > 0 ? Math.round((deliveredCount / totalCount) * 100) : 0;
+        const progressText = document.getElementById('progressText');
+        const progressBarFill = document.getElementById('progressBarFill');
+        if (progressText) progressText.textContent = `${deliveredCount}/${totalCount} (${pct}%)`;
+        if (progressBarFill) progressBarFill.style.width = `${pct}%`;
+
+        const subtitle = document.getElementById('routeStatusSubtitle');
+        const totalPackages = appState.rawPackages.length;
+        if (subtitle) {
+          subtitle.textContent = `${totalCount} paradas • ${totalPackages} pacotes • Ritmo ${currentPace.toFixed(1)} paradas/h`;
         }
       }
 
-      function loadPiracicabaTestRoute() {
-        appState.stops = SAMPLE_STOPS.map((s) => ({ ...s, codes: [...s.codes], delivered: false }));
-        appState.selectedNeighborhood = 'ALL';
-        appState.activeStopId = appState.stops[0]?.id || null;
-        appState.detourPolylineCoords = null;
-        appState.magentaHandleLatLng = null;
-        appState.obstacles = [];
-        appState.routeStartTime = Date.now();
-        appState.deliveredTimestamps = [];
-        showBanner('Roteiro de teste com 10 paradas carregado.');
-        renderAll();
-      }
+      function renderCommandStates() {
+        const gpsBtn = document.getElementById('gpsBtn');
+        const gpsText = document.getElementById('gpsBtnText');
+        const geigerBtn = document.getElementById('geigerBtn');
+        const geigerText = document.getElementById('geigerBtnText');
+        const nbBtn = document.getElementById('sortNeighborhoodBtn');
+        const seqBtn = document.getElementById('sortSequenceBtn');
 
-      function resetDemoOrProgress() {
-        loadPiracicabaTestRoute();
-        showBanner('Progresso da rota resetado.');
-      }
+        if (gpsBtn) gpsBtn.classList.toggle('is-active', !!appState.gpsWatching);
+        if (gpsText) gpsText.textContent = appState.gpsWatching ? 'ON' : 'GPS';
 
-      function initMap() {
-        if (typeof L === 'undefined' || mapInstance) return;
-        const container = document.getElementById('map');
-        if (!container) return;
+        if (geigerBtn) geigerBtn.classList.toggle('is-active', !!appState.geigerEnabled);
+        if (geigerText) geigerText.textContent = appState.geigerEnabled ? 'ON' : 'OFF';
 
-        mapInstance = L.map('map', { zoomControl: true }).setView([-22.706, -47.658], 14);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap'
-        }).addTo(mapInstance);
-
-        trailLayer = L.layerGroup().addTo(mapInstance);
-        markersLayer = L.layerGroup().addTo(mapInstance);
-
-        if (typeof ResizeObserver !== 'undefined') {
-          const mapObserver = new ResizeObserver(() => {
-            scheduleMapInvalidateSize();
-          });
-          mapObserver.observe(container);
-        }
-
-        window.addEventListener('resize', scheduleMapInvalidateSize);
-      }
-
-      async function fetchOsrmRoadGeometry(waypoints) {
-        if (!Array.isArray(waypoints) || waypoints.length < 2) return [];
-        const coordsParam = waypoints.map((pt) => `${pt[1]},${pt[0]}`).join(';');
-        const url = `https://router.project-osrm.org/route/v1/driving/${coordsParam}?overview=full&geometries=geojson`;
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 4500);
-          const res = await fetch(url, { signal: controller.signal });
-          clearTimeout(timer);
-          if (!res.ok) return waypoints;
-          const data = await res.json();
-          const geom = data?.routes?.[0]?.geometry?.coordinates;
-          if (Array.isArray(geom) && geom.length > 1) {
-            return geom.map(([lng, lat]) => [lat, lng]);
-          }
-          return waypoints;
-        } catch (err) {
-          return waypoints;
-        }
-      }
-
-      function getActiveLegEndpoints(activeStop) {
-        if (!activeStop || typeof activeStop.lat !== 'number' || typeof activeStop.lng !== 'number') {
-          return null;
-        }
-
-        if (
-          appState.userLocation &&
-          typeof appState.userLocation.lat === 'number' &&
-          typeof appState.userLocation.lng === 'number'
-        ) {
-          return {
-            start: [appState.userLocation.lat, appState.userLocation.lng],
-            end: [activeStop.lat, activeStop.lng]
-          };
-        }
-
-        const stops = getFilteredStops().filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number');
-        const activeIdx = stops.findIndex((s) => s.id === activeStop.id);
-
-        if (activeIdx > 0) {
-          const prevStop = stops[activeIdx - 1];
-          return {
-            start: [prevStop.lat, prevStop.lng],
-            end: [activeStop.lat, activeStop.lng]
-          };
-        }
-
-        if (activeIdx === 0 && stops.length > 1) {
-          const nextStop = stops[1];
-          return {
-            start: [activeStop.lat, activeStop.lng],
-            end: [nextStop.lat, nextStop.lng]
-          };
-        }
-
-        return null;
-      }
-
-      async function updateOsrmRouteAndDetour() {
-        const activeStop = getActiveStop();
-        const leg = getActiveLegEndpoints(activeStop);
-
-        if (leg) {
-          appState.osrmRouteCoords = await fetchOsrmRoadGeometry([leg.start, leg.end]);
-        } else {
-          appState.osrmRouteCoords = [];
-        }
-
-        if (appState.magentaHandleLatLng && leg) {
-          const handleWaypoints = [
-            leg.start,
-            [appState.magentaHandleLatLng.lat, appState.magentaHandleLatLng.lng],
-            leg.end
-          ];
-          appState.detourPolylineCoords = await fetchOsrmRoadGeometry(handleWaypoints);
-        }
-
-        renderTrailAndObstacles(activeStop);
-      }
-
-      function ensureMagentaHandlePosition() {
-        const activeStop = getActiveStop();
-        const leg = getActiveLegEndpoints(activeStop);
-        if (!leg) return;
-        if (!appState.magentaHandleLatLng) {
-          appState.magentaHandleLatLng = {
-            lat: (leg.start[0] + leg.end[0]) / 2 + 0.0009,
-            lng: (leg.start[1] + leg.end[1]) / 2 + 0.0011
-          };
-        }
-      }
-
-      function renderTrailAndObstacles(activeStop) {
-        if (!mapInstance || !trailLayer || typeof L === 'undefined') return;
-        trailLayer.clearLayers();
-        magentaHandleMarker = null;
-
-        const leg = getActiveLegEndpoints(activeStop);
-        if (!leg) {
-          appState.osrmRouteCoords = [];
-          appState.detourPolylineCoords = null;
-          appState.magentaHandleLatLng = null;
-          return;
-        }
-
-        const fallbackRouteCoords = [leg.start, leg.end];
-
-        const trailCoords =
-          Array.isArray(appState.osrmRouteCoords) && appState.osrmRouteCoords.length > 1
-            ? appState.osrmRouteCoords
-            : fallbackRouteCoords;
-
-        if (trailCoords.length > 1) {
-          L.polyline(trailCoords, {
-            color: '#dc2626',
-            weight: 4,
-            opacity: 0.85
-          }).addTo(trailLayer);
-        }
-
-        if (appState.detourPolylineCoords && appState.detourPolylineCoords.length > 1) {
-          L.polyline(appState.detourPolylineCoords, {
-            color: '#d946ef',
-            weight: 4,
-            dashArray: '8, 6',
-            opacity: 0.9
-          }).addTo(trailLayer);
-        }
-
-        ensureMagentaHandlePosition();
-        if (appState.magentaHandleLatLng) {
-          const handleIcon = L.divIcon({
-            className: '',
-            html: '<div class="trail-dot-handle" title="Arraste para ajustar desvio"></div>',
-            iconSize: [18, 18],
-            iconAnchor: [9, 9]
-          });
-          magentaHandleMarker = L.marker(
-            [appState.magentaHandleLatLng.lat, appState.magentaHandleLatLng.lng],
-            { icon: handleIcon, draggable: true }
-          ).addTo(trailLayer);
-
-          magentaHandleMarker.on('dragend', async (event) => {
-            const latLng = event.target.getLatLng();
-            appState.magentaHandleLatLng = { lat: latLng.lat, lng: latLng.lng };
-            await updateOsrmRouteAndDetour();
-          });
-        }
-
-        appState.obstacles.forEach((obs) => {
-          L.circleMarker([obs.lat, obs.lng], {
-            radius: 7,
-            color: '#ffffff',
-            weight: 2,
-            fillColor: '#f59e0b',
-            fillOpacity: 1
-          }).addTo(trailLayer);
-        });
-      }
-
-      function renderMarkers() {
-        if (!mapInstance || !markersLayer || typeof L === 'undefined') return;
-        markersLayer.clearLayers();
-
-        const activeStop = getActiveStop();
-        const stops = getFilteredStops().filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number');
-
-        if (appState.baseLocation) {
-          const baseIcon = L.divIcon({
-            className: '',
-            html: '<div class="base-home-pin">🏠</div>',
-            iconSize: [32, 32],
-            iconAnchor: [16, 16]
-          });
-          L.marker([appState.baseLocation.lat, appState.baseLocation.lng], { icon: baseIcon }).addTo(markersLayer);
-        }
-
-        if (appState.userLocation) {
-          L.circleMarker([appState.userLocation.lat, appState.userLocation.lng], {
-            radius: 8,
-            color: '#ffffff',
-            weight: 2.5,
-            fillColor: '#0284c7',
-            fillOpacity: 1
-          }).addTo(markersLayer);
-        }
-
-        stops.forEach((stop) => {
-          const isActive = activeStop && activeStop.id === stop.id;
-          const color = stop.delivered ? '#10b981' : getNeighborhoodColor(stop.neighborhood);
-          const size = isActive ? 34 : 28;
-          const icon = L.divIcon({
-            className: '',
-            html: `<div class="custom-pin" style="width:${size}px;height:${size}px;border-radius:9999px;background:${color};font-size:${isActive ? 13 : 11}px;${isActive ? 'transform:scale(1.1);border-color:#fef08a;' : ''}">${stop.sequence}</div>`,
-            iconSize: [size, size],
-            iconAnchor: [size / 2, size / 2]
-          });
-          const marker = L.marker([stop.lat, stop.lng], { icon }).addTo(markersLayer);
-          marker.on('click', () => selectStop(stop.id));
-        });
-      }
-
-      function centerMapOnActiveOrRoute() {
-        if (!mapInstance) return;
-        const active = getActiveStop();
-        if (active && typeof active.lat === 'number' && typeof active.lng === 'number') {
-          mapInstance.setView([active.lat, active.lng], 15);
-          return;
-        }
-        const coords = getFilteredStops()
-          .filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number')
-          .map((s) => [s.lat, s.lng]);
-        if (coords.length > 0) {
-          mapInstance.fitBounds(coords, { padding: [30, 30] });
-        }
-      }
-
-      function renderHeaderMetrics() {
-        const total = appState.stops.length;
-        const deliveredCount = appState.stops.filter((s) => s.delivered).length;
-        const pct = total > 0 ? Math.round((deliveredCount / total) * 100) : 0;
-
-        document.getElementById('routeStatusSubtitle').textContent =
-          `${total} paradas • ${appState.stops.reduce((acc, s) => acc + (s.packages || 1), 0)} pacotes`;
-        document.getElementById('progressText').textContent = `${deliveredCount}/${total} (${pct}%)`;
-        document.getElementById('progressBarFill').style.width = `${pct}%`;
-
-        const elapsedHours = Math.max((Date.now() - appState.routeStartTime) / 3600000, 0.05);
-        const rate = deliveredCount > 0 ? (deliveredCount / elapsedHours).toFixed(1) : '0.0';
-        document.getElementById('stopsPerHourText').textContent = `${rate}/h`;
-        document.getElementById('dailyAvgText').textContent = `${rate}/h`;
+        if (nbBtn) nbBtn.classList.toggle('is-active', appState.sortMode === 'neighborhood');
+        if (seqBtn) seqBtn.classList.toggle('is-active', appState.sortMode === 'sequence');
       }
 
       function renderNeighborhoodFilterBar() {
@@ -1266,99 +1951,276 @@
 
         const counts = new Map();
         appState.stops.forEach((s) => {
-          const b = s.neighborhood || 'Sem Bairro';
-          counts.set(b, (counts.get(b) || 0) + 1);
+          counts.set(s.neighborhood, (counts.get(s.neighborhood) || 0) + 1);
         });
 
-        const buttons = [
-          `<button type="button" onclick="selectNeighborhoodFilter('ALL')" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${appState.selectedNeighborhood === 'ALL' ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-200'}">Todos (${appState.stops.length})</button>`
-        ];
+        const neighborhoods = Array.from(counts.keys());
+        let html = `
+          <button
+            type="button"
+            onclick="selectNeighborhood('ALL')"
+            class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+              appState.selectedNeighborhood === 'ALL'
+                ? 'bg-white text-slate-950 shadow-xs'
+                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+            }"
+          >
+            Todos (${appState.stops.length})
+          </button>
+        `;
 
-        counts.forEach((count, name) => {
-          const active = appState.selectedNeighborhood === name;
-          const dotColor = getNeighborhoodColor(name);
-          buttons.push(
-            `<button type="button" onclick="selectNeighborhoodFilter('${escapeHtml(name)}')" class="px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${active ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-200'}"><span class="w-2 h-2 rounded-full" style="background:${dotColor}"></span><span>${escapeHtml(name)} (${count})</span></button>`
-          );
+        neighborhoods.forEach((nb) => {
+          const color = getNeighborhoodColor(nb);
+          const isSelected = appState.selectedNeighborhood === nb;
+          html += `
+            <button
+              type="button"
+              onclick="selectNeighborhood('${escapeHtml(nb.replace(/'/g, "\\'"))}')"
+              class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
+                isSelected ? 'ring-2 ring-white scale-[1.02]' : 'opacity-90 hover:opacity-100'
+              }"
+              style="background-color: ${color.bg}; color: ${color.text}; border-color: ${color.border};"
+            >
+              <span class="w-2 h-2 rounded-full" style="background-color: ${color.hex};"></span>
+              <span>${escapeHtml(nb)} (${counts.get(nb)})</span>
+            </button>
+          `;
         });
 
-        bar.innerHTML = buttons.join('');
+        bar.innerHTML = html;
+      }
+
+      function getNavigationUrls(stop) {
+        const hasCoords = typeof stop.lat === 'number' && typeof stop.lng === 'number';
+        const query = encodeURIComponent(`${stop.address}${stop.city ? `, ${stop.city}` : ''}`);
+        const mapsUrl = hasCoords
+          ? `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}`
+          : `https://www.google.com/maps/search/?api=1&query=${query}`;
+        const wazeUrl = hasCoords
+          ? `https://waze.com/ul?ll=${stop.lat},${stop.lng}&navigate=yes`
+          : `https://waze.com/ul?q=${query}&navigate=yes`;
+        return { mapsUrl, wazeUrl };
       }
 
       function renderActiveStopCard() {
         const card = document.getElementById('activeStopCard');
         if (!card) return;
+
         const stop = getActiveStop();
         if (!stop) {
-          card.innerHTML = '<p class="text-sm text-slate-500">Nenhuma parada disponível.</p>';
+          card.innerHTML = `<p class="text-sm text-slate-500">Nenhuma parada disponível na rota atual.</p>`;
           return;
         }
 
-        const encodedAddr = encodeURIComponent(`${stop.address}${stop.city ? ', ' + stop.city : ''}`);
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodedAddr}`;
-        const wazeUrl = `https://waze.com/ul?q=${encodedAddr}&navigate=yes`;
-        const codesHtml = (stop.codes || [])
-          .map((c) => `<span class="font-mono text-xs bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">${escapeHtml(c)}</span>`)
-          .join(' ');
+        const isDelivered = appState.deliveredStopIds.includes(stop.id);
+        const pkgCount = stop.packages.length;
+        const { mapsUrl, wazeUrl } = getNavigationUrls(stop);
+
+        let distanceLabel = '';
+        if (appState.userLocation && typeof stop.lat === 'number' && typeof stop.lng === 'number') {
+          const dist = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, stop.lat, stop.lng);
+          if (typeof dist === 'number') {
+            distanceLabel =
+              dist >= 1000
+                ? `<span class="text-xs font-bold text-slate-600">• ${(dist / 1000).toFixed(1)} km</span>`
+                : `<span class="text-xs font-bold text-emerald-700">• ${Math.round(dist)}m</span>`;
+          }
+        }
+
+        const codesHtml = stop.packages
+          .map((p) => {
+            const last4 = String(p.code).slice(-4);
+            return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono font-bold text-slate-800" title="${escapeHtml(p.code)}">
+              <span>${escapeHtml(p.code)}</span>
+              <span class="px-1 rounded bg-amber-200 text-slate-950 font-extrabold">#${escapeHtml(last4)}</span>
+            </span>`;
+          })
+          .join('');
 
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-blue-600 text-white">Parada #${stop.sequence}</span>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(stop.neighborhood || 'Sem Bairro')}</span>
-              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-900 text-white">${stop.packages || 1} PCT</span>
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+              <span
+                class="px-2 py-0.5 rounded-md text-xs font-extrabold text-white"
+                style="background-color: ${stop.color.hex};"
+              >
+                Parada #${stop.stopNumber}
+              </span>
+              <span
+                class="px-2 py-0.5 rounded-md text-xs font-bold border truncate"
+                style="background-color: ${stop.color.bg}; color: ${stop.color.text}; border-color: ${stop.color.border};"
+              >
+                ${escapeHtml(stop.neighborhood)}
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-900 text-amber-300">
+                ${pkgCount} ${pkgCount === 1 ? 'PCT' : 'PCTS'}
+              </span>
+              ${distanceLabel}
             </div>
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${stop.delivered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
-              ${stop.delivered ? '✓ Entregue' : '⏳ Pendente'}
+
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${
+              isDelivered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
+            }">
+              ${isDelivered ? '✅ Entregue' : '⏳ Pendente'}
             </span>
           </div>
 
-          <h3 class="text-lg font-extrabold text-slate-900 mt-2">${escapeHtml(stop.address)}</h3>
-          <p class="text-xs text-slate-600">Destinatário: <strong>${escapeHtml(stop.recipient || 'Não informado')}</strong>${stop.city ? ` • ${escapeHtml(stop.city)}` : ''}</p>
-          ${codesHtml ? `<div class="mt-2 flex flex-wrap gap-1.5">${codesHtml}</div>` : ''}
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+            ${escapeHtml(stop.address)}
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Destinatário: <strong class="text-slate-800">${escapeHtml(stop.recipient || 'Não informado')}</strong>
+            ${stop.city ? ` • ${escapeHtml(stop.city)}` : ''}
+          </p>
+
+          <div class="mt-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Códigos / Final</p>
+            <div class="flex flex-wrap gap-1.5">${codesHtml}</div>
+          </div>
 
           <div class="card-action-grid">
-            <a href="${mapsUrl}" target="_blank" rel="noopener" class="card-action-btn">🗺️ Maps</a>
-            <a href="${wazeUrl}" target="_blank" rel="noopener" class="card-action-btn">🚗 Waze</a>
-            <button type="button" onclick="speakText('Parada ${stop.sequence}, ${escapeHtml(stop.address)}, para ${escapeHtml(stop.recipient || 'cliente')}')" class="card-action-btn">🗣️ Falar</button>
-            <button type="button" onclick="speakText('Próxima entrega: ${escapeHtml(stop.address)}')" class="card-action-btn">🎵 Som</button>
-            <button type="button" onclick="toggleDelivered('${stop.id}')" class="card-action-btn ${stop.delivered ? 'is-delivered' : ''}">${stop.delivered ? '✓ OK' : '✓ Entregue'}</button>
+            <a
+              href="${mapsUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="card-action-btn"
+            >
+              <span>🗺️</span>
+              <span>Maps</span>
+            </a>
+
+            <a
+              href="${wazeUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="card-action-btn"
+            >
+              <span>🚗</span>
+              <span>Waze</span>
+            </a>
+
+            <button
+              type="button"
+              onclick="speakStopDetails(getActiveStop())"
+              class="card-action-btn"
+            >
+              <span>🔊</span>
+              <span>Falar</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="playSoundTest()"
+              class="card-action-btn"
+              title="Testar saída de som e voz"
+            >
+              <span>🎵</span>
+              <span>Som</span>
+            </button>
+
+            ${
+              isDelivered
+                ? `<button
+                    type="button"
+                    onclick="unmarkStopDelivered('${stop.id}')"
+                    class="card-action-btn is-delivered"
+                  >
+                    <span>↩️</span>
+                    <span>Desfazer</span>
+                  </button>`
+                : `<button
+                    type="button"
+                    onclick="markStopDelivered('${stop.id}')"
+                    class="card-action-btn"
+                  >
+                    <span>✅</span>
+                    <span>Entregue</span>
+                  </button>`
+            }
           </div>
         `;
       }
 
       function renderStopsList() {
         const listEl = document.getElementById('stopsList');
-        const caption = document.getElementById('listCountCaption');
+        const summaryEl = document.getElementById('stopsCountSummary');
+        const badgeEl = document.getElementById('activeSortBadge');
         if (!listEl) return;
 
         const stops = getFilteredStops();
-        const active = getActiveStop();
-        if (caption) caption.textContent = `Mostrando ${stops.length} paradas`;
+        const activeStop = getActiveStop();
 
-        if (!stops.length) {
-          listEl.innerHTML = '<div class="p-6 text-center text-sm text-slate-500">Nenhuma parada neste filtro.</div>';
+        if (summaryEl) {
+          summaryEl.textContent =
+            appState.selectedNeighborhood === 'ALL'
+              ? `Mostrando todas as ${stops.length} paradas`
+              : `${stops.length} paradas em ${appState.selectedNeighborhood}`;
+        }
+
+        if (badgeEl) {
+          badgeEl.textContent = appState.sortMode === 'sequence' ? 'Ordenado: Parada' : 'Ordenado: Bairro';
+        }
+
+        if (stops.length === 0) {
+          listEl.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">Nenhuma parada encontrada neste filtro.</div>`;
           return;
         }
 
         listEl.innerHTML = stops
           .map((stop) => {
-            const isSelected = active && active.id === stop.id;
-            const color = stop.delivered ? '#10b981' : getNeighborhoodColor(stop.neighborhood);
+            const isActive = activeStop && activeStop.id === stop.id;
+            const isDelivered = appState.deliveredStopIds.includes(stop.id);
+            const pkgCount = stop.packages.length;
+            const last4List = stop.packages.map((p) => String(p.code).slice(-4)).join(', ');
+
             return `
-              <div onclick="selectStop('${stop.id}')" class="p-3.5 flex items-start justify-between gap-3 cursor-pointer transition ${isSelected ? 'bg-amber-50/90' : 'hover:bg-slate-50'} ${stop.delivered ? 'opacity-65' : ''}">
+              <div
+                onclick="selectStop('${stop.id}', true)"
+                class="p-3.5 transition cursor-pointer flex items-start justify-between gap-3 ${
+                  isActive ? 'bg-amber-50/90 border-l-4 border-l-amber-500' : 'hover:bg-slate-50'
+                } ${isDelivered ? 'opacity-65' : ''}"
+              >
                 <div class="flex items-start gap-2.5 min-w-0">
-                  <span class="w-7 h-7 rounded-full text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5" style="background:${color}">${stop.sequence}</span>
+                  <span
+                    class="w-7 h-7 rounded-lg text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5"
+                    style="background-color: ${stop.color.hex};"
+                  >
+                    ${stop.stopNumber}
+                  </span>
                   <div class="min-w-0">
-                    <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(stop.address)}</p>
-                    <p class="text-xs text-slate-500 truncate">${escapeHtml(stop.neighborhood || 'Sem Bairro')}${stop.recipient ? ` • ${escapeHtml(stop.recipient)}` : ''}</p>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(stop.address)}</span>
+                      ${
+                        isDelivered
+                          ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ENTREGUE</span>`
+                          : ''
+                      }
+                    </div>
+                    <p class="text-[11px] text-slate-500 truncate mt-0.5">
+                      <strong style="color: ${stop.color.text};">${escapeHtml(stop.neighborhood)}</strong>
+                      ${stop.recipient ? ` • ${escapeHtml(stop.recipient)}` : ''}
+                    </p>
+                    <p class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">
+                      Final: ${escapeHtml(last4List)}
+                    </p>
                   </div>
                 </div>
-                <div class="flex flex-col items-end gap-1 shrink-0">
-                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${stop.packages || 1} PCT</span>
-                  <button type="button" onclick="event.stopPropagation(); toggleDelivered('${stop.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer ${stop.delivered ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-800 hover:bg-slate-300'}">
-                    ${stop.delivered ? 'OK' : 'Entregar'}
-                  </button>
+
+                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">
+                    ${pkgCount} ${pkgCount === 1 ? 'PCT' : 'PCTS'}
+                  </span>
+                  ${
+                    !isDelivered
+                      ? `<button
+                          type="button"
+                          onclick="event.stopPropagation(); markStopDelivered('${stop.id}');"
+                          class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                        >
+                          OK
+                        </button>`
+                      : ''
+                  }
                 </div>
               </div>
             `;
@@ -1366,18 +2228,1062 @@
           .join('');
       }
 
-      function renderAll() {
-        renderHeaderMetrics();
+      function renderTrailOnMap() {
+        if (!mapInstance || !trailLayer || typeof L === 'undefined') return;
+        trailLayer.clearLayers();
+
+        const activeStop = getActiveStop();
+        if (!activeStop || typeof activeStop.lat !== 'number' || typeof activeStop.lng !== 'number') return;
+
+        let coords = appState.routeTrailCoords;
+        if (!Array.isArray(coords) || coords.length < 2) {
+          const idx = appState.stops.findIndex((s) => s.id === activeStop.id);
+          const prevStop = idx > 0 ? appState.stops[idx - 1] : null;
+          const hasPrevStopCoords =
+            prevStop && typeof prevStop.lat === 'number' && typeof prevStop.lng === 'number';
+
+          let startPt = null;
+          if (appState.gpsWatching && appState.userLocation && typeof appState.userLocation.lat === 'number') {
+            startPt = [appState.userLocation.lat, appState.userLocation.lng];
+          } else if (hasPrevStopCoords) {
+            startPt = [prevStop.lat, prevStop.lng];
+          } else if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
+            startPt = [appState.baseLocation.lat, appState.baseLocation.lng];
+          } else if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
+            startPt = [appState.userLocation.lat, appState.userLocation.lng];
+          }
+          if (startPt) {
+            coords = [startPt, [activeStop.lat, activeStop.lng]];
+          }
+        }
+
+        if (!coords || coords.length < 2) return;
+
+        L.polyline(coords, {
+          color: '#dc2626',
+          weight: 5,
+          opacity: 0.9
+        }).addTo(trailLayer);
+
+        const dotIcon = L.divIcon({
+          className: '',
+          html: `<div class="trail-dot-handle" title="Arraste para outra parada"></div>`,
+          iconSize: [18, 18],
+          iconAnchor: [-16, 9]
+        });
+
+        const dotMarker = L.marker([activeStop.lat, activeStop.lng], {
+          icon: dotIcon,
+          draggable: true,
+          zIndexOffset: 1000
+        });
+
+        dotMarker.on('dragstart', function () {
+          isDraggingTrailDot = true;
+          if (mapInstance && mapInstance.dragging) mapInstance.dragging.disable();
+        });
+
+        dotMarker.on('dragend', function (ev) {
+          isDraggingTrailDot = false;
+          if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
+          const dropLatLng = ev.target.getLatLng();
+          let closestStop = null;
+          let minDist = Number.POSITIVE_INFINITY;
+
+          appState.stops.forEach((st) => {
+            if (typeof st.lat !== 'number' || typeof st.lng !== 'number') return;
+            const d = haversineMeters(dropLatLng.lat, dropLatLng.lng, st.lat, st.lng);
+            if (typeof d === 'number' && d < minDist) {
+              minDist = d;
+              closestStop = st;
+            }
+          });
+
+          if (closestStop && closestStop.id !== activeStop.id) {
+            redirectTrailToStop(closestStop.id);
+          } else {
+            renderTrailOnMap();
+          }
+        });
+
+        dotMarker.addTo(trailLayer);
+      }
+
+      function initMap() {
+        if (typeof L === 'undefined') return;
+        const mapContainer = document.getElementById('map');
+        if (!mapContainer || mapInstance) return;
+
+        mapInstance = L.map('map', {
+          zoomControl: true,
+          tap: false,
+          bounceAtZoomLimits: false
+        }).setView([-22.7065, -47.6525], 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap',
+          maxZoom: 19
+        }).addTo(mapInstance);
+
+        mapInstance.on('movestart zoomstart', function () {
+          userInteractingWithMap = true;
+        });
+
+        mapInstance.on('moveend zoomend', function () {
+          userInteractingWithMap = false;
+          lastMapGestureEndedAt = Date.now();
+        });
+
+        const mapDomEl = mapInstance.getContainer();
+        if (mapDomEl) {
+          mapDomEl.addEventListener(
+            'touchstart',
+            function (ev) {
+              if (ev.touches && ev.touches.length >= 2) {
+                userInteractingWithMap = true;
+              }
+            },
+            { passive: true }
+          );
+          mapDomEl.addEventListener(
+            'touchend',
+            function (ev) {
+              if (!ev.touches || ev.touches.length < 2) {
+                userInteractingWithMap = false;
+                lastMapGestureEndedAt = Date.now();
+              }
+            },
+            { passive: true }
+          );
+        }
+
+        trailLayer = L.layerGroup().addTo(mapInstance);
+        markersLayer = L.layerGroup().addTo(mapInstance);
+
+        [150, 500, 1200, 2500].forEach((delay) => {
+          setTimeout(() => {
+            if (mapInstance && !userInteractingWithMap) {
+              mapInstance.invalidateSize({ animate: false });
+            }
+          }, delay);
+        });
+
+        window.addEventListener('resize', () => {
+          if (mapInstance && !userInteractingWithMap) {
+            mapInstance.invalidateSize({ animate: false });
+          }
+        });
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => {
+            if (mapInstance && !userInteractingWithMap && Date.now() - lastMapGestureEndedAt > 400) {
+              mapInstance.invalidateSize({ animate: false });
+            }
+          });
+          ro.observe(mapContainer);
+        }
+      }
+
+      function centerMapOnActiveStop() {
+        const activeStop = getActiveStop();
+        if (!mapInstance || !activeStop) return;
+        if (typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
+          mapInstance.setView([activeStop.lat, activeStop.lng], 15, { animate: true });
+        }
+      }
+
+      function renderMapMarkers(shouldRecenter = true) {
+        if (!mapInstance || !markersLayer || typeof L === 'undefined') return;
+        if (isDraggingTrailDot) return;
+        markersLayer.clearLayers();
+
+        const stops = getFilteredStops();
+        const activeStop = getActiveStop();
+        const bounds = [];
+
+        if (appState.baseLocation && typeof appState.baseLocation.lat === 'number' && typeof appState.baseLocation.lng === 'number') {
+          const baseIcon = L.divIcon({
+            className: '',
+            html: `<div class="base-home-pin" title="Base / Casa">🏠</div>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+          });
+          L.marker([appState.baseLocation.lat, appState.baseLocation.lng], { icon: baseIcon }).addTo(markersLayer);
+          bounds.push([appState.baseLocation.lat, appState.baseLocation.lng]);
+        }
+
+        stops.forEach((stop) => {
+          if (typeof stop.lat !== 'number' || typeof stop.lng !== 'number') return;
+          const isActive = activeStop && activeStop.id === stop.id;
+          const isDelivered = appState.deliveredStopIds.includes(stop.id);
+          const size = isActive ? 34 : 26;
+
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="custom-pin" style="width:${size}px;height:${size}px;border-radius:9999px;background:${
+              isDelivered ? '#64748b' : stop.color.hex
+            };font-size:${isActive ? 13 : 11}px;${isActive ? 'transform:scale(1.12);' : ''}">${
+              stop.stopNumber
+            }</div>`,
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2]
+          });
+
+          const marker = L.marker([stop.lat, stop.lng], { icon });
+          marker.on('click', () => selectStop(stop.id, true));
+          marker.addTo(markersLayer);
+          bounds.push([stop.lat, stop.lng]);
+        });
+
+        if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
+          if (userMarker) mapInstance.removeLayer(userMarker);
+          userMarker = L.circleMarker([appState.userLocation.lat, appState.userLocation.lng], {
+            radius: 8,
+            fillColor: '#2563eb',
+            color: '#ffffff',
+            weight: 3,
+            fillOpacity: 1
+          }).addTo(mapInstance);
+          bounds.push([appState.userLocation.lat, appState.userLocation.lng]);
+        }
+
+        const recentlyGestured = userInteractingWithMap || Date.now() - lastMapGestureEndedAt < 600;
+        if (!recentlyGestured) {
+          mapInstance.invalidateSize({ animate: false });
+        }
+
+        if (shouldRecenter && !recentlyGestured) {
+          if (activeStop && typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
+            mapInstance.setView([activeStop.lat, activeStop.lng], 15, { animate: false });
+          } else if (bounds.length > 0) {
+            mapInstance.fitBounds(bounds, { padding: [24, 24] });
+          }
+        }
+
+        renderTrailOnMap();
+      }
+
+      function toggleGeigerMode() {
+        appState.geigerEnabled = !appState.geigerEnabled;
+        renderCommandStates();
+        showBanner(
+          appState.geigerEnabled
+            ? 'Geiger ativado: alerta sonoro ao se aproximar da parada ativa.'
+            : 'Geiger desligado.',
+          'info'
+        );
+      }
+
+      function playGeigerTone(durationSec = 0.08, freq = 920) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + durationSec);
+        } catch (err) {}
+      }
+
+      function handleProximityGeiger(distanceMeters) {
+        const activeStop = getActiveStop();
+        const badge = document.getElementById('gpsDistanceBadge');
+        if (badge) {
+          if (typeof distanceMeters === 'number') {
+            badge.classList.remove('hidden');
+            badge.textContent = distanceMeters >= 1000 ? `${(distanceMeters / 1000).toFixed(1)} km` : `${Math.round(distanceMeters)}m`;
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+
+        if (!appState.geigerEnabled || !activeStop || typeof distanceMeters !== 'number') return;
+
+        const now = Date.now();
+        if (distanceMeters <= 6 && appState.lastAnnouncedStopId !== activeStop.id) {
+          appState.lastAnnouncedStopId = activeStop.id;
+          if (now - appState.lastContinuousAlarmAt > 12000) {
+            appState.lastContinuousAlarmAt = now;
+            playGeigerTone(0.5, 1180);
+            if (appState.voiceEnabled) speakStopDetails(activeStop);
+          }
+        } else if (distanceMeters <= 100) {
+          const intervalMs = Math.max(180, Math.min(1100, Math.round(distanceMeters * 10)));
+          if (now - appState.lastGeigerBeepAt >= intervalMs) {
+            appState.lastGeigerBeepAt = now;
+            playGeigerTone(0.06, 880);
+          }
+        }
+      }
+
+      function toggleGpsTracking() {
+        if (!navigator.geolocation) {
+          showBanner('Seu navegador não suporta geolocalização.', 'error');
+          return;
+        }
+
+        if (appState.gpsWatching) {
+          if (appState.gpsWatchId !== null) {
+            navigator.geolocation.clearWatch(appState.gpsWatchId);
+          }
+          appState.gpsWatching = false;
+          appState.gpsWatchId = null;
+          renderCommandStates();
+          showBanner('GPS pausado.', 'info');
+          return;
+        }
+
+        appState.gpsWatching = true;
+        renderCommandStates();
+
+        appState.gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            appState.userLocation = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude
+            };
+            renderMapMarkers(false);
+            renderActiveStopCard();
+            refreshActiveTrail(appState.userLocation);
+
+            const activeStop = getActiveStop();
+            if (activeStop && typeof activeStop.lat === 'number' && typeof activeStop.lng === 'number') {
+              const dist = haversineMeters(
+                appState.userLocation.lat,
+                appState.userLocation.lng,
+                activeStop.lat,
+                activeStop.lng
+              );
+              handleProximityGeiger(dist);
+            }
+          },
+          (err) => {
+            showBanner(`Não foi possível obter o GPS (${err.message || 'verifique permissão HTTPS'}).`, 'warning');
+          },
+          { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+        );
+      }
+
+      function openScannerModal() {
+        const modal = document.getElementById('scannerModal');
+        if (!modal) return;
+        updateScannerStats();
+        modal.classList.remove('hidden');
+      }
+
+      function closeScannerModal() {
+        stopCameraScanner();
+        const modal = document.getElementById('scannerModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function startCameraScanner() {
+        const box = document.getElementById('qrReaderBox');
+        if (!box) return;
+        if (typeof Html5Qrcode === 'undefined') {
+          box.textContent = 'Leitor de câmera indisponível. Use o campo de código ao lado.';
+          return;
+        }
+        if (qrScannerInstance) return;
+
+        qrScannerInstance = new Html5Qrcode('qrReaderBox');
+        qrScannerInstance
+          .start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 210, height: 140 } },
+            (decodedText) => {
+              processScannedPackage(decodedText);
+            },
+            () => {}
+          )
+          .catch(() => {
+            qrScannerInstance = null;
+            box.textContent = 'Permissão de câmera negada ou indisponível. Digite o código ao lado.';
+          });
+      }
+
+      function stopCameraScanner() {
+        if (!qrScannerInstance) return;
+        qrScannerInstance
+          .stop()
+          .then(() => {
+            qrScannerInstance.clear();
+            qrScannerInstance = null;
+          })
+          .catch(() => {
+            qrScannerInstance = null;
+          });
+      }
+
+      function updateScannerStats() {
+        const statsEl = document.getElementById('scannerStatsText');
+        if (!statsEl) return;
+        const checkedCount = Object.values(appState.checkedPackages || {}).filter(Boolean).length;
+        statsEl.textContent = `${checkedCount}/${appState.rawPackages.length} conferidos • Ordem inversa (LIFO)`;
+      }
+
+      function processScannedPackage(rawCode) {
+        const cleaned = String(rawCode || '').trim();
+        if (!cleaned) return;
+
+        const normCode = normalizeText(cleaned);
+        let matchedStop = null;
+        let matchedPkg = null;
+
+        for (const stop of appState.stops) {
+          for (const pkg of stop.packages) {
+            const pNorm = normalizeText(pkg.code);
+            if (pNorm === normCode || pNorm.includes(normCode) || pNorm.endsWith(normCode)) {
+              matchedStop = stop;
+              matchedPkg = pkg;
+              break;
+            }
+          }
+          if (matchedStop) break;
+        }
+
+        const resultCard = document.getElementById('scanResultCard');
+        if (!matchedStop || !matchedPkg) {
+          playScanBeep(false);
+          if (resultCard) {
+            resultCard.className = 'rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900 font-bold';
+            resultCard.innerHTML = `Pacote <strong>${escapeHtml(cleaned)}</strong> não encontrado no romaneio atual.`;
+          }
+          speakText('Pacote não encontrado no romaneio.');
+          return;
+        }
+
+        playScanBeep(true);
+        appState.checkedPackages[matchedPkg.uid] = true;
+        appState.lastScannedStopId = matchedStop.id;
+
+        const typedNameInput = document.getElementById('scanRecipientNameInput');
+        const typedName = typedNameInput ? String(typedNameInput.value || '').trim() : '';
+        if (typedName) {
+          matchedPkg.recipient = typedName;
+          matchedStop.recipient = typedName;
+        }
+
+        const sameNeighborhoodStops = appState.stops.filter((s) => s.neighborhood === matchedStop.neighborhood);
+        const flatBagPackages = [];
+        sameNeighborhoodStops.forEach((st) => {
+          st.packages.forEach((p) => {
+            flatBagPackages.push({ stop: st, pkg: p });
+          });
+        });
+
+        const totalInBag = flatBagPackages.length;
+        const idxInBag = flatBagPackages.findIndex((item) => item.pkg.uid === matchedPkg.uid);
+        const lifoOrder = idxInBag !== -1 ? totalInBag - idxInBag : 1;
+
+        let positionLabel = `Meio (${lifoOrder}º de ${totalInBag} na ordem inversa)`;
+        if (lifoOrder === totalInBag) {
+          positionLabel = `1º NO FUNDO da caixa/sacola (${lifoOrder}/${totalInBag})`;
+        } else if (lifoOrder === 1) {
+          positionLabel = `POR CIMA NO TOPO — 1ª entrega (${lifoOrder}/${totalInBag})`;
+        }
+
+        const bagColor = matchedStop.color;
+        const boxName = appState.boxLabels[matchedStop.neighborhood] || `Caixa ${bagColor.name} • ${matchedStop.neighborhood}`;
+
+        if (resultCard) {
+          resultCard.className = 'rounded-2xl border-2 p-4 text-xs bg-white space-y-2';
+          resultCard.style.borderColor = bagColor.hex;
+          resultCard.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg font-extrabold text-white" style="background:${bagColor.hex}">
+                ${escapeHtml(boxName)}
+              </span>
+              <span class="px-2.5 py-1 rounded-lg font-extrabold bg-slate-900 text-amber-300">
+                ${escapeHtml(positionLabel)}
+              </span>
+            </div>
+            <p class="font-extrabold text-sm text-slate-900">Parada #${matchedStop.stopNumber} • ${escapeHtml(matchedStop.address)}</p>
+            <p class="text-slate-600 font-mono">Código: <strong>${escapeHtml(matchedPkg.code)}</strong> • Destinatário: <strong>${escapeHtml(matchedStop.recipient || 'Não informado')}</strong></p>
+          `;
+        }
+
+        const manualInput = document.getElementById('manualScanCodeInput');
+        if (manualInput) manualInput.value = '';
+
+        updateScannerStats();
+        renderActiveStopCard();
+        renderStopsList();
+
+        const voiceSummary =
+          lifoOrder === totalInBag
+            ? `${boxName}, fundo da caixa, parada ${matchedStop.stopNumber}.`
+            : lifoOrder === 1
+            ? `${boxName}, topo da caixa, primeira entrega, parada ${matchedStop.stopNumber}.`
+            : `${boxName}, posição ${lifoOrder} de ${totalInBag}, parada ${matchedStop.stopNumber}.`;
+        speakText(voiceSummary);
+      }
+
+      function dictateRecipientName() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const input = document.getElementById('scanRecipientNameInput');
+        if (!SpeechRecognition) {
+          showBanner('Ditado por voz não suportado neste navegador. Digite o nome.', 'warning');
+          return;
+        }
+        try {
+          const rec = new SpeechRecognition();
+          rec.lang = 'pt-BR';
+          rec.onresult = (evt) => {
+            const transcript = evt.results[0] && evt.results[0][0] && evt.results[0][0].transcript;
+            if (transcript && input) {
+              input.value = transcript.trim();
+            }
+          };
+          rec.start();
+        } catch (e) {
+          showBanner('Não foi possível iniciar o microfone.', 'warning');
+        }
+      }
+
+      function saveRecipientNameToLastMatchedStop() {
+        const input = document.getElementById('scanRecipientNameInput');
+        const name = input ? String(input.value || '').trim() : '';
+        if (!name) {
+          showBanner('Digite ou fale o nome do dono do pacote antes de salvar.', 'warning');
+          return;
+        }
+
+        const targetStop =
+          appState.stops.find((s) => s.id === appState.lastScannedStopId) || getActiveStop();
+        if (!targetStop) return;
+
+        targetStop.recipient = name;
+        targetStop.packages.forEach((p) => {
+          p.recipient = name;
+        });
+
+        renderActiveStopCard();
+        renderStopsList();
+        showBanner(`Nome "${name}" gravado na Parada #${targetStop.stopNumber} e na lista.`, 'success');
+      }
+
+      function parseNumberOrNull(val) {
+        if (typeof val === 'number' && !Number.isNaN(val)) return val;
+        if (typeof val === 'string') {
+          const cleaned = val.replace(',', '.').trim();
+          const num = Number(cleaned);
+          if (!Number.isNaN(num) && cleaned !== '') return num;
+        }
+        return null;
+      }
+
+      function parseMarkdownOrTextRows(textContent) {
+        const lines = String(textContent || '')
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        const csvLines = lines.filter(
+          (l) => !l.startsWith('#') && !l.startsWith('|') && !l.startsWith('```') && !l.startsWith('*') && l.includes(',')
+        );
+        const headerIdx = csvLines.findIndex((l) => {
+          const n = normalizeText(l);
+          return n.includes('parada') || n.includes('codigo') || n.includes('endereco') || n.includes('sequence') || n.includes('spx');
+        });
+
+        if (headerIdx !== -1 && typeof XLSX !== 'undefined') {
+          const csvBlock = csvLines.slice(headerIdx).join('\n');
+          const wb = XLSX.read(csvBlock, { type: 'string' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const parsedCsvRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          if (parsedCsvRows.length > 0) return parsedCsvRows;
+        }
+
+        const tableLines = lines.filter((l) => l.startsWith('|') && l.endsWith('|'));
+        if (tableLines.length >= 3) {
+          const splitCells = (rowLine) =>
+            rowLine
+              .slice(1, -1)
+              .split('|')
+              .map((c) => c.trim());
+          const headers = splitCells(tableLines[0]);
+          const dataLines = tableLines.slice(1).filter((l) => !/^\|[\s\-:|]+\|$/.test(l));
+          return dataLines.map((line) => {
+            const cells = splitCells(line);
+            const obj = {};
+            headers.forEach((h, i) => {
+              obj[h] = cells[i] !== undefined ? cells[i] : '';
+            });
+            return obj;
+          });
+        }
+
+        return [];
+      }
+
+      function applyParsedRowsToApp(rows) {
+        const mapped = rows.map((row, index) => {
+          const keys = Object.keys(row);
+          const findVal = (candidates) => {
+            for (const c of candidates) {
+              const foundKey = keys.find((k) => normalizeText(k).includes(normalizeText(c)));
+              if (foundKey && String(row[foundKey]).trim() !== '') {
+                return String(row[foundKey]).trim();
+              }
+            }
+            return '';
+          };
+
+          const seqRaw = parseNumberOrNull(
+            findVal(['parada', 'seq', 'sequence', 'ordem', 'stop', 'sequencia'])
+          );
+          const code =
+            findVal(['spx tn', 'codigo', 'pacote', 'rastreio', 'tracking', 'etiqueta', 'br', 'id']) ||
+            `PCT-${index + 1}`;
+          const address =
+            findVal(['destination address', 'endereco', 'logradouro', 'rua', 'address', 'destino']) ||
+            `Endereço Linha ${index + 1}`;
+          const neighborhood =
+            findVal(['bairro', 'regiao', 'setor', 'neighborhood', 'distrito']) || 'Sem Bairro';
+          const recipient = findVal(['destinatario', 'cliente', 'nome', 'recipient']) || '';
+          const city = findVal(['city', 'cidade', 'municipio']) || '';
+          const lat = parseNumberOrNull(findVal(['latitude', 'lat']));
+          const lng = parseNumberOrNull(findVal(['longitude', 'lng', 'lon']));
+
+          return {
+            seq: seqRaw || index + 1,
+            code,
+            recipient,
+            address,
+            neighborhood,
+            city,
+            lat,
+            lng
+          };
+        });
+
+        appState.rawPackages = mapped;
+        appState.deliveredStopIds = [];
+        appState.deliveredTimestamps = {};
+        appState.checkedPackages = {};
+        appState.routeStartTime = Date.now();
+        appState.selectedNeighborhood = 'ALL';
+        appState.stops = buildStopsFromPackages(appState.rawPackages);
+        appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+
+        renderAll(true);
+        refreshActiveTrail();
+        showBanner(
+          `Rota carregada: ${mapped.length} pacotes agrupados em ${appState.stops.length} paradas.`,
+          'success'
+        );
+      }
+
+      function loadPiracicabaTestRoute() {
+        appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
+        appState.deliveredStopIds = [];
+        appState.deliveredTimestamps = {};
+        appState.checkedPackages = {};
+        appState.routeStartTime = Date.now();
+        appState.selectedNeighborhood = 'ALL';
+        appState.stops = buildStopsFromPackages(appState.rawPackages);
+        appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+        renderAll(true);
+        refreshActiveTrail();
+        showBanner('Roteiro de teste (10 paradas — Vila Rezende & Jardim Witier) carregado!', 'success');
+      }
+
+      function handleExcelUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const fileName = String(file.name || '').toLowerCase();
+        const isMarkdownOrText = fileName.endsWith('.md') || fileName.endsWith('.txt');
+
+        if (isMarkdownOrText) {
+          const textReader = new FileReader();
+          textReader.onload = function (e) {
+            try {
+              const rows = parseMarkdownOrTextRows(e.target.result);
+              if (!rows.length) {
+                showBanner('Não encontrei tabela ou CSV de paradas dentro do arquivo .md/.txt.', 'warning');
+                return;
+              }
+              applyParsedRowsToApp(rows);
+            } catch (err) {
+              showBanner('Erro ao ler o arquivo .md/.txt.', 'error');
+            } finally {
+              event.target.value = '';
+            }
+          };
+          textReader.readAsText(file, 'UTF-8');
+          return;
+        }
+
+        if (typeof XLSX === 'undefined') {
+          showBanner('Biblioteca de planilha indisponível no momento.', 'error');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+            if (!rows.length) {
+              showBanner('A planilha selecionada está vazia.', 'warning');
+              return;
+            }
+
+            applyParsedRowsToApp(rows);
+          } catch (err) {
+            showBanner('Erro ao ler a planilha. Verifique se o arquivo é .xlsx, .xls, .csv ou .md válido.', 'error');
+          } finally {
+            event.target.value = '';
+          }
+        };
+
+        reader.readAsArrayBuffer(file);
+      }
+
+      function setA4LabelPreset(preset) {
+        appState.a4Preset = preset === 'a4-21' ? 'a4-21' : 'a4-14';
+        openBaseSeparationModal();
+      }
+
+      function openBaseSeparationModal() {
+        const modal = document.getElementById('baseModal');
+        const content = document.getElementById('baseModalContent');
+        const printArea = document.getElementById('printableLabelsArea');
+        const presetSelect = document.getElementById('a4LabelPresetSelect');
+        if (!modal || !content) return;
+
+        if (presetSelect) presetSelect.value = appState.a4Preset;
+        const isCompact21 = appState.a4Preset === 'a4-21';
+
+        if (printArea) {
+          printArea.className = isCompact21 ? 'hidden print-a4-21' : 'hidden print-a4-14';
+        }
+
+        const byNeighborhood = new Map();
+        appState.stops.forEach((stop) => {
+          if (!byNeighborhood.has(stop.neighborhood)) {
+            byNeighborhood.set(stop.neighborhood, []);
+          }
+          byNeighborhood.get(stop.neighborhood).push(stop);
+        });
+
+        let cardsHtml = '';
+        let printHtml = '';
+
+        byNeighborhood.forEach((stopsInNb, nb) => {
+          const color = getNeighborhoodColor(nb);
+          const customBoxName = appState.boxLabels[nb] || `Caixa ${color.name.trim()} • ${nb}`;
+          const totalPctInNb = stopsInNb.reduce((acc, s) => acc + s.packages.length, 0);
+
+          let itemsHtml = '';
+          stopsInNb.forEach((stop) => {
+            stop.packages.forEach((pkg) => {
+              const isChecked = !!appState.checkedPackages[pkg.uid];
+              const last4 = String(pkg.code).slice(-4);
+
+              itemsHtml += `
+                <label class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg hover:bg-slate-50 text-xs cursor-pointer">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input
+                      type="checkbox"
+                      ${isChecked ? 'checked' : ''}
+                      onchange="togglePackageChecked('${pkg.uid.replace(/'/g, "\\'")}')"
+                      class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span class="font-bold text-slate-700">#${stop.stopNumber}</span>
+                    <span class="truncate text-slate-800">${escapeHtml(stop.address)}</span>
+                  </div>
+                  <span class="font-mono font-bold text-slate-900 shrink-0">${escapeHtml(pkg.code)} (<b>${escapeHtml(last4)}</b>)</span>
+                </label>
+              `;
+
+              printHtml += isCompact21
+                ? `
+                  <div style="width: 63.5mm; height: 38.1mm; border: 1.5px solid ${color.hex}; border-left: 6px solid ${color.hex}; border-radius: 4px; overflow: hidden; font-family: Inter, sans-serif; page-break-inside: avoid; background-color: #ffffff; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="background-color: ${color.hex}; color: #ffffff; padding: 2px 5px; display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 800;">
+                      <span>#${stop.stopNumber}</span>
+                      <span style="max-width: 42mm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(nb.toUpperCase())}</span>
+                    </div>
+                    <div style="padding: 3px 5px; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                      <div style="font-size: 9.5px; font-weight: 800; color: #0f172a; line-height: 1.15; max-height: 22px; overflow: hidden;">${escapeHtml(stop.address)}</div>
+                      <div style="font-size: 9px; color: #1e293b; margin-top: 2px; display: flex; justify-content: space-between;">
+                        <span>Qtd: <strong>${stop.packages.length}</strong></span>
+                        <span>Final: <strong>#${escapeHtml(last4)}</strong></span>
+                      </div>
+                      <div style="font-size: 7.5px; font-family: monospace; color: #475569; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(pkg.code)}</div>
+                    </div>
+                  </div>
+                `
+                : `
+                  <div style="width: 99mm; height: 38.1mm; border: 1.5px solid ${color.hex}; border-left: 8px solid ${color.hex}; border-radius: 5px; overflow: hidden; font-family: Inter, sans-serif; page-break-inside: avoid; background-color: #ffffff; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="background-color: ${color.hex}; color: #ffffff; padding: 3px 7px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; letter-spacing: 0.02em;">
+                      <span>PARADA #${stop.stopNumber}</span>
+                      <span>${escapeHtml(nb.toUpperCase())}</span>
+                    </div>
+                    <div style="padding: 4px 7px; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                      <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 2px;">
+                        <span style="display: inline-block; background-color: ${color.bg}; color: ${color.text}; border: 1px solid ${color.border}; border-radius: 3px; padding: 0px 5px; font-size: 8.5px; font-weight: 800; max-width: 66mm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                          ${escapeHtml(customBoxName)}
+                        </span>
+                        <span style="font-size: 9.5px; font-weight: 800; color: #0f172a;">Final #${escapeHtml(last4)}</span>
+                      </div>
+                      <div style="font-size: 10.5px; font-weight: 800; color: #0f172a; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(stop.address)}</div>
+                      <div style="font-size: 8.5px; color: #334155; margin-top: 2px; display: flex; justify-content: space-between;">
+                        <span>Qtd no ponto: <strong>${stop.packages.length}</strong></span>
+                        <span style="font-family: monospace;">${escapeHtml(pkg.code)}</span>
+                      </div>
+                    </div>
+                  </div>
+                `;
+            });
+          });
+
+          cardsHtml += `
+            <div class="border rounded-xl overflow-hidden" style="border-color: ${color.border};">
+              <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2" style="background-color: ${color.bg}; color: ${color.text};">
+                <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                  <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color.hex};"></span>
+                  <input
+                    type="text"
+                    value="${escapeHtml(customBoxName)}"
+                    onchange="updateBoxLabel('${escapeHtml(nb.replace(/'/g, "\\'"))}', this.value)"
+                    class="bg-white/80 text-slate-900 text-xs font-extrabold px-2 py-1 rounded border border-black/10 w-full max-w-xs"
+                  />
+                </div>
+                <span class="text-xs font-extrabold">${stopsInNb.length} paradas • ${totalPctInNb} pcts</span>
+              </div>
+              <div class="p-2 bg-white divide-y divide-slate-100">
+                ${itemsHtml}
+              </div>
+            </div>
+          `;
+        });
+
+        content.innerHTML = cardsHtml;
+        if (printArea) printArea.innerHTML = printHtml;
+        modal.classList.remove('hidden');
+      }
+
+      function closeBaseSeparationModal() {
+        const modal = document.getElementById('baseModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function updateBoxLabel(neighborhood, value) {
+        appState.boxLabels[neighborhood] = value;
+      }
+
+      function togglePackageChecked(uid) {
+        appState.checkedPackages[uid] = !appState.checkedPackages[uid];
+      }
+
+      function togglePhoneSimulator() {
+        appState.phoneSimActive = !appState.phoneSimActive;
+        document.body.classList.toggle('phone-sim-active', appState.phoneSimActive);
+        const label = document.getElementById('phoneSimBtnLabel');
+        if (label) {
+          label.textContent = appState.phoneSimActive ? 'Tela Cheia' : 'Simular';
+        }
+        if (mapInstance) {
+          setTimeout(() => mapInstance.invalidateSize(), 200);
+        }
+      }
+
+      function installPwaApp() {
+        if (appState.deferredInstallPrompt) {
+          appState.deferredInstallPrompt.prompt();
+          appState.deferredInstallPrompt.userChoice.then((choice) => {
+            if (choice && choice.outcome === 'accepted') {
+              const btn = document.getElementById('installAppBtn');
+              if (btn) btn.classList.add('hidden');
+              showBanner('App instalado! O ícone limpo aparecerá na sua tela inicial.', 'success');
+            }
+            appState.deferredInstallPrompt = null;
+          });
+        } else {
+          showBanner('Toque nos 3 pontinhos (⋮) do Chrome e escolha "Instalar aplicativo".', 'info');
+        }
+      }
+
+      function setupWebApkSupport() {
+        try {
+          const createIconSvg = (scaleFactor, isFullBleed) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+            <rect width="512" height="512" rx="${isFullBleed ? 0 : 112}" fill="#0f172a"/>
+            <g transform="translate(256 256) scale(${scaleFactor}) translate(-256 -256)">
+              <rect x="88" y="408" width="104" height="22" rx="11" fill="#3b82f6"/>
+              <rect x="204" y="408" width="104" height="22" rx="11" fill="#10b981"/>
+              <rect x="320" y="408" width="104" height="22" rx="11" fill="#ef4444"/>
+              <path d="M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z" fill="#dc2626"/>
+              <circle cx="256" cy="212" r="82" fill="#0f172a"/>
+              <polygon points="256,154 312,184 256,214 200,184" fill="#fde68a"/>
+              <polygon points="200,184 256,214 256,272 200,242" fill="#f59e0b"/>
+              <polygon points="312,184 256,214 256,272 312,242" fill="#b45309"/>
+            </g>
+          </svg>`;
+
+          const renderSvgToPng = (svgString, size) =>
+            new Promise((resolve) => {
+              const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+              const svgUrl = URL.createObjectURL(svgBlob);
+              const img = new Image();
+              img.onload = function () {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, size, size);
+                URL.revokeObjectURL(svgUrl);
+                resolve(canvas.toDataURL('image/png'));
+              };
+              img.src = svgUrl;
+            });
+
+          Promise.all([
+            renderSvgToPng(createIconSvg(0.56, false), 192),
+            renderSvgToPng(createIconSvg(0.56, false), 512),
+            renderSvgToPng(createIconSvg(0.46, true), 512)
+          ]).then(([pngAny192, pngAny512, pngMaskable512]) => {
+            const fav = document.getElementById('dynamic-favicon');
+            const appleIcon = document.getElementById('dynamic-apple-icon');
+            if (fav) fav.href = pngAny192;
+            if (appleIcon) appleIcon.href = pngAny512;
+
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            const manifestObj = {
+              id: `${baseUrl}?v=6`,
+              name: 'RotaFácil SPX & ML',
+              short_name: 'RotaFácil',
+              description: 'Roteirizador e Organizador de Entregas SPX & Mercado Livre',
+              start_url: `${baseUrl}?v=6`,
+              scope: baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1) || './',
+              display: 'standalone',
+              orientation: 'any',
+              background_color: '#0f172a',
+              theme_color: '#0f172a',
+              icons: [
+                { src: pngAny192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                { src: pngAny512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+                { src: pngMaskable512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+              ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            const manifestLink = document.getElementById('pwa-manifest-link');
+            if (manifestLink) manifestLink.href = manifestUrl;
+          });
+
+          if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+            const swCode = `
+              self.addEventListener('install', (e) => self.skipWaiting());
+              self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+              self.addEventListener('fetch', (e) => {});
+            `;
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+          }
+        } catch (err) {}
+      }
+
+      function resetDemoOrProgress() {
+        appState.deliveredStopIds = [];
+        appState.deliveredTimestamps = {};
+        appState.checkedPackages = {};
+        appState.routeStartTime = Date.now();
+        appState.selectedNeighborhood = 'ALL';
+        appState.stops = buildStopsFromPackages(appState.rawPackages);
+        appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+        renderAll(true);
+        refreshActiveTrail();
+        showBanner('Progresso da rota resetado.', 'info');
+      }
+
+      function renderAll(shouldUpdateMap = true) {
+        updatePaceMetrics();
+        renderCommandStates();
         renderNeighborhoodFilterBar();
         renderActiveStopCard();
         renderStopsList();
-        renderMarkers();
-        updateOsrmRouteAndDetour();
+        if (shouldUpdateMap) {
+          renderMapMarkers(shouldUpdateMap);
+        }
       }
 
-      window.addEventListener('DOMContentLoaded', () => {
+      function setupCopyProtection() {
+        document.addEventListener(
+          'contextmenu',
+          (e) => {
+            e.preventDefault();
+          },
+          { capture: true }
+        );
+
+        ['copy', 'cut', 'dragstart'].forEach((evtName) => {
+          document.addEventListener(
+            evtName,
+            (e) => {
+              const target = e.target;
+              const isEditableInput =
+                target &&
+                (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+              if (!isEditableInput) {
+                e.preventDefault();
+              }
+            },
+            { capture: true }
+          );
+        });
+
+        document.addEventListener(
+          'keydown',
+          (e) => {
+            const key = String(e.key || '').toLowerCase();
+            const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+            const blockedCombos =
+              (isCtrlOrMeta && ['c', 'x', 'u', 's', 'a', 'p'].includes(key)) ||
+              (isCtrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+              e.key === 'F12';
+
+            if (blockedCombos) {
+              e.preventDefault();
+            }
+          },
+          { capture: true }
+        );
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        appState.deferredInstallPrompt = e;
+        const btn = document.getElementById('installAppBtn');
+        if (btn) btn.classList.remove('hidden');
+      });
+
+      window.addEventListener('DOMContentLoaded', function () {
+        loadSavedBase();
+        setupWebApkSupport();
+        setupCopyProtection();
+        appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
+        appState.stops = buildStopsFromPackages(appState.rawPackages);
+        appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
         initMap();
-        loadPiracicabaTestRoute();
+        renderAll(true);
+        refreshActiveTrail();
       });
     </script>
   </body>
