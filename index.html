@@ -534,44 +534,44 @@
       textarea,
       select {
         -webkit-user-select: text;
-      .map-next-arrow-btn {
-        position: absolute;
-        right: 8px;
-        bottom: 8px;
-        z-index: 1100;
-        width: 40px;
-        height: 40px;
-        border-radius: 9999px;
-        background: transparent;
-        border: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        padding: 0;
-        -webkit-tap-highlight-color: transparent;
+        -moz-user-select: text;
+        -ms-user-select: text;
+        user-select: text;
       }
 
-      .map-next-arrow-btn span {
-        width: 28px;
-        height: 28px;
-        border-radius: 9999px;
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        color: #f8fafc;
-        font-size: 13px;
-        font-weight: 800;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
-        transition: transform 0.12s ease, background-color 0.15s ease;
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
       }
 
-      .map-next-arrow-btn:hover span,
-      .map-next-arrow-btn:active span {
-        background: rgba(2, 132, 199, 0.92);
-        transform: scale(0.95);
+      #map {
+        height: 310px;
+        width: 100% !important;
+        min-width: 100% !important;
+        display: block;
+        position: relative;
+        z-index: 1;
+        background-color: #e2e8f0;
+        touch-action: pan-x pan-y pinch-zoom !important;
+        -ms-touch-action: pan-x pan-y pinch-zoom !important;
+      }
+
+      #map .leaflet-container,
+      .leaflet-pane,
+      .leaflet-map-pane,
+      .leaflet-tile-pane {
+        max-width: none !important;
+        touch-action: pan-x pan-y pinch-zoom !important;
+        -ms-touch-action: pan-x pan-y pinch-zoom !important;
+      }
+
+      #map .leaflet-container,
+      .leaflet-pane,
+      .leaflet-map-pane {
+        max-width: none !important;
       }
 
       @media (min-width: 768px) {
@@ -770,16 +770,6 @@
             </button>
 
             <button
-              type="button"
-              onclick="resetDemoOrProgress()"
-              class="flex items-center gap-1 bg-slate-800 hover:bg-rose-950 text-rose-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"
-              title="Resetar progresso da rota"
-            >
-              <span>↺</span>
-              <span class="hidden sm:inline">Reset</span>
-            </button>
-
-            <button
               id="phoneSimBtn"
               type="button"
               onclick="togglePhoneSimulator()"
@@ -919,16 +909,6 @@
 
               <button
                 type="button"
-                onclick="handleObstacleButton()"
-                class="cmd-rect-btn"
-                title="Rua com obstáculo: jogar parada para o final da rota"
-              >
-                <span>🚧</span>
-                <span class="text-[11px] font-extrabold">Obt</span>
-              </button>
-
-              <button
-                type="button"
                 onclick="departFromBaseRoute()"
                 class="cmd-rect-btn"
                 title="Sair da Base / Casa com trajeto real pelas ruas (OSRM)"
@@ -945,6 +925,16 @@
               >
                 <span>⚙️</span>
                 <span class="text-[11px] font-extrabold">Base</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="resetDemoOrProgress()"
+                class="cmd-rect-btn"
+                title="Resetar progresso"
+              >
+                <span>↺</span>
+                <span class="text-[11px] font-extrabold">Reset</span>
               </button>
             </div>
           </div>
@@ -974,18 +964,7 @@
                 Centralizar
               </button>
             </div>
-            <div style="position: relative; width: 100%;">
-              <div id="map"></div>
-              <button
-                type="button"
-                onclick="goToNextStop()"
-                class="map-next-arrow-btn"
-                title="Ir para a próxima parada"
-                aria-label="Ir para a próxima parada"
-              >
-                <span>→</span>
-              </button>
-            </div>
+            <div id="map"></div>
           </div>
 
           <div id="activeStopCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5"></div>
@@ -1708,42 +1687,6 @@
         showBanner('Rota dinâmica aplicada a partir da posição atual.', 'success');
       }
 
-      function handleObstacleButton() {
-        const activeStop = getActiveStop();
-        if (!activeStop) {
-          showBanner('Nenhuma parada ativa para marcar obstáculo.', 'info');
-          return;
-        }
-
-        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-        const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
-
-        const targetInPending = pending.find((s) => s.id === activeStop.id);
-        const remainingPending = pending.filter((s) => s.id !== activeStop.id);
-
-        if (!targetInPending || remainingPending.length === 0) {
-          showBanner('Esta já é a última parada pendente da rota.', 'info');
-          return;
-        }
-
-        const reorderedPending = [...remainingPending, targetInPending];
-        appState.stops = [...delivered, ...reorderedPending].map((stop, idx) => ({
-          ...stop,
-          stopNumber: idx + 1
-        }));
-
-        appState.activeStopId = reorderedPending[0].id;
-        renderAll(true);
-        refreshActiveTrail();
-        showBanner(
-          `Obstáculo na Parada #${activeStop.stopNumber} (${activeStop.address}): movida para o final da rota.`,
-          'warning'
-        );
-        if (appState.voiceEnabled) {
-          speakStopDetails(reorderedPending[0]);
-        }
-      }
-
       async function redirectTrailToStop(targetStopId) {
         if (!targetStopId || targetStopId === appState.activeStopId) return;
         const targetStop = appState.stops.find((s) => s.id === targetStopId);
@@ -2276,14 +2219,7 @@
                         >
                           OK
                         </button>`
-                      : `<button
-                          type="button"
-                          onclick="event.stopPropagation(); unmarkStopDelivered('${stop.id}'); centerMapOnActiveStop();"
-                          class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer"
-                          title="Voltar parada ao mapa"
-                        >
-                          ↩️
-                        </button>`
+                      : ''
                   }
                 </div>
               </div>
@@ -2295,12 +2231,6 @@
       function renderTrailOnMap() {
         if (!mapInstance || !trailLayer || typeof L === 'undefined') return;
         trailLayer.clearLayers();
-
-        const mapContainer = mapInstance.getContainer();
-        if (mapContainer) {
-          const oldOverlayDot = mapContainer.querySelector('.floating-pink-handle');
-          if (oldOverlayDot) oldOverlayDot.remove();
-        }
 
         const activeStop = getActiveStop();
         if (!activeStop || typeof activeStop.lat !== 'number' || typeof activeStop.lng !== 'number') return;
@@ -2329,135 +2259,54 @@
 
         if (!coords || coords.length < 2) return;
 
-        const activeLine = L.polyline(coords, {
+        L.polyline(coords, {
           color: '#dc2626',
           weight: 5,
           opacity: 0.9
         }).addTo(trailLayer);
 
-        if (!mapContainer) return;
-
-        const handleBtn = document.createElement('div');
-        handleBtn.className = 'trail-dot-handle floating-pink-handle';
-        handleBtn.title = 'Arraste para outra parada';
-        handleBtn.style.position = 'absolute';
-        handleBtn.style.width = '24px';
-        handleBtn.style.height = '24px';
-        handleBtn.style.zIndex = '1200';
-        handleBtn.style.touchAction = 'none';
-        mapContainer.appendChild(handleBtn);
-
-        const syncHandleToStop = () => {
-          if (isDraggingTrailDot || !mapInstance) return;
-          const pt = mapInstance.latLngToContainerPoint([activeStop.lat, activeStop.lng]);
-          handleBtn.style.left = `${Math.round(pt.x + 18)}px`;
-          handleBtn.style.top = `${Math.round(pt.y - 12)}px`;
-        };
-
-        syncHandleToStop();
-        mapInstance.off('move zoom', mapInstance._syncPinkHandleFn);
-        mapInstance._syncPinkHandleFn = syncHandleToStop;
-        mapInstance.on('move zoom', syncHandleToStop);
-
-        const startDrag = (clientX, clientY) => {
-          isDraggingTrailDot = true;
-          userInteractingWithMap = true;
-          if (mapInstance.dragging) mapInstance.dragging.disable();
-
-          const startCoord = coords[0];
-
-          const moveDrag = (cx, cy) => {
-            const rect = mapContainer.getBoundingClientRect();
-            const relX = cx - rect.left;
-            const relY = cy - rect.top;
-            handleBtn.style.left = `${Math.round(relX - 12)}px`;
-            handleBtn.style.top = `${Math.round(relY - 12)}px`;
-            const latLng = mapInstance.containerPointToLatLng([relX, relY]);
-            if (startCoord) {
-              activeLine.setLatLngs([startCoord, [latLng.lat, latLng.lng]]);
-            }
-          };
-
-          const endDrag = (cx, cy) => {
-            window.removeEventListener('mousemove', onMouseMove);
-            window.removeEventListener('mouseup', onMouseUp);
-            window.removeEventListener('touchmove', onTouchMove);
-            window.removeEventListener('touchend', onTouchEnd);
-            window.removeEventListener('touchcancel', onTouchEnd);
-
-            isDraggingTrailDot = false;
-            userInteractingWithMap = false;
-            lastMapGestureEndedAt = Date.now();
-            if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
-
-            const rect = mapContainer.getBoundingClientRect();
-            const dropLatLng = mapInstance.containerPointToLatLng([cx - rect.left, cy - rect.top]);
-
-            let closestStop = null;
-            let minDist = Number.POSITIVE_INFINITY;
-
-            appState.stops.forEach((st) => {
-              if (appState.deliveredStopIds.includes(st.id)) return;
-              if (typeof st.lat !== 'number' || typeof st.lng !== 'number') return;
-              const d = haversineMeters(dropLatLng.lat, dropLatLng.lng, st.lat, st.lng);
-              if (typeof d === 'number' && d < minDist) {
-                minDist = d;
-                closestStop = st;
-              }
-            });
-
-            if (closestStop && closestStop.id !== activeStop.id && minDist <= 3000) {
-              redirectTrailToStop(closestStop.id);
-            } else {
-              renderTrailOnMap();
-            }
-          };
-
-          const onMouseMove = (ev) => {
-            ev.preventDefault();
-            moveDrag(ev.clientX, ev.clientY);
-          };
-          const onMouseUp = (ev) => {
-            endDrag(ev.clientX, ev.clientY);
-          };
-          const onTouchMove = (ev) => {
-            if (ev.cancelable) ev.preventDefault();
-            const t = ev.touches[0] || ev.changedTouches[0];
-            if (t) moveDrag(t.clientX, t.clientY);
-          };
-          const onTouchEnd = (ev) => {
-            const t = ev.changedTouches[0] || ev.touches[0];
-            if (t) {
-              endDrag(t.clientX, t.clientY);
-            } else {
-              endDrag(clientX, clientY);
-            }
-          };
-
-          window.addEventListener('mousemove', onMouseMove);
-          window.addEventListener('mouseup', onMouseUp);
-          window.addEventListener('touchmove', onTouchMove, { passive: false });
-          window.addEventListener('touchend', onTouchEnd);
-          window.addEventListener('touchcancel', onTouchEnd);
-        };
-
-        handleBtn.addEventListener('mousedown', (e) => {
-          if (e.button !== 0) return;
-          e.stopPropagation();
-          e.preventDefault();
-          startDrag(e.clientX, e.clientY);
+        const dotIcon = L.divIcon({
+          className: '',
+          html: `<div class="trail-dot-handle" title="Arraste para outra parada"></div>`,
+          iconSize: [18, 18],
+          iconAnchor: [-16, 9]
         });
 
-        handleBtn.addEventListener(
-          'touchstart',
-          (e) => {
-            e.stopPropagation();
-            if (e.cancelable) e.preventDefault();
-            const t = e.touches[0];
-            if (t) startDrag(t.clientX, t.clientY);
-          },
-          { passive: false }
-        );
+        const dotMarker = L.marker([activeStop.lat, activeStop.lng], {
+          icon: dotIcon,
+          draggable: true,
+          zIndexOffset: 1000
+        });
+
+        dotMarker.on('dragstart', function () {
+          isDraggingTrailDot = true;
+          if (mapInstance && mapInstance.dragging) mapInstance.dragging.disable();
+        });
+
+        dotMarker.on('dragend', function (ev) {
+          isDraggingTrailDot = false;
+          if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
+          const dropLatLng = ev.target.getLatLng();
+          let closestStop = null;
+          let minDist = Number.POSITIVE_INFINITY;
+
+          appState.stops.forEach((st) => {
+            if (typeof st.lat !== 'number' || typeof st.lng !== 'number') return;
+            const d = haversineMeters(dropLatLng.lat, dropLatLng.lng, st.lat, st.lng);
+            if (typeof d === 'number' && d < minDist) {
+              minDist = d;
+              closestStop = st;
+            }
+          });
+
+          if (closestStop && closestStop.id !== activeStop.id) {
+            redirectTrailToStop(closestStop.id);
+          } else {
+            renderTrailOnMap();
+          }
+        });
+
+        dotMarker.addTo(trailLayer);
       }
 
       function initMap() {
@@ -2564,15 +2413,14 @@
 
         stops.forEach((stop) => {
           if (typeof stop.lat !== 'number' || typeof stop.lng !== 'number') return;
-          const isDelivered = appState.deliveredStopIds.includes(stop.id);
-          if (isDelivered) return;
           const isActive = activeStop && activeStop.id === stop.id;
+          const isDelivered = appState.deliveredStopIds.includes(stop.id);
           const size = isActive ? 34 : 26;
 
           const icon = L.divIcon({
             className: '',
             html: `<div class="custom-pin" style="width:${size}px;height:${size}px;border-radius:9999px;background:${
-              stop.color.hex
+              isDelivered ? '#64748b' : stop.color.hex
             };font-size:${isActive ? 13 : 11}px;${isActive ? 'transform:scale(1.12);' : ''}">${
               stop.stopNumber
             }</div>`,
@@ -3393,11 +3241,7 @@
               const isEditableInput =
                 target &&
                 (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-              const isMapOrHandle =
-                target &&
-                target.closest &&
-                (target.closest('.trail-dot-handle') || target.closest('.leaflet-marker-icon') || target.closest('#map'));
-              if (!isEditableInput && !isMapOrHandle) {
+              if (!isEditableInput) {
                 e.preventDefault();
               }
             },
