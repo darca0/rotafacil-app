@@ -54,16 +54,52 @@
       header > div:nth-child(2) > div:first-child { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
       .metrics-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
       
-      /* DESIGN CORRIGIDO - GRID RESPONSIVO */
-      .cmd-rect-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
-      @media (min-width: 640px) { .cmd-rect-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+       /* GRID 4 COLUNAS (Fixo no celular e PC) */
+      .cmd-rect-grid { 
+        display: grid; 
+        grid-template-columns: repeat(4, minmax(0, 1fr)); 
+        gap: 4px; 
+        width: 100%; 
+      }
       
-      /* DESIGN CORRIGIDO - BOTOES COM MAIOR CONTRASTE */
-      .cmd-rect-btn { display: inline-flex !important; align-items: center; justify-content: center; gap: 4px; height: 36px; padding: 4px 6px !important; border-radius: 7px !important; background-color: #2563eb !important; border: 1px solid #1d4ed8 !important; color: #ffffff !important; font-size: 13px !important; font-weight: 800 !important; line-height: 1; text-shadow: 0 1px 2px rgba(2, 6, 23, 0.35); cursor: pointer; transition: background-color 0.15s ease, transform 0.1s ease; }
+      /* BOTOES EMPILHADOS NO CELULAR */
+      .cmd-rect-btn { 
+        display: inline-flex !important; 
+        flex-direction: column; /* Ícone em cima, texto embaixo */
+        align-items: center; 
+        justify-content: center; 
+        gap: 2px; 
+        height: 48px; /* Altura confortável para o dedo */
+        padding: 2px !important; 
+        border-radius: 7px !important; 
+        background-color: #2563eb !important; 
+        border: 1px solid #1d4ed8 !important; 
+        color: #ffffff !important; 
+        font-size: 16px !important; /* Tamanho do emoji */
+        font-weight: 800 !important; 
+        line-height: 1; 
+        text-shadow: 0 1px 2px rgba(2, 6, 23, 0.35); 
+        cursor: pointer; 
+        transition: background-color 0.15s ease, transform 0.1s ease; 
+      }
+      
       .cmd-rect-btn:hover { background-color: #1d4ed8 !important; }
       .cmd-rect-btn:active { transform: scale(0.97); }
       .cmd-rect-btn.is-active { background-color: #1e40af !important; border-color: #ffffff !important; box-shadow: inset 0 0 0 1px #ffffff; }
       
+      /* TEXTO DOS BOTOES NO CELULAR */
+      .cmd-rect-btn span:nth-child(2) { 
+        font-size: 9px !important; 
+        font-weight: 800; 
+        line-height: 1.1; 
+        text-align: center; 
+      }
+
+      /* NO PC (telas maiores), volta a ficar lado a lado */
+      @media (min-width: 640px) {
+        .cmd-rect-btn { flex-direction: row; height: 36px; gap: 4px; font-size: 13px !important; }
+        .cmd-rect-btn span:nth-child(2) { font-size: 11px !important; }
+      }
       .card-action-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9; }
       @media (min-width: 640px) { .card-action-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding-top: 12px; } }
       
