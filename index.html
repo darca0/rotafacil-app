@@ -770,6 +770,16 @@
             </button>
 
             <button
+              type="button"
+              onclick="resetDemoOrProgress()"
+              class="flex items-center gap-1 bg-slate-800 hover:bg-rose-950 text-rose-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"
+              title="Resetar progresso da rota"
+            >
+              <span>↺</span>
+              <span class="hidden sm:inline">Reset</span>
+            </button>
+
+            <button
               id="phoneSimBtn"
               type="button"
               onclick="togglePhoneSimulator()"
@@ -909,6 +919,16 @@
 
               <button
                 type="button"
+                onclick="handleObstacleButton()"
+                class="cmd-rect-btn"
+                title="Rua com obstáculo: jogar parada para o final da rota"
+              >
+                <span>🚧</span>
+                <span class="text-[11px] font-extrabold">Obt</span>
+              </button>
+
+              <button
+                type="button"
                 onclick="departFromBaseRoute()"
                 class="cmd-rect-btn"
                 title="Sair da Base / Casa com trajeto real pelas ruas (OSRM)"
@@ -925,16 +945,6 @@
               >
                 <span>⚙️</span>
                 <span class="text-[11px] font-extrabold">Base</span>
-              </button>
-
-              <button
-                type="button"
-                onclick="resetDemoOrProgress()"
-                class="cmd-rect-btn"
-                title="Resetar progresso"
-              >
-                <span>↺</span>
-                <span class="text-[11px] font-extrabold">Reset</span>
               </button>
             </div>
           </div>
@@ -1687,6 +1697,42 @@
         showBanner('Rota dinâmica aplicada a partir da posição atual.', 'success');
       }
 
+      function handleObstacleButton() {
+        const activeStop = getActiveStop();
+        if (!activeStop) {
+          showBanner('Nenhuma parada ativa para marcar obstáculo.', 'info');
+          return;
+        }
+
+        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+        const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
+
+        const targetInPending = pending.find((s) => s.id === activeStop.id);
+        const remainingPending = pending.filter((s) => s.id !== activeStop.id);
+
+        if (!targetInPending || remainingPending.length === 0) {
+          showBanner('Esta já é a última parada pendente da rota.', 'info');
+          return;
+        }
+
+        const reorderedPending = [...remainingPending, targetInPending];
+        appState.stops = [...delivered, ...reorderedPending].map((stop, idx) => ({
+          ...stop,
+          stopNumber: idx + 1
+        }));
+
+        appState.activeStopId = reorderedPending[0].id;
+        renderAll(true);
+        refreshActiveTrail();
+        showBanner(
+          `Obstáculo na Parada #${activeStop.stopNumber} (${activeStop.address}): movida para o final da rota.`,
+          'warning'
+        );
+        if (appState.voiceEnabled) {
+          speakStopDetails(reorderedPending[0]);
+        }
+      }
+
       async function redirectTrailToStop(targetStopId) {
         if (!targetStopId || targetStopId === appState.activeStopId) return;
         const targetStop = appState.stops.find((s) => s.id === targetStopId);
@@ -2268,24 +2314,38 @@
         const dotIcon = L.divIcon({
           className: '',
           html: `<div class="trail-dot-handle" title="Arraste para outra parada"></div>`,
-          iconSize: [18, 18],
-          iconAnchor: [-16, 9]
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
         });
 
         const dotMarker = L.marker([activeStop.lat, activeStop.lng], {
           icon: dotIcon,
           draggable: true,
+          autoPan: true,
           zIndexOffset: 1000
+        });
+
+        dotMarker.on('mousedown touchstart', function (ev) {
+          if (ev && ev.originalEvent) {
+            ev.originalEvent.stopPropagation();
+          }
+          isDraggingTrailDot = true;
+          userInteractingWithMap = true;
+          if (mapInstance && mapInstance.dragging) mapInstance.dragging.disable();
         });
 
         dotMarker.on('dragstart', function () {
           isDraggingTrailDot = true;
+          userInteractingWithMap = true;
           if (mapInstance && mapInstance.dragging) mapInstance.dragging.disable();
         });
 
         dotMarker.on('dragend', function (ev) {
           isDraggingTrailDot = false;
+          userInteractingWithMap = false;
+          lastMapGestureEndedAt = Date.now();
           if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
+
           const dropLatLng = ev.target.getLatLng();
           let closestStop = null;
           let minDist = Number.POSITIVE_INFINITY;
@@ -2299,7 +2359,7 @@
             }
           });
 
-          if (closestStop && closestStop.id !== activeStop.id) {
+          if (closestStop && closestStop.id !== activeStop.id && minDist <= 1500) {
             redirectTrailToStop(closestStop.id);
           } else {
             renderTrailOnMap();
@@ -3241,7 +3301,11 @@
               const isEditableInput =
                 target &&
                 (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-              if (!isEditableInput) {
+              const isMapOrHandle =
+                target &&
+                target.closest &&
+                (target.closest('.trail-dot-handle') || target.closest('.leaflet-marker-icon') || target.closest('#map'));
+              if (!isEditableInput && !isMapOrHandle) {
                 e.preventDefault();
               }
             },
