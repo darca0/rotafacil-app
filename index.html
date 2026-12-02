@@ -745,6 +745,14 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
+
+      /* Contraste claro ao clicar/ativar botões (azul-claro -> azul-escuro) */
+      .mobile-cmd-grid > button.is-active-cmd,
+      .mobile-cmd-grid > button[aria-pressed="true"] {
+        background-color: #0369a1 !important;
+        color: #ffffff !important;
+        box-shadow: inset 0 0 0 2px #e0f2fe !important;
+      }
     </style>
   </head>
   <body class="min-h-screen flex flex-col">
@@ -886,6 +894,7 @@
               <button
                 id="gpsBtn"
                 type="button"
+                aria-pressed="false"
                 onclick="toggleGpsTracking()"
                 class="flex items-center justify-center gap-1 px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
                 title="Ativar GPS ao vivo"
@@ -897,6 +906,7 @@
               <button
                 id="geigerBtn"
                 type="button"
+                aria-pressed="false"
                 onclick="toggleGeigerMode()"
                 class="flex items-center justify-center gap-1 px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
                 title="Geiger opcional (desligado por padrão)"
@@ -908,8 +918,9 @@
               <button
                 id="sortNeighborhoodBtn"
                 type="button"
+                aria-pressed="true"
                 onclick="setSortMode('neighborhood')"
-                class="flex items-center justify-center gap-1 px-2 py-1 rounded-md font-bold bg-amber-400 text-slate-950 transition cursor-pointer"
+                class="is-active-cmd flex items-center justify-center gap-1 px-2 py-1 rounded-md font-bold bg-amber-400 text-slate-950 transition cursor-pointer"
                 title="Ordenar por bairro"
               >
                 <span>🎨</span>
@@ -919,6 +930,7 @@
               <button
                 id="sortSequenceBtn"
                 type="button"
+                aria-pressed="false"
                 onclick="setSortMode('sequence')"
                 class="flex items-center justify-center gap-1 px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
                 title="Ordenar pela sequência original"
@@ -1607,6 +1619,17 @@
 
       function setSortMode(mode) {
         appState.sortMode = mode;
+
+        const nbBtn = document.getElementById('sortNeighborhoodBtn');
+        const seqBtn = document.getElementById('sortSequenceBtn');
+        if (nbBtn && seqBtn) {
+          const isNb = mode === 'neighborhood';
+          nbBtn.classList.toggle('is-active-cmd', isNb);
+          nbBtn.setAttribute('aria-pressed', String(isNb));
+          seqBtn.classList.toggle('is-active-cmd', !isNb);
+          seqBtn.setAttribute('aria-pressed', String(!isNb));
+        }
+
         const prevActiveStop = appState.stops.find((s) => s.id === appState.activeStopId);
         const prevKey = prevActiveStop
           ? `${normalizeText(prevActiveStop.address)}|${normalizeText(prevActiveStop.neighborhood)}`
@@ -2155,8 +2178,10 @@
         const btn = document.getElementById('geigerBtn');
         if (btnText) btnText.textContent = appState.geigerEnabled ? 'Geiger: ON' : 'Geiger: OFF';
         if (btn) {
+          btn.classList.toggle('is-active-cmd', appState.geigerEnabled);
+          btn.setAttribute('aria-pressed', String(appState.geigerEnabled));
           btn.className = appState.geigerEnabled
-            ? 'flex items-center justify-center gap-1 px-2 py-1 rounded-md font-bold bg-amber-400 text-slate-950 transition cursor-pointer'
+            ? 'is-active-cmd flex items-center justify-center gap-1 px-2 py-1 rounded-md font-bold bg-amber-400 text-slate-950 transition cursor-pointer'
             : 'flex items-center justify-center gap-1 px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer';
         }
         showBanner(
@@ -2235,6 +2260,8 @@
           appState.gpsWatchId = null;
           if (btnText) btnText.textContent = 'GPS';
           if (btn) {
+            btn.classList.remove('is-active-cmd');
+            btn.setAttribute('aria-pressed', 'false');
             btn.className =
               'flex items-center justify-center gap-1 px-2 py-1 rounded-md font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer';
           }
@@ -2244,8 +2271,10 @@
 
         if (btnText) btnText.textContent = 'GPS ON';
         if (btn) {
+          btn.classList.add('is-active-cmd');
+          btn.setAttribute('aria-pressed', 'true');
           btn.className =
-            'flex items-center justify-center gap-1 px-2 py-1 rounded-md font-bold bg-emerald-500 text-slate-950 transition cursor-pointer';
+            'is-active-cmd flex items-center justify-center gap-1 px-2 py-1 rounded-md font-bold bg-emerald-500 text-slate-950 transition cursor-pointer';
         }
 
         appState.gpsWatching = true;
