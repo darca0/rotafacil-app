@@ -2314,24 +2314,38 @@
         const dotIcon = L.divIcon({
           className: '',
           html: `<div class="trail-dot-handle" title="Arraste para outra parada"></div>`,
-          iconSize: [18, 18],
-          iconAnchor: [-16, 9]
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
         });
 
         const dotMarker = L.marker([activeStop.lat, activeStop.lng], {
           icon: dotIcon,
           draggable: true,
+          autoPan: true,
           zIndexOffset: 1000
+        });
+
+        dotMarker.on('mousedown touchstart', function (ev) {
+          if (ev && ev.originalEvent) {
+            ev.originalEvent.stopPropagation();
+          }
+          isDraggingTrailDot = true;
+          userInteractingWithMap = true;
+          if (mapInstance && mapInstance.dragging) mapInstance.dragging.disable();
         });
 
         dotMarker.on('dragstart', function () {
           isDraggingTrailDot = true;
+          userInteractingWithMap = true;
           if (mapInstance && mapInstance.dragging) mapInstance.dragging.disable();
         });
 
         dotMarker.on('dragend', function (ev) {
           isDraggingTrailDot = false;
+          userInteractingWithMap = false;
+          lastMapGestureEndedAt = Date.now();
           if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
+
           const dropLatLng = ev.target.getLatLng();
           let closestStop = null;
           let minDist = Number.POSITIVE_INFINITY;
@@ -2345,7 +2359,7 @@
             }
           });
 
-          if (closestStop && closestStop.id !== activeStop.id) {
+          if (closestStop && closestStop.id !== activeStop.id && minDist <= 1500) {
             redirectTrailToStop(closestStop.id);
           } else {
             renderTrailOnMap();
@@ -3287,7 +3301,11 @@
               const isEditableInput =
                 target &&
                 (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-              if (!isEditableInput) {
+              const isMapOrHandle =
+                target &&
+                target.closest &&
+                (target.closest('.trail-dot-handle') || target.closest('.leaflet-marker-icon') || target.closest('#map'));
+              if (!isEditableInput && !isMapOrHandle) {
                 e.preventDefault();
               }
             },
