@@ -559,9 +559,17 @@
         const active = document.body.classList.toggle('phone-sim-active');
         const label = document.getElementById('phoneSimBtnLabel');
         if (label) label.textContent = active ? 'PC' : 'Simular';
+        scheduleMapInvalidateSize();
+      }
+
+      function scheduleMapInvalidateSize() {
+        if (!mapInstance) return;
+        requestAnimationFrame(() => {
+          if (mapInstance) mapInstance.invalidateSize({ animate: false });
+        });
         setTimeout(() => {
-          if (mapInstance) mapInstance.invalidateSize();
-        }, 120);
+          if (mapInstance) mapInstance.invalidateSize({ animate: false });
+        }, 160);
       }
 
       function getNeighborhoodColorMap() {
@@ -1007,6 +1015,15 @@
 
         trailLayer = L.layerGroup().addTo(mapInstance);
         markersLayer = L.layerGroup().addTo(mapInstance);
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const mapObserver = new ResizeObserver(() => {
+            scheduleMapInvalidateSize();
+          });
+          mapObserver.observe(container);
+        }
+
+        window.addEventListener('resize', scheduleMapInvalidateSize);
       }
 
       async function fetchOsrmRoadGeometry(waypoints) {
@@ -1108,7 +1125,14 @@
         magentaHandleMarker = null;
 
         const leg = getActiveLegEndpoints(activeStop);
-        const fallbackRouteCoords = leg ? [leg.start, leg.end] : [];
+        if (!leg) {
+          appState.osrmRouteCoords = [];
+          appState.detourPolylineCoords = null;
+          appState.magentaHandleLatLng = null;
+          return;
+        }
+
+        const fallbackRouteCoords = [leg.start, leg.end];
 
         const trailCoords =
           Array.isArray(appState.osrmRouteCoords) && appState.osrmRouteCoords.length > 1
@@ -1132,26 +1156,24 @@
           }).addTo(trailLayer);
         }
 
-        if (leg) {
-          ensureMagentaHandlePosition();
-          if (appState.magentaHandleLatLng) {
-            const handleIcon = L.divIcon({
-              className: '',
-              html: '<div class="trail-dot-handle" title="Arraste para ajustar desvio"></div>',
-              iconSize: [18, 18],
-              iconAnchor: [9, 9]
-            });
-            magentaHandleMarker = L.marker(
-              [appState.magentaHandleLatLng.lat, appState.magentaHandleLatLng.lng],
-              { icon: handleIcon, draggable: true }
-            ).addTo(trailLayer);
+        ensureMagentaHandlePosition();
+        if (appState.magentaHandleLatLng) {
+          const handleIcon = L.divIcon({
+            className: '',
+            html: '<div class="trail-dot-handle" title="Arraste para ajustar desvio"></div>',
+            iconSize: [18, 18],
+            iconAnchor: [9, 9]
+          });
+          magentaHandleMarker = L.marker(
+            [appState.magentaHandleLatLng.lat, appState.magentaHandleLatLng.lng],
+            { icon: handleIcon, draggable: true }
+          ).addTo(trailLayer);
 
-            magentaHandleMarker.on('dragend', async (event) => {
-              const latLng = event.target.getLatLng();
-              appState.magentaHandleLatLng = { lat: latLng.lat, lng: latLng.lng };
-              await updateOsrmRouteAndDetour();
-            });
-          }
+          magentaHandleMarker.on('dragend', async (event) => {
+            const latLng = event.target.getLatLng();
+            appState.magentaHandleLatLng = { lat: latLng.lat, lng: latLng.lng };
+            await updateOsrmRouteAndDetour();
+          });
         }
 
         appState.obstacles.forEach((obs) => {
