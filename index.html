@@ -87,6 +87,28 @@
   .base-home-pin { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; background: #0f172a; color: #ffffff; border: 2.5px solid #38bdf8; font-size: 15px; box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45); }
   .trail-dot-handle { width: 14px !important; height: 14px !important; border-radius: 9999px !important; background-color: #ec4899 !important; border: 2px solid #ffffff !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.4) !important; cursor: grab; touch-action: none; }
   .trail-dot-handle:active { cursor: grabbing; transform: scale(1.15) !important; }
+  .map-float-fullscreen-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1200;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: #0f172a;
+    color: #ffffff;
+    border: 2px solid #38bdf8;
+    font-size: 18px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45);
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+  .map-float-fullscreen-btn:hover { background-color: #1e293b; }
+  .map-float-fullscreen-btn:active { transform: scale(0.95); }
   @page { size: A4 portrait; margin: 8mm 5mm; }
   @media print {
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -101,6 +123,41 @@
   body.phone-sim-active main { grid-template-columns: minmax(0, 1fr) !important; gap: 12px; padding: 12px; }
   .phone-sim-notch { display: none; }
   body.phone-sim-active .phone-sim-notch { display: flex; align-items: center; justify-content: space-between; background: #0f172a; color: #cbd5e1; font-size: 11px; font-weight: 600; padding: 6px 18px 4px; }
+  body.map-fullscreen-active { overflow: hidden !important; }
+  body.map-fullscreen-active header,
+  body.map-fullscreen-active #activeStopCard,
+  body.map-fullscreen-active main > section:last-child,
+  body.map-fullscreen-active footer,
+  body.map-fullscreen-active #feedbackBanner { display: none !important; }
+  body.map-fullscreen-active main { padding: 0 !important; margin: 0 !important; display: block !important; height: 100vh !important; }
+  body.map-fullscreen-active main > section:first-child { height: 100vh !important; display: block !important; }
+  body.map-fullscreen-active #mapWrapper {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 99999 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  body.map-fullscreen-active #mapWrapper #map { height: calc(100vh - 40px) !important; }
+  body.map-fullscreen-active #mapWrapper .map-float-fullscreen-btn { background-color: #e11d48; border-color: #ffffff; }
+  body.map-fullscreen-active #mapWrapper .map-bottom-bar {
+    position: absolute !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    background-color: #0f172a !important;
+    border-top: none !important;
+    z-index: 100000 !important;
+  }
+  body.map-fullscreen-active #mapWrapper .map-bottom-bar span { color: #cbd5e1 !important; }
+  body.map-fullscreen-active #mapWrapper .map-bottom-bar button:not(#btnExitFullscreen) {
+    background-color: #1e293b !important;
+    color: #fff !important;
+    border-color: #334155 !important;
+  }
   body.phone-sim-active #map { height: 240px !important; }
 </style>
 </head>
@@ -155,15 +212,30 @@
   <div id="feedbackBanner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3"><div id="feedbackBannerInner" class="rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-sm"></div></div>
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
     <section class="lg:col-span-7 flex flex-col gap-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative">
-        <div id="map"></div>
-        <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-nowrap">
+      <div id="mapWrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative w-full mx-auto">
+        <div id="map" style="height: 310px; width: 100%;"></div>
+        <button
+          type="button"
+          onclick="toggleMapFullscreen()"
+          id="btnFullscreenFloat"
+          class="map-float-fullscreen-btn"
+          title="Tela Cheia do Mapa"
+          aria-label="Tela Cheia do Mapa"
+        >⛶</button>
+
+        <div class="map-bottom-bar px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-nowrap">
           <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700 min-w-0">
             <span id="gpsDistanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold shrink-0"></span>
             <span class="text-[10px] font-semibold text-pink-600 truncate">● Arraste a bolinha rosa</span>
           </div>
-          <button type="button" onclick="centerMapOnActiveStop()" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-800 cursor-pointer shrink-0 px-2 py-1 rounded bg-blue-50 border border-blue-100">Centralizar</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleMapFullscreen()" id="btnFullscreen" class="text-[12px] font-extrabold text-slate-700 hover:text-slate-900 cursor-pointer px-2 py-1 rounded bg-slate-200 border border-slate-300" title="Tela Cheia">⛶</button>
+            <button type="button" onclick="centerMapOnActiveStop()" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-800 cursor-pointer px-2 py-1 rounded bg-blue-50 border border-blue-100">Centralizar</button>
+          </div>
         </div>
+
+        <button type="button" id="btnExitFullscreen" onclick="toggleMapFullscreen()" class="hidden absolute top-3 right-3 z-[9999] bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-lg border border-rose-700 flex items-center justify-center cursor-pointer">✕ Sair</button>
+
         <button type="button" onclick="scrollToActiveStop()" class="absolute right-3 bottom-12 z-[500] bg-white/80 hover:bg-white text-slate-900 text-xl w-10 h-10 rounded-full shadow-md border border-slate-200 flex items-center justify-center cursor-pointer transition-transform active:scale-90 backdrop-blur-sm" title="Ir para a Próxima Parada">⬇️</button>
       </div>
       <div id="activeStopCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5"></div>
@@ -258,1047 +330,1076 @@
   </div>
 </div>
 <div id="printableLabelsArea" class="hidden print-a4-14"></div>
-    <script>
-      const NEIGHBORHOOD_PALETTE = [
-        { name: 'Âmbar', hex: '#d97706', bg: '#fef3c7', text: '#78350f', border: '#f59e0b' },
-        { name: 'Azul', hex: '#2563eb', bg: '#dbeafe', text: '#1e3a8a', border: '#3b82f6' },
-        { name: 'Esmeralda', hex: '#059669', bg: '#d1fae5', text: '#064e3b', border: '#10b981' },
-        { name: 'Roxo', hex: '#7c3aed', bg: '#ede9fe', text: '#4c1d95', border: '#8b5cf6' },
-        { name: 'Rosa', hex: '#db2777', bg: '#fce7f3', text: '#831843', border: '#ec4899' },
-        { name: 'Ciano', hex: '#0891b2', bg: '#cffafe', text: '#164e63', border: '#06b6d4' },
-        { name: 'Laranja', hex: '#ea580c', bg: '#ffedd5', text: '#7c2d12', border: '#f97316' },
-        { name: 'Ardósia', hex: '#475569', bg: '#e2e8f0', text: '#0f172a', border: '#64748b' }
-      ];
+<script>
+  const NEIGHBORHOOD_PALETTE = [
+    { name: 'Âmbar', hex: '#d97706', bg: '#fef3c7', text: '#78350f', border: '#f59e0b' },
+    { name: 'Azul', hex: '#2563eb', bg: '#dbeafe', text: '#1e3a8a', border: '#3b82f6' },
+    { name: 'Esmeralda', hex: '#059669', bg: '#d1fae5', text: '#064e3b', border: '#10b981' },
+    { name: 'Roxo', hex: '#7c3aed', bg: '#ede9fe', text: '#4c1d95', border: '#8b5cf6' },
+    { name: 'Rosa', hex: '#db2777', bg: '#fce7f3', text: '#831843', border: '#ec4899' },
+    { name: 'Ciano', hex: '#0891b2', bg: '#cffafe', text: '#164e63', border: '#06b6d4' },
+    { name: 'Laranja', hex: '#ea580c', bg: '#ffedd5', text: '#7c2d12', border: '#f97316' },
+    { name: 'Ardósia', hex: '#475569', bg: '#e2e8f0', text: '#0f172a', border: '#64748b' }
+  ];
 
-        const RAW_SAMPLE_DATA = [
-        { seq: 1, code: 'SPX12345671BR', recipient: 'Camila Ferreira', address: 'Rua Gov. Pedro de Toledo, 1150', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7281, lng: -47.6491 },
-        { seq: 2, code: 'SPX12345672BR', recipient: 'Rodrigo Alves', address: 'Rua Moraes Barros, 850', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7258, lng: -47.6479 },
-        { seq: 3, code: 'SPX12345673BR', recipient: 'Beatriz Martins', address: 'Av. Armando Salles de Oliveira, 1500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7248, lng: -47.6458 },
-        { seq: 3, code: 'SPX12345674BR', recipient: 'Beatriz Martins', address: 'Av. Armando Salles de Oliveira, 1500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7248, lng: -47.6458 },
-        { seq: 4, code: 'SPX12345675BR', recipient: 'Henrique Gomes', address: 'Rua Luiz de Queiroz, 400', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7207, lng: -47.6528 },
-        { seq: 5, code: 'SPX12345676BR', recipient: 'Tatiane Ribeiro', address: 'Rua Bernardino de Campos, 600', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7289, lng: -47.6411 },
-        { seq: 6, code: 'SPX12345677BR', recipient: 'Diego Santos', address: 'Rua Prudente de Moraes, 1050', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7238, lng: -47.6478 },
-        { seq: 6, code: 'SPX12345678BR', recipient: 'Diego Santos', address: 'Rua Prudente de Moraes, 1050', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7238, lng: -47.6478 },
-        { seq: 7, code: 'SPX12345679BR', recipient: 'Vanessa Oliveira', address: 'Avenida Independência, 1200', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7357, lng: -47.6474 },
-        { seq: 8, code: 'SPX12345680BR', recipient: 'Gustavo Pereira', address: 'Rua Governador Pedro de Toledo, 500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7265, lng: -47.6485 }
-      ]; 
+  const RAW_SAMPLE_DATA = [
+    { seq: 1, code: 'SPX12345671BR', recipient: 'Camila Ferreira', address: 'Rua Gov. Pedro de Toledo, 1150', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7281, lng: -47.6491 },
+    { seq: 2, code: 'SPX12345672BR', recipient: 'Rodrigo Alves', address: 'Rua Moraes Barros, 850', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7258, lng: -47.6479 },
+    { seq: 3, code: 'SPX12345673BR', recipient: 'Beatriz Martins', address: 'Av. Armando Salles de Oliveira, 1500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7248, lng: -47.6458 },
+    { seq: 3, code: 'SPX12345674BR', recipient: 'Beatriz Martins', address: 'Av. Armando Salles de Oliveira, 1500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7248, lng: -47.6458 },
+    { seq: 4, code: 'SPX12345675BR', recipient: 'Henrique Gomes', address: 'Rua Luiz de Queiroz, 400', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7207, lng: -47.6528 },
+    { seq: 5, code: 'SPX12345676BR', recipient: 'Tatiane Ribeiro', address: 'Rua Bernardino de Campos, 600', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7289, lng: -47.6411 },
+    { seq: 6, code: 'SPX12345677BR', recipient: 'Diego Santos', address: 'Rua Prudente de Moraes, 1050', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7238, lng: -47.6478 },
+    { seq: 6, code: 'SPX12345678BR', recipient: 'Diego Santos', address: 'Rua Prudente de Moraes, 1050', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7238, lng: -47.6478 },
+    { seq: 7, code: 'SPX12345679BR', recipient: 'Vanessa Oliveira', address: 'Avenida Independência, 1200', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7357, lng: -47.6474 },
+    { seq: 8, code: 'SPX12345680BR', recipient: 'Gustavo Pereira', address: 'Rua Governador Pedro de Toledo, 500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7265, lng: -47.6485 }
+  ];
 
-      let appState = {
-        rawPackages: [], stops: [], activeStopId: null, selectedNeighborhood: 'ALL',
-        sortMode: 'neighborhood', voiceEnabled: true, geigerEnabled: false,
-        gpsWatching: false, gpsWatchId: null, userLocation: null, baseLocation: null,
-        routeTrailCoords: [], deliveredStopIds: [], deliveredTimestamps: {},
-        routeStartTime: Date.now(), boxLabels: {}, checkedPackages: {},
-        a4Preset: 'a4-14', phoneSimActive: false, deferredInstallPrompt: null,
-        lastAnnouncedStopId: null, lastGeigerBeepAt: 0, lastContinuousAlarmAt: 0, lastScannedStopId: null
-      };
+  let appState = {
+    rawPackages: [], stops: [], activeStopId: null, selectedNeighborhood: 'ALL',
+    sortMode: 'neighborhood', voiceEnabled: true, geigerEnabled: false,
+    gpsWatching: false, gpsWatchId: null, userLocation: null, baseLocation: null,
+    routeTrailCoords: [], deliveredStopIds: [], deliveredTimestamps: {},
+    routeStartTime: Date.now(), boxLabels: {}, checkedPackages: {},
+    a4Preset: 'a4-14', phoneSimActive: false, deferredInstallPrompt: null,
+    lastAnnouncedStopId: null, lastGeigerBeepAt: 0, lastContinuousAlarmAt: 0, lastScannedStopId: null
+  };
 
-      let mapInstance = null, markersLayer = null, trailLayer = null, userMarker = null;
-      let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
-      let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
+  let mapInstance = null, markersLayer = null, trailLayer = null, userMarker = null;
+  let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
+  let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
 
-      function loadSavedBase() {
-        try {
-          const saved = localStorage.getItem('rotafacil_base_location_v1');
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (parsed && typeof parsed.lat === 'number' && typeof parsed.lng === 'number') appState.baseLocation = parsed;
-          }
-        } catch (e) {}
+  function loadSavedBase() {
+    try {
+      const saved = localStorage.getItem('rotafacil_base_location_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed.lat === 'number' && typeof parsed.lng === 'number') appState.baseLocation = parsed;
       }
+    } catch (e) {}
+  }
 
-      function persistBaseLocation(baseObj) {
-        appState.baseLocation = baseObj;
-        try {
-          if (baseObj) localStorage.setItem('rotafacil_base_location_v1', JSON.stringify(baseObj));
-          else localStorage.removeItem('rotafacil_base_location_v1');
-        } catch (e) {}
+  function persistBaseLocation(baseObj) {
+    appState.baseLocation = baseObj;
+    try {
+      if (baseObj) localStorage.setItem('rotafacil_base_location_v1', JSON.stringify(baseObj));
+      else localStorage.removeItem('rotafacil_base_location_v1');
+    } catch (e) {}
+  }
+
+  function escapeHtml(value) {
+    var str = value === null || value === undefined ? '' : String(value);
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function showBanner(message, type = 'info') {
+    const banner = document.getElementById('feedbackBanner');
+    const inner = document.getElementById('feedbackBannerInner');
+    if (!banner || !inner) return;
+    const styles = { info: 'bg-sky-50 text-sky-900 border border-sky-200', success: 'bg-emerald-50 text-emerald-900 border border-emerald-200', warning: 'bg-amber-50 text-amber-950 border border-amber-300', error: 'bg-rose-50 text-rose-900 border border-rose-200' };
+    inner.className = `rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-sm ${styles[type] || styles.info}`;
+    inner.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" onclick="hideBanner()" class="text-xs font-extrabold opacity-70 hover:opacity-100 cursor-pointer">✕</button>`;
+    banner.classList.remove('hidden');
+  }
+
+  function hideBanner() { const b = document.getElementById('feedbackBanner'); if (b) b.classList.add('hidden'); }
+
+  function speakText(text) {
+    if (!appState.voiceEnabled || !text || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'pt-BR'; u.rate = 1.06;
+      const voices = window.speechSynthesis.getVoices();
+      const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
+      if (ptVoice) u.voice = ptVoice;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function toggleVoiceGuide() {
+    appState.voiceEnabled = !appState.voiceEnabled;
+    const i = document.getElementById('voiceIcon'), l = document.getElementById('voiceLabel'), b = document.getElementById('voiceToggleBtn');
+    if (i) i.textContent = appState.voiceEnabled ? '🔊' : '🔇';
+    if (l) l.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
+    if (b) b.style.color = appState.voiceEnabled ? '#6ee7b7' : '#94a3b8';
+    if (appState.voiceEnabled) {
+      const a = getActiveStop(); if (a) speakStopDetails(a);
+      showBanner('Narração ativada.', 'info');
+    } else {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      showBanner('Narração desativada.', 'info');
+    }
+  }
+
+  function speakStopDetails(stop) {
+    if (!stop || !appState.voiceEnabled) return;
+    const c = stop.packages.length;
+    const finais = stop.packages.map((p) => String(p.code).slice(-4).split('').join(' ')).join(', e ');
+    const text = [`Parada ${stop.stopNumber}.`, `${stop.address}, bairro ${stop.neighborhood}.`, stop.recipient ? `Destinatário ${stop.recipient}.` : '', `${c} ${c === 1 ? 'pacote' : 'pacotes'}, final ${finais}.`].filter(Boolean).join(' ');
+    speakText(text);
+  }
+
+  function playScanBeep(ok = true) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      if (ok) {
+        const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
+        o1.type = 'sine'; o1.frequency.setValueAtTime(1320, now); g1.gain.setValueAtTime(0.18, now);
+        o1.connect(g1); g1.connect(audioCtx.destination); o1.start(now); o1.stop(now + 0.08);
+        const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+        o2.type = 'sine'; o2.frequency.setValueAtTime(1760, now + 0.09); g2.gain.setValueAtTime(0.18, now + 0.09);
+        o2.connect(g2); g2.connect(audioCtx.destination); o2.start(now + 0.09); o2.stop(now + 0.19);
+      } else {
+        const oE = audioCtx.createOscillator(), gE = audioCtx.createGain();
+        oE.type = 'sawtooth'; oE.frequency.setValueAtTime(240, now); gE.gain.setValueAtTime(0.16, now);
+        oE.connect(gE); gE.connect(audioCtx.destination); oE.start(now); oE.stop(now + 0.25);
       }
+    } catch (e) {}
+  }
 
-      function escapeHtml(value) {
-        var str = value === null || value === undefined ? '' : String(value);
-        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  function normalizeText(str) {
+    return String(str || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+  }
+
+  function getNeighborhoodColor(nb) {
+    const key = normalizeText(nb || 'Sem Bairro');
+    let h = 0;
+    for (let i = 0; i < key.length; i++) h = Math.abs((h * 31 + key.charCodeAt(i)) | 0);
+    return NEIGHBORHOOD_PALETTE[h % NEIGHBORHOOD_PALETTE.length];
+  }
+
+  function haversineMeters(lat1, lng1, lat2, lng2) {
+    if ([lat1, lng1, lat2, lng2].some((v) => typeof v !== 'number' || Number.isNaN(v))) return null;
+    const R = 6371000, toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function buildStopsFromPackages(packages) {
+    const groups = new Map();
+    packages.forEach((pkg, idx) => {
+      const seq = Number(pkg.seq) || idx + 1;
+      const addr = String(pkg.address || 'Sem endereço').trim();
+      const nb = String(pkg.neighborhood || 'Sem Bairro').trim();
+      const city = String(pkg.city || '').trim();
+      const rec = String(pkg.recipient || '').trim();
+      const code = String(pkg.code || `PCT-${seq}`).trim();
+      const lat = typeof pkg.lat === 'number' && !Number.isNaN(pkg.lat) ? pkg.lat : null;
+      const lng = typeof pkg.lng === 'number' && !Number.isNaN(pkg.lng) ? pkg.lng : null;
+      const key = `${normalizeText(addr)}|${normalizeText(nb)}`;
+      if (!groups.has(key)) {
+        groups.set(key, { id: `stop-${groups.size + 1}`, stopNumber: groups.size + 1, minSeq: seq, address: addr, neighborhood: nb, city, recipient: rec, lat, lng, color: getNeighborhoodColor(nb), packages: [] });
       }
+      const s = groups.get(key);
+      if (seq < s.minSeq) s.minSeq = seq;
+      if (!s.recipient && rec) s.recipient = rec;
+      if (s.lat === null && lat !== null) s.lat = lat;
+      if (s.lng === null && lng !== null) s.lng = lng;
+      s.packages.push({ uid: `${code}-${idx}`, code, recipient: rec || s.recipient || 'Destinatário', seq });
+    });
+    let list = Array.from(groups.values());
+    if (appState.sortMode === 'sequence') list.sort((a, b) => a.minSeq - b.minSeq);
+    else list.sort((a, b) => { const c = a.neighborhood.localeCompare(b.neighborhood, 'pt-BR'); return c !== 0 ? c : a.minSeq - b.minSeq; });
+    return list.map((s, i) => ({ ...s, stopNumber: i + 1 }));
+  }
 
-      function showBanner(message, type = 'info') {
-        const banner = document.getElementById('feedbackBanner');
-        const inner = document.getElementById('feedbackBannerInner');
-        if (!banner || !inner) return;
-        const styles = { info: 'bg-sky-50 text-sky-900 border border-sky-200', success: 'bg-emerald-50 text-emerald-900 border border-emerald-200', warning: 'bg-amber-50 text-amber-950 border border-amber-300', error: 'bg-rose-50 text-rose-900 border border-rose-200' };
-        inner.className = `rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-sm ${styles[type] || styles.info}`;
-        inner.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" onclick="hideBanner()" class="text-xs font-extrabold opacity-70 hover:opacity-100 cursor-pointer">✕</button>`;
-        banner.classList.remove('hidden');
+  async function fetchOsrmTrail(oLat, oLng, dLat, dLng) {
+    if ([oLat, oLng, dLat, dLng].some((v) => typeof v !== 'number' || Number.isNaN(v))) return [];
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${oLng},${oLat};${dLng},${dLat}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('OSRM');
+      const data = await res.json();
+      const coords = data?.routes?.[0]?.geometry?.coordinates;
+      if (Array.isArray(coords) && coords.length > 1) return coords.map((p) => [p[1], p[0]]);
+    } catch (e) {}
+    return [[oLat, oLng], [dLat, dLng]];
+  }
+
+  async function fetchOsrmTripOrder(stops, startPt) {
+    if (!stops || stops.length < 2 || stops.length > 90) return null;
+    try {
+      const parts = [`${startPt.lng},${startPt.lat}`];
+      stops.forEach(s => parts.push(`${s.lng},${s.lat}`));
+      const url = `https://router.project-osrm.org/trip/v1/driving/${parts.join(';')}?roundtrip=false&source=first&destination=last`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('OSRM');
+      const data = await res.json();
+      if (!data?.waypoints || data.waypoints.length < 2) return null;
+      const sorted = data.waypoints.filter(wp => wp.waypoint_index > 0).sort((a, b) => a.waypoint_index - b.waypoint_index);
+      return sorted.map(wp => stops[wp.waypoint_index - 1]);
+    } catch (e) { return null; }
+  }
+
+  async function refreshActiveTrail(originOverride = null) {
+    const as = getActiveStop();
+    if (!as || typeof as.lat !== 'number' || typeof as.lng !== 'number') { appState.routeTrailCoords = []; renderTrailOnMap(); return; }
+    const idx = appState.stops.findIndex((s) => s.id === as.id);
+    const prev = idx > 0 ? appState.stops[idx - 1] : null;
+    const hasPrev = prev && typeof prev.lat === 'number' && typeof prev.lng === 'number';
+    let startPt = originOverride;
+    if (!startPt) {
+      if (appState.gpsWatching && appState.userLocation?.lat) startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
+      else if (appState.baseLocation?.lat) startPt = { lat: appState.baseLocation.lat, lng: appState.baseLocation.lng };
+      else if (hasPrev) startPt = { lat: prev.lat, lng: prev.lng };
+      else if (appState.userLocation?.lat) startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
+      else {
+        const other = appState.stops.find(s => s.id !== as.id && typeof s.lat === 'number');
+        if (other) startPt = { lat: other.lat, lng: other.lng };
       }
+    }
+    if (!startPt) { appState.routeTrailCoords = []; renderTrailOnMap(); return; }
+    appState.routeTrailCoords = [[startPt.lat, startPt.lng], [as.lat, as.lng]];
+    renderTrailOnMap();
+    const osrm = await fetchOsrmTrail(startPt.lat, startPt.lng, as.lat, as.lng);
+    if (osrm && osrm.length > 1) { appState.routeTrailCoords = osrm; renderTrailOnMap(); }
+  }
 
-      function hideBanner() { const b = document.getElementById('feedbackBanner'); if (b) b.classList.add('hidden'); }
-
-      function speakText(text) {
-        if (!appState.voiceEnabled || !text || !('speechSynthesis' in window)) return;
-        try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'pt-BR'; u.rate = 1.06;
-          const voices = window.speechSynthesis.getVoices();
-          const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
-          if (ptVoice) u.voice = ptVoice;
-          window.speechSynthesis.speak(u);
-        } catch (e) {}
+  async function orderPendingByNearestFrom(startLat, startLng, preferredFirstStopId = null) {
+    const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+    if (pending.length === 0) return;
+    let refLat = startLat, refLng = startLng;
+    const remaining = [...pending], ordered = [];
+    if (preferredFirstStopId) {
+      const fi = remaining.findIndex((s) => s.id === preferredFirstStopId);
+      if (fi !== -1) {
+        const fs = remaining.splice(fi, 1)[0]; ordered.push(fs);
+        if (typeof fs.lat === 'number') { refLat = fs.lat; refLng = fs.lng; }
       }
-
-      function toggleVoiceGuide() {
-        appState.voiceEnabled = !appState.voiceEnabled;
-        const i = document.getElementById('voiceIcon'), l = document.getElementById('voiceLabel'), b = document.getElementById('voiceToggleBtn');
-        if (i) i.textContent = appState.voiceEnabled ? '🔊' : '🔇';
-        if (l) l.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
-        if (b) b.style.color = appState.voiceEnabled ? '#6ee7b7' : '#94a3b8';
-        if (appState.voiceEnabled) {
-          const a = getActiveStop(); if (a) speakStopDetails(a);
-          showBanner('Narração ativada.', 'info');
-        } else {
-          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-          showBanner('Narração desativada.', 'info');
-        }
-      }
-
-      function speakStopDetails(stop) {
-        if (!stop || !appState.voiceEnabled) return;
-        const c = stop.packages.length;
-        const finais = stop.packages.map((p) => String(p.code).slice(-4).split('').join(' ')).join(', e ');
-        const text = [`Parada ${stop.stopNumber}.`, `${stop.address}, bairro ${stop.neighborhood}.`, stop.recipient ? `Destinatário ${stop.recipient}.` : '', `${c} ${c === 1 ? 'pacote' : 'pacotes'}, final ${finais}.`].filter(Boolean).join(' ');
-        speakText(text);
-      }
-
-      function playScanBeep(ok = true) {
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-          if (!audioCtx) audioCtx = new AC();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          const now = audioCtx.currentTime;
-          if (ok) {
-            const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
-            o1.type = 'sine'; o1.frequency.setValueAtTime(1320, now); g1.gain.setValueAtTime(0.18, now);
-            o1.connect(g1); g1.connect(audioCtx.destination); o1.start(now); o1.stop(now + 0.08);
-            const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
-            o2.type = 'sine'; o2.frequency.setValueAtTime(1760, now + 0.09); g2.gain.setValueAtTime(0.18, now + 0.09);
-            o2.connect(g2); g2.connect(audioCtx.destination); o2.start(now + 0.09); o2.stop(now + 0.19);
-          } else {
-            const oE = audioCtx.createOscillator(), gE = audioCtx.createGain();
-            oE.type = 'sawtooth'; oE.frequency.setValueAtTime(240, now); gE.gain.setValueAtTime(0.16, now);
-            oE.connect(gE); gE.connect(audioCtx.destination); oE.start(now); oE.stop(now + 0.25);
-          }
-        } catch (e) {}
-      }
-
-      function normalizeText(str) {
-        return String(str || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
-      }
-
-      function getNeighborhoodColor(nb) {
-        const key = normalizeText(nb || 'Sem Bairro');
-        let h = 0;
-        for (let i = 0; i < key.length; i++) h = Math.abs((h * 31 + key.charCodeAt(i)) | 0);
-        return NEIGHBORHOOD_PALETTE[h % NEIGHBORHOOD_PALETTE.length];
-      }
-
-      function haversineMeters(lat1, lng1, lat2, lng2) {
-        if ([lat1, lng1, lat2, lng2].some((v) => typeof v !== 'number' || Number.isNaN(v))) return null;
-        const R = 6371000, toRad = (d) => (d * Math.PI) / 180;
-        const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
-        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      }
-
-      function buildStopsFromPackages(packages) {
-        const groups = new Map();
-        packages.forEach((pkg, idx) => {
-          const seq = Number(pkg.seq) || idx + 1;
-          const addr = String(pkg.address || 'Sem endereço').trim();
-          const nb = String(pkg.neighborhood || 'Sem Bairro').trim();
-          const city = String(pkg.city || '').trim();
-          const rec = String(pkg.recipient || '').trim();
-          const code = String(pkg.code || `PCT-${seq}`).trim();
-          const lat = typeof pkg.lat === 'number' && !Number.isNaN(pkg.lat) ? pkg.lat : null;
-          const lng = typeof pkg.lng === 'number' && !Number.isNaN(pkg.lng) ? pkg.lng : null;
-          const key = `${normalizeText(addr)}|${normalizeText(nb)}`;
-          if (!groups.has(key)) {
-            groups.set(key, { id: `stop-${groups.size + 1}`, stopNumber: groups.size + 1, minSeq: seq, address: addr, neighborhood: nb, city, recipient: rec, lat, lng, color: getNeighborhoodColor(nb), packages: [] });
-          }
-          const s = groups.get(key);
-          if (seq < s.minSeq) s.minSeq = seq;
-          if (!s.recipient && rec) s.recipient = rec;
-          if (s.lat === null && lat !== null) s.lat = lat;
-          if (s.lng === null && lng !== null) s.lng = lng;
-          s.packages.push({ uid: `${code}-${idx}`, code, recipient: rec || s.recipient || 'Destinatário', seq });
+    }
+    const osrmOrder = await fetchOsrmTripOrder(remaining, { lat: refLat, lng: refLng });
+    if (osrmOrder) ordered.push(...osrmOrder);
+    else {
+      while (remaining.length > 0) {
+        remaining.sort((a, b) => {
+          const dA = haversineMeters(refLat, refLng, a.lat ?? refLat, a.lng ?? refLng) ?? Infinity;
+          const dB = haversineMeters(refLat, refLng, b.lat ?? refLat, b.lng ?? refLng) ?? Infinity;
+          return dA !== dB ? dA - dB : a.minSeq - b.minSeq;
         });
-        let list = Array.from(groups.values());
-        if (appState.sortMode === 'sequence') list.sort((a, b) => a.minSeq - b.minSeq);
-        else list.sort((a, b) => { const c = a.neighborhood.localeCompare(b.neighborhood, 'pt-BR'); return c !== 0 ? c : a.minSeq - b.minSeq; });
-        return list.map((s, i) => ({ ...s, stopNumber: i + 1 }));
+        const ns = remaining.shift(); ordered.push(ns);
+        if (typeof ns.lat === 'number') { refLat = ns.lat; refLng = ns.lng; }
       }
+    }
+    const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
+    appState.stops = [...delivered, ...ordered].map((s, i) => ({ ...s, stopNumber: i + 1 }));
+    appState.activeStopId = ordered[0] ? ordered[0].id : null;
+  }
 
-      async function fetchOsrmTrail(oLat, oLng, dLat, dLng) {
-        if ([oLat, oLng, dLat, dLng].some((v) => typeof v !== 'number' || Number.isNaN(v))) return [];
-        try {
-          const url = `https://router.project-osrm.org/route/v1/driving/${oLng},${oLat};${dLng},${dLat}?overview=full&geometries=geojson`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error('OSRM');
-          const data = await res.json();
-          const coords = data?.routes?.[0]?.geometry?.coordinates;
-          if (Array.isArray(coords) && coords.length > 1) return coords.map((p) => [p[1], p[0]]);
-        } catch (e) {}
-        return [[oLat, oLng], [dLat, dLng]];
-      }
+  async function departFromBaseRoute() {
+    let base = appState.baseLocation;
+    if (!base && appState.userLocation) base = { label: 'GPS Atual', lat: appState.userLocation.lat, lng: appState.userLocation.lng };
+    if (!base || typeof base.lat !== 'number') { openBaseConfigModal(); showBanner('Configure a Base primeiro.', 'warning'); return; }
+    await orderPendingByNearestFrom(base.lat, base.lng);
+    renderAll(true);
+    await refreshActiveTrail(base);
+    showBanner(`Saindo da Base (${base.label || 'Casa'}).`, 'success');
+  }
 
-      async function fetchOsrmTripOrder(stops, startPt) {
-        if (!stops || stops.length < 2 || stops.length > 90) return null;
-        try {
-          const parts = [`${startPt.lng},${startPt.lat}`];
-          stops.forEach(s => parts.push(`${s.lng},${s.lat}`));
-          const url = `https://router.project-osrm.org/trip/v1/driving/${parts.join(';')}?roundtrip=false&source=first&destination=last`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error('OSRM');
-          const data = await res.json();
-          if (!data?.waypoints || data.waypoints.length < 2) return null;
-          const sorted = data.waypoints.filter(wp => wp.waypoint_index > 0).sort((a, b) => a.waypoint_index - b.waypoint_index);
-          return sorted.map(wp => stops[wp.waypoint_index - 1]);
-        } catch (e) { return null; }
-      }
+  async function reorderPendingFromCurrentLocation() {
+    const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+    if (pending.length <= 1) { showBanner('Poucas paradas pendentes.', 'info'); return; }
+    const as = appState.stops.find((s) => s.id === appState.activeStopId) || pending[0];
+    const refLat = appState.userLocation?.lat ?? as.lat;
+    const refLng = appState.userLocation?.lng ?? as.lng;
+    if (typeof refLat !== 'number') { showBanner('Sem coordenadas.', 'warning'); return; }
+    await orderPendingByNearestFrom(refLat, refLng);
+    renderAll(true);
+    refreshActiveTrail({ lat: refLat, lng: refLng });
+    showBanner('Rota dinâmica aplicada.', 'success');
+  }
 
-      async function refreshActiveTrail(originOverride = null) {
-        const as = getActiveStop();
-        if (!as || typeof as.lat !== 'number' || typeof as.lng !== 'number') { appState.routeTrailCoords = []; renderTrailOnMap(); return; }
-        const idx = appState.stops.findIndex((s) => s.id === as.id);
-        const prev = idx > 0 ? appState.stops[idx - 1] : null;
-        const hasPrev = prev && typeof prev.lat === 'number' && typeof prev.lng === 'number';
-        let startPt = originOverride;
-        if (!startPt) {
-          if (appState.gpsWatching && appState.userLocation?.lat) startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
-          else if (appState.baseLocation?.lat) startPt = { lat: appState.baseLocation.lat, lng: appState.baseLocation.lng };
-          else if (hasPrev) startPt = { lat: prev.lat, lng: prev.lng };
-          else if (appState.userLocation?.lat) startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
-          else {
-            const other = appState.stops.find(s => s.id !== as.id && typeof s.lat === 'number');
-            if (other) startPt = { lat: other.lat, lng: other.lng };
-          }
-        }
-        if (!startPt) { appState.routeTrailCoords = []; renderTrailOnMap(); return; }
-        appState.routeTrailCoords = [[startPt.lat, startPt.lng], [as.lat, as.lng]];
-        renderTrailOnMap();
-        const osrm = await fetchOsrmTrail(startPt.lat, startPt.lng, as.lat, as.lng);
-        if (osrm && osrm.length > 1) { appState.routeTrailCoords = osrm; renderTrailOnMap(); }
-      }
+  function handleObstacleButton() {
+    const as = getActiveStop(); if (!as) return;
+    const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+    const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
+    const tgt = pending.find((s) => s.id === as.id);
+    const rest = pending.filter((s) => s.id !== as.id);
+    if (!tgt || rest.length === 0) { showBanner('Última parada pendente.', 'info'); return; }
+    const reorder = [...rest, tgt];
+    appState.stops = [...delivered, ...reorder].map((s, i) => ({ ...s, stopNumber: i + 1 }));
+    appState.activeStopId = reorder[0].id;
+    renderAll(true); refreshActiveTrail();
+    showBanner(`Obstáculo: parada #${as.stopNumber} movida ao final.`, 'warning');
+    if (appState.voiceEnabled) speakStopDetails(reorder[0]);
+  }
 
-      async function orderPendingByNearestFrom(startLat, startLng, preferredFirstStopId = null) {
-        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-        if (pending.length === 0) return;
-        let refLat = startLat, refLng = startLng;
-        const remaining = [...pending], ordered = [];
-        if (preferredFirstStopId) {
-          const fi = remaining.findIndex((s) => s.id === preferredFirstStopId);
-          if (fi !== -1) {
-            const fs = remaining.splice(fi, 1)[0]; ordered.push(fs);
-            if (typeof fs.lat === 'number') { refLat = fs.lat; refLng = fs.lng; }
-          }
-        }
-        const osrmOrder = await fetchOsrmTripOrder(remaining, { lat: refLat, lng: refLng });
-        if (osrmOrder) ordered.push(...osrmOrder);
-        else {
-          while (remaining.length > 0) {
-            remaining.sort((a, b) => {
-              const dA = haversineMeters(refLat, refLng, a.lat ?? refLat, a.lng ?? refLng) ?? Infinity;
-              const dB = haversineMeters(refLat, refLng, b.lat ?? refLat, b.lng ?? refLng) ?? Infinity;
-              return dA !== dB ? dA - dB : a.minSeq - b.minSeq;
-            });
-            const ns = remaining.shift(); ordered.push(ns);
-            if (typeof ns.lat === 'number') { refLat = ns.lat; refLng = ns.lng; }
-          }
-        }
-        const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
-        appState.stops = [...delivered, ...ordered].map((s, i) => ({ ...s, stopNumber: i + 1 }));
-        appState.activeStopId = ordered[0] ? ordered[0].id : null;
-      }
+  async function redirectTrailToStop(id) {
+    if (!id || id === appState.activeStopId) return;
+    const tgt = appState.stops.find((s) => s.id === id); if (!tgt) return;
+    const prevId = appState.activeStopId;
+    const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+    const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
+    const tObj = pending.find((s) => s.id === id) || tgt;
+    const others = pending.filter((s) => s.id !== id);
+    let moved = null;
+    if (prevId && prevId !== id) {
+      const i = others.findIndex((s) => s.id === prevId);
+      if (i !== -1) moved = others.splice(i, 1)[0];
+    }
+    const reorder = moved ? [tObj, ...others, moved] : [tObj, ...others];
+    appState.stops = [...delivered, ...reorder].map((s, i) => ({ ...s, stopNumber: i + 1 }));
+    appState.activeStopId = tObj.id;
+    renderAll(true);
+    await refreshActiveTrail();
+    showBanner(`Trilha movida para Parada #${tObj.stopNumber}.`, 'success');
+    if (appState.voiceEnabled) speakStopDetails(getActiveStop());
+  }
 
-      async function departFromBaseRoute() {
-        let base = appState.baseLocation;
-        if (!base && appState.userLocation) base = { label: 'GPS Atual', lat: appState.userLocation.lat, lng: appState.userLocation.lng };
-        if (!base || typeof base.lat !== 'number') { openBaseConfigModal(); showBanner('Configure a Base primeiro.', 'warning'); return; }
-        await orderPendingByNearestFrom(base.lat, base.lng);
-        renderAll(true);
-        await refreshActiveTrail(base);
-        showBanner(`Saindo da Base (${base.label || 'Casa'}).`, 'success');
-      }
+  function openBaseConfigModal() {
+    const m = document.getElementById('baseConfigModal'), i = document.getElementById('baseAddressInput'), s = document.getElementById('baseStatusSummary');
+    if (!m) return;
+    if (i) i.value = (appState.baseLocation && appState.baseLocation.label) || '';
+    if (s) s.textContent = appState.baseLocation ? `Base: ${appState.baseLocation.label || 'Casa'} (${appState.baseLocation.lat.toFixed(5)}, ${appState.baseLocation.lng.toFixed(5)})` : 'Nenhuma Base cadastrada.';
+    m.classList.remove('hidden');
+  }
+  function closeBaseConfigModal() { const m = document.getElementById('baseConfigModal'); if (m) m.classList.add('hidden'); }
 
-      async function reorderPendingFromCurrentLocation() {
-        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-        if (pending.length <= 1) { showBanner('Poucas paradas pendentes.', 'info'); return; }
-        const as = appState.stops.find((s) => s.id === appState.activeStopId) || pending[0];
-        const refLat = appState.userLocation?.lat ?? as.lat;
-        const refLng = appState.userLocation?.lng ?? as.lng;
-        if (typeof refLat !== 'number') { showBanner('Sem coordenadas.', 'warning'); return; }
-        await orderPendingByNearestFrom(refLat, refLng);
-        renderAll(true);
-        refreshActiveTrail({ lat: refLat, lng: refLng });
-        showBanner('Rota dinâmica aplicada.', 'success');
-      }
+  async function geocodeAndSaveBaseAddress() {
+    const i = document.getElementById('baseAddressInput'), q = i ? String(i.value || '').trim() : '';
+    if (!q) { showBanner('Digite o endereço.', 'warning'); return; }
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { headers: { 'Accept-Language': 'pt-BR' } });
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        persistBaseLocation({ label: q, lat: Number(data[0].lat), lng: Number(data[0].lon) });
+        closeBaseConfigModal(); renderAll(true); refreshActiveTrail();
+        showBanner(`Base salva.`, 'success');
+      } else showBanner('Endereço não encontrado.', 'warning');
+    } catch (e) { showBanner('Erro na busca.', 'error'); }
+  }
 
-      function handleObstacleButton() {
-        const as = getActiveStop(); if (!as) return;
-        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-        const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
-        const tgt = pending.find((s) => s.id === as.id);
-        const rest = pending.filter((s) => s.id !== as.id);
-        if (!tgt || rest.length === 0) { showBanner('Última parada pendente.', 'info'); return; }
-        const reorder = [...rest, tgt];
-        appState.stops = [...delivered, ...reorder].map((s, i) => ({ ...s, stopNumber: i + 1 }));
-        appState.activeStopId = reorder[0].id;
-        renderAll(true); refreshActiveTrail();
-        showBanner(`Obstáculo: parada #${as.stopNumber} movida ao final.`, 'warning');
-        if (appState.voiceEnabled) speakStopDetails(reorder[0]);
-      }
+  function useCurrentGpsAsBase() {
+    const apply = (lat, lng) => { persistBaseLocation({ label: 'GPS Atual', lat, lng }); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(); showBanner('GPS salvo como Base!', 'success'); };
+    if (appState.userLocation?.lat) { apply(appState.userLocation.lat, appState.userLocation.lng); return; }
+    if (!navigator.geolocation) { showBanner('Sem geolocalização.', 'warning'); return; }
+    navigator.geolocation.getCurrentPosition((p) => apply(p.coords.latitude, p.coords.longitude), () => showBanner('GPS indisponível.', 'warning'), { enableHighAccuracy: true, timeout: 8000 });
+  }
+  function clearSavedBase() { persistBaseLocation(null); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(); showBanner('Base removida.', 'info'); }
 
-      async function redirectTrailToStop(id) {
-        if (!id || id === appState.activeStopId) return;
-        const tgt = appState.stops.find((s) => s.id === id); if (!tgt) return;
-        const prevId = appState.activeStopId;
-        const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-        const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
-        const tObj = pending.find((s) => s.id === id) || tgt;
-        const others = pending.filter((s) => s.id !== id);
-        let moved = null;
-        if (prevId && prevId !== id) {
-          const i = others.findIndex((s) => s.id === prevId);
-          if (i !== -1) moved = others.splice(i, 1)[0];
-        }
-        const reorder = moved ? [tObj, ...others, moved] : [tObj, ...others];
-        appState.stops = [...delivered, ...reorder].map((s, i) => ({ ...s, stopNumber: i + 1 }));
-        appState.activeStopId = tObj.id;
-        renderAll(true);
-        await refreshActiveTrail();
-        showBanner(`Trilha movida para Parada #${tObj.stopNumber}.`, 'success');
-        if (appState.voiceEnabled) speakStopDetails(getActiveStop());
-      }
+  function setSortMode(mode) {
+    appState.sortMode = mode;
+    const prev = appState.activeStopId;
+    appState.stops = buildStopsFromPackages(appState.rawPackages);
+    const fp = appState.stops.find((s) => !appState.deliveredStopIds.includes(s.id));
+    appState.activeStopId = prev && appState.stops.some((s) => s.id === prev) ? prev : (fp ? fp.id : (appState.stops[0] ? appState.stops[0].id : null));
+    renderAll(true); refreshActiveTrail();
+  }
 
-      function openBaseConfigModal() {
-        const m = document.getElementById('baseConfigModal'), i = document.getElementById('baseAddressInput'), s = document.getElementById('baseStatusSummary');
-        if (!m) return;
-        if (i) i.value = (appState.baseLocation && appState.baseLocation.label) || '';
-        if (s) s.textContent = appState.baseLocation ? `Base: ${appState.baseLocation.label || 'Casa'} (${appState.baseLocation.lat.toFixed(5)}, ${appState.baseLocation.lng.toFixed(5)})` : 'Nenhuma Base cadastrada.';
-        m.classList.remove('hidden');
-      }
-      function closeBaseConfigModal() { const m = document.getElementById('baseConfigModal'); if (m) m.classList.add('hidden'); }
+  function selectNeighborhood(nb) {
+    appState.selectedNeighborhood = nb;
+    const vis = getFilteredStops();
+    if (vis.length > 0 && !vis.some((s) => s.id === appState.activeStopId)) appState.activeStopId = vis[0].id;
+    renderAll(true); refreshActiveTrail();
+  }
 
-      async function geocodeAndSaveBaseAddress() {
-        const i = document.getElementById('baseAddressInput'), q = i ? String(i.value || '').trim() : '';
-        if (!q) { showBanner('Digite o endereço.', 'warning'); return; }
-        try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { headers: { 'Accept-Language': 'pt-BR' } });
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            persistBaseLocation({ label: q, lat: Number(data[0].lat), lng: Number(data[0].lon) });
-            closeBaseConfigModal(); renderAll(true); refreshActiveTrail();
-            showBanner(`Base salva.`, 'success');
-          } else showBanner('Endereço não encontrado.', 'warning');
-        } catch (e) { showBanner('Erro na busca.', 'error'); }
-      }
+  function getFilteredStops() { return appState.selectedNeighborhood === 'ALL' ? appState.stops : appState.stops.filter((s) => s.neighborhood === appState.selectedNeighborhood); }
+  function getActiveStop() { return appState.stops.find((s) => s.id === appState.activeStopId) || getFilteredStops()[0] || appState.stops[0] || null; }
 
-      function useCurrentGpsAsBase() {
-        const apply = (lat, lng) => { persistBaseLocation({ label: 'GPS Atual', lat, lng }); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(); showBanner('GPS salvo como Base!', 'success'); };
-        if (appState.userLocation?.lat) { apply(appState.userLocation.lat, appState.userLocation.lng); return; }
-        if (!navigator.geolocation) { showBanner('Sem geolocalização.', 'warning'); return; }
-        navigator.geolocation.getCurrentPosition((p) => apply(p.coords.latitude, p.coords.longitude), () => showBanner('GPS indisponível.', 'warning'), { enableHighAccuracy: true, timeout: 8000 });
-      }
-      function clearSavedBase() { persistBaseLocation(null); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(); showBanner('Base removida.', 'info'); }
+  function selectStop(id, speak = false) {
+    appState.activeStopId = id; renderAll(true); refreshActiveTrail(); centerMapOnActiveStop();
+    if (speak && appState.voiceEnabled) { const s = getActiveStop(); if (s) speakStopDetails(s); }
+  }
 
-      function setSortMode(mode) {
-        appState.sortMode = mode;
-        const prev = appState.activeStopId;
-        appState.stops = buildStopsFromPackages(appState.rawPackages);
-        const fp = appState.stops.find((s) => !appState.deliveredStopIds.includes(s.id));
-        appState.activeStopId = prev && appState.stops.some((s) => s.id === prev) ? prev : (fp ? fp.id : (appState.stops[0] ? appState.stops[0].id : null));
-        renderAll(true); refreshActiveTrail();
-      }
+  function markStopDelivered(id) {
+    const s = appState.stops.find((st) => st.id === id); if (!s) return;
+    if (!appState.deliveredStopIds.includes(id)) { appState.deliveredStopIds.push(id); appState.deliveredTimestamps[id] = Date.now(); }
+    const np = appState.stops.find((st) => !appState.deliveredStopIds.includes(st.id) && (appState.selectedNeighborhood === 'ALL' || st.neighborhood === appState.selectedNeighborhood)) || appState.stops.find((st) => !appState.deliveredStopIds.includes(st.id));
+    if (np) appState.activeStopId = np.id;
+    renderAll(true); refreshActiveTrail();
+    if (np && appState.voiceEnabled) speakStopDetails(np);
+  }
 
-      function selectNeighborhood(nb) {
-        appState.selectedNeighborhood = nb;
-        const vis = getFilteredStops();
-        if (vis.length > 0 && !vis.some((s) => s.id === appState.activeStopId)) appState.activeStopId = vis[0].id;
-        renderAll(true); refreshActiveTrail();
-      }
+  function unmarkStopDelivered(id) {
+    appState.deliveredStopIds = appState.deliveredStopIds.filter((x) => x !== id);
+    delete appState.deliveredTimestamps[id];
+    appState.activeStopId = id;
+    renderAll(true); refreshActiveTrail();
+  }
 
-      function getFilteredStops() { return appState.selectedNeighborhood === 'ALL' ? appState.stops : appState.stops.filter((s) => s.neighborhood === appState.selectedNeighborhood); }
-      function getActiveStop() { return appState.stops.find((s) => s.id === appState.activeStopId) || getFilteredStops()[0] || appState.stops[0] || null; }
+  function updatePaceMetrics() {
+    const d = appState.deliveredStopIds.length, t = appState.stops.length;
+    const h = Math.max(Date.now() - (appState.routeStartTime || Date.now()), 60000) / 3600000;
+    const pace = d > 0 ? d / h : 0;
+    let avg = 0;
+    if (d > 0) {
+      const ts = Object.values(appState.deliveredTimestamps || {}).filter((x) => typeof x === 'number');
+      if (ts.length >= 2) { const mn = Math.min(...ts), mx = Math.max(...ts); avg = d / Math.max((mx - mn) / 3600000, 0.25); } else avg = pace;
+    }
+    const pe = document.getElementById('stopsPerHourText'), ae = document.getElementById('dailyAvgText');
+    if (pe) pe.textContent = `${pace.toFixed(1)}/h`;
+    if (ae) ae.textContent = `${avg.toFixed(1)}/h`;
+    const pct = t > 0 ? Math.round((d / t) * 100) : 0;
+    const pt = document.getElementById('progressText'), pf = document.getElementById('progressBarFill');
+    if (pt) pt.textContent = `${d}/${t} (${pct}%)`;
+    if (pf) pf.style.width = `${pct}%`;
+    const sub = document.getElementById('routeStatusSubtitle'), tp = appState.rawPackages.length;
+    if (sub) sub.textContent = `${t} paradas • ${tp} pacotes • ${pace.toFixed(1)}/h`;
+  }
 
-      function selectStop(id, speak = false) {
-        appState.activeStopId = id; renderAll(true); refreshActiveTrail(); centerMapOnActiveStop();
-        if (speak && appState.voiceEnabled) { const s = getActiveStop(); if (s) speakStopDetails(s); }
-      }
+  function renderCommandStates() {
+    const g = document.getElementById('gpsBtn'), gt = document.getElementById('gpsBtnText');
+    const gj = document.getElementById('geigerBtn'), gjt = document.getElementById('geigerBtnText');
+    const nb = document.getElementById('sortNeighborhoodBtn'), sq = document.getElementById('sortSequenceBtn');
+    if (g) g.classList.toggle('is-active', !!appState.gpsWatching);
+    if (gt) gt.textContent = appState.gpsWatching ? 'ON' : 'GPS';
+    if (gj) gj.classList.toggle('is-active', !!appState.geigerEnabled);
+    if (gjt) gjt.textContent = appState.geigerEnabled ? 'ON' : 'OFF';
+    if (nb) nb.classList.toggle('is-active', appState.sortMode === 'neighborhood');
+    if (sq) sq.classList.toggle('is-active', appState.sortMode === 'sequence');
+  }
 
-      function markStopDelivered(id) {
-        const s = appState.stops.find((st) => st.id === id); if (!s) return;
-        if (!appState.deliveredStopIds.includes(id)) { appState.deliveredStopIds.push(id); appState.deliveredTimestamps[id] = Date.now(); }
-        const np = appState.stops.find((st) => !appState.deliveredStopIds.includes(st.id) && (appState.selectedNeighborhood === 'ALL' || st.neighborhood === appState.selectedNeighborhood)) || appState.stops.find((st) => !appState.deliveredStopIds.includes(st.id));
-        if (np) appState.activeStopId = np.id;
-        renderAll(true); refreshActiveTrail();
-        if (np && appState.voiceEnabled) speakStopDetails(np);
-      }
+  function renderNeighborhoodFilterBar() {
+    const bar = document.getElementById('neighborhoodFilterBar'); if (!bar) return;
+    const counts = new Map();
+    appState.stops.forEach((s) => counts.set(s.neighborhood, (counts.get(s.neighborhood) || 0) + 1));
+    let html = `<button type="button" onclick="selectNeighborhood('ALL')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${appState.selectedNeighborhood === 'ALL' ? 'bg-white text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">Todos (${appState.stops.length})</button>`;
+    Array.from(counts.keys()).forEach((nb) => {
+      const c = getNeighborhoodColor(nb), sel = appState.selectedNeighborhood === nb;
+      html += `<button type="button" onclick="selectNeighborhood('${escapeHtml(nb.replace(/'/g, "\\'"))}')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${sel ? 'ring-2 ring-white' : 'opacity-90 hover:opacity-100'}" style="background-color: ${c.bg}; color: ${c.text}; border-color: ${c.border};"><span class="w-2 h-2 rounded-full" style="background-color: ${c.hex};"></span><span>${escapeHtml(nb)} (${counts.get(nb)})</span></button>`;
+    });
+    bar.innerHTML = html;
+  }
 
-      function unmarkStopDelivered(id) {
-        appState.deliveredStopIds = appState.deliveredStopIds.filter((x) => x !== id);
-        delete appState.deliveredTimestamps[id];
-        appState.activeStopId = id;
-        renderAll(true); refreshActiveTrail();
-      }
+  function getNavUrls(stop) {
+    const hc = typeof stop.lat === 'number' && typeof stop.lng === 'number';
+    const q = encodeURIComponent(`${stop.address}${stop.city ? `, ${stop.city}` : ''}`);
+    const maps = hc ? `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}` : `https://www.google.com/maps/search/?api=1&query=${q}`;
+    const waze = hc ? `https://waze.com/ul?ll=${stop.lat},${stop.lng}&navigate=yes` : `https://waze.com/ul?q=${q}&navigate=yes`;
+    return { maps, waze };
+  }
 
-      function updatePaceMetrics() {
-        const d = appState.deliveredStopIds.length, t = appState.stops.length;
-        const h = Math.max(Date.now() - (appState.routeStartTime || Date.now()), 60000) / 3600000;
-        const pace = d > 0 ? d / h : 0;
-        let avg = 0;
-        if (d > 0) {
-          const ts = Object.values(appState.deliveredTimestamps || {}).filter((x) => typeof x === 'number');
-          if (ts.length >= 2) { const mn = Math.min(...ts), mx = Math.max(...ts); avg = d / Math.max((mx - mn) / 3600000, 0.25); } else avg = pace;
-        }
-        const pe = document.getElementById('stopsPerHourText'), ae = document.getElementById('dailyAvgText');
-        if (pe) pe.textContent = `${pace.toFixed(1)}/h`;
-        if (ae) ae.textContent = `${avg.toFixed(1)}/h`;
-        const pct = t > 0 ? Math.round((d / t) * 100) : 0;
-        const pt = document.getElementById('progressText'), pf = document.getElementById('progressBarFill');
-        if (pt) pt.textContent = `${d}/${t} (${pct}%)`;
-        if (pf) pf.style.width = `${pct}%`;
-        const sub = document.getElementById('routeStatusSubtitle'), tp = appState.rawPackages.length;
-        if (sub) sub.textContent = `${t} paradas • ${tp} pacotes • ${pace.toFixed(1)}/h`;
-      }
+  function renderActiveStopCard() {
+    const card = document.getElementById('activeStopCard'); if (!card) return;
+    const stop = getActiveStop();
+    if (!stop) { card.innerHTML = `<p class="text-sm text-slate-500">Nenhuma parada disponível.</p>`; return; }
+    const isDel = appState.deliveredStopIds.includes(stop.id);
+    const pc = stop.packages.length;
+    const { maps, waze } = getNavUrls(stop);
+    let dL = '';
+    if (appState.userLocation && typeof stop.lat === 'number') {
+      const d = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, stop.lat, stop.lng);
+      if (typeof d === 'number') dL = d >= 1000 ? `<span class="text-xs font-bold text-slate-600">• ${(d / 1000).toFixed(1)} km</span>` : `<span class="text-xs font-bold text-emerald-700">• ${Math.round(d)}m</span>`;
+    }
+    const codes = stop.packages.map((p) => {
+      const l4 = String(p.code).slice(-4);
+      return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono font-bold text-slate-800"><span>${escapeHtml(p.code)}</span><span class="px-1 rounded bg-amber-200 text-slate-950 font-extrabold">#${escapeHtml(l4)}</span></span>`;
+    }).join('');
+    card.innerHTML = `
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+          <span class="px-2 py-0.5 rounded-md text-xs font-extrabold text-white" style="background-color: ${stop.color.hex};">Parada #${stop.stopNumber}</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-bold border truncate" style="background-color: ${stop.color.bg}; color: ${stop.color.text}; border-color: ${stop.color.border};">${escapeHtml(stop.neighborhood)}</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-900 text-amber-300">${pc} ${pc === 1 ? 'PCT' : 'PCTS'}</span>
+          ${dL}
+        </div>
+        <span class="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${isDel ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${isDel ? '✅ Entregue' : '⏳ Pendente'}</span>
+      </div>
+      <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escapeHtml(stop.address)}</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Destinatário: <strong class="text-slate-800">${escapeHtml(stop.recipient || 'Não informado')}</strong>${stop.city ? ` • ${escapeHtml(stop.city)}` : ''}</p>
+      <div class="mt-3"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Códigos / Final</p><div class="flex flex-wrap gap-1.5">${codes}</div></div>
 
-      function renderCommandStates() {
-        const g = document.getElementById('gpsBtn'), gt = document.getElementById('gpsBtnText');
-        const gj = document.getElementById('geigerBtn'), gjt = document.getElementById('geigerBtnText');
-        const nb = document.getElementById('sortNeighborhoodBtn'), sq = document.getElementById('sortSequenceBtn');
-        if (g) g.classList.toggle('is-active', !!appState.gpsWatching);
-        if (gt) gt.textContent = appState.gpsWatching ? 'ON' : 'GPS';
-        if (gj) gj.classList.toggle('is-active', !!appState.geigerEnabled);
-        if (gjt) gjt.textContent = appState.geigerEnabled ? 'ON' : 'OFF';
-        if (nb) nb.classList.toggle('is-active', appState.sortMode === 'neighborhood');
-        if (sq) sq.classList.toggle('is-active', appState.sortMode === 'sequence');
-      }
+      <div class="card-action-grid" style="grid-template-columns: repeat(5, 1fr);">
+        <a href="${maps}" target="_blank" rel="noopener noreferrer" class="card-action-btn" title="Google Maps"><span>🗺️</span></a>
+        <a href="${waze}" target="_blank" rel="noopener noreferrer" class="card-action-btn" title="Waze"><span>🚗</span></a>
+        <button type="button" onclick="speakStopDetails(getActiveStop())" class="card-action-btn" title="Falar"><span>🔊</span></button>
+        <button type="button" onclick="scrollToMap()" class="card-action-btn" title="Voltar ao Mapa"><span>⬆️</span></button>
+        ${isDel ? `<button type="button" onclick="unmarkStopDelivered('${stop.id}')" class="card-action-btn is-delivered"><span>↩️</span><span>Desfazer</span></button>` : `<button type="button" onclick="markStopDelivered('${stop.id}')" class="card-action-btn"><span>✅</span><span>Entregue</span></button>`}
+      </div>`;
+  }
 
-      function renderNeighborhoodFilterBar() {
-        const bar = document.getElementById('neighborhoodFilterBar'); if (!bar) return;
-        const counts = new Map();
-        appState.stops.forEach((s) => counts.set(s.neighborhood, (counts.get(s.neighborhood) || 0) + 1));
-        let html = `<button type="button" onclick="selectNeighborhood('ALL')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${appState.selectedNeighborhood === 'ALL' ? 'bg-white text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">Todos (${appState.stops.length})</button>`;
-        Array.from(counts.keys()).forEach((nb) => {
-          const c = getNeighborhoodColor(nb), sel = appState.selectedNeighborhood === nb;
-          html += `<button type="button" onclick="selectNeighborhood('${escapeHtml(nb.replace(/'/g, "\\'"))}')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${sel ? 'ring-2 ring-white' : 'opacity-90 hover:opacity-100'}" style="background-color: ${c.bg}; color: ${c.text}; border-color: ${c.border};"><span class="w-2 h-2 rounded-full" style="background-color: ${c.hex};"></span><span>${escapeHtml(nb)} (${counts.get(nb)})</span></button>`;
-        });
-        bar.innerHTML = html;
-      }
-
-      function getNavUrls(stop) {
-        const hc = typeof stop.lat === 'number' && typeof stop.lng === 'number';
-        const q = encodeURIComponent(`${stop.address}${stop.city ? `, ${stop.city}` : ''}`);
-        const maps = hc ? `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}` : `https://www.google.com/maps/search/?api=1&query=${q}`;
-        const waze = hc ? `https://waze.com/ul?ll=${stop.lat},${stop.lng}&navigate=yes` : `https://waze.com/ul?q=${q}&navigate=yes`;
-        return { maps, waze };
-      }
-
-      function renderActiveStopCard() {
-        const card = document.getElementById('activeStopCard'); if (!card) return;
-        const stop = getActiveStop();
-        if (!stop) { card.innerHTML = `<p class="text-sm text-slate-500">Nenhuma parada disponível.</p>`; return; }
-        const isDel = appState.deliveredStopIds.includes(stop.id);
-        const pc = stop.packages.length;
-        const { maps, waze } = getNavUrls(stop);
-        let dL = '';
-        if (appState.userLocation && typeof stop.lat === 'number') {
-          const d = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, stop.lat, stop.lng);
-          if (typeof d === 'number') dL = d >= 1000 ? `<span class="text-xs font-bold text-slate-600">• ${(d / 1000).toFixed(1)} km</span>` : `<span class="text-xs font-bold text-emerald-700">• ${Math.round(d)}m</span>`;
-        }
-        const codes = stop.packages.map((p) => {
-          const l4 = String(p.code).slice(-4);
-          return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono font-bold text-slate-800"><span>${escapeHtml(p.code)}</span><span class="px-1 rounded bg-amber-200 text-slate-950 font-extrabold">#${escapeHtml(l4)}</span></span>`;
-        }).join('');
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-              <span class="px-2 py-0.5 rounded-md text-xs font-extrabold text-white" style="background-color: ${stop.color.hex};">Parada #${stop.stopNumber}</span>
-              <span class="px-2 py-0.5 rounded-md text-xs font-bold border truncate" style="background-color: ${stop.color.bg}; color: ${stop.color.text}; border-color: ${stop.color.border};">${escapeHtml(stop.neighborhood)}</span>
-              <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-900 text-amber-300">${pc} ${pc === 1 ? 'PCT' : 'PCTS'}</span>
-              ${dL}
+  function renderStopsList() {
+    const list = document.getElementById('stopsList'), sum = document.getElementById('stopsCountSummary'), bad = document.getElementById('activeSortBadge');
+    if (!list) return;
+    const stops = getFilteredStops(), active = getActiveStop();
+    if (sum) sum.textContent = appState.selectedNeighborhood === 'ALL' ? `${stops.length} paradas` : `${stops.length} em ${appState.selectedNeighborhood}`;
+    if (bad) bad.textContent = appState.sortMode === 'sequence' ? 'Seq' : 'Bairro';
+    if (stops.length === 0) { list.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">Nenhuma parada.</div>`; return; }
+    list.innerHTML = stops.map((s) => {
+      const isAct = active && active.id === s.id, isDel = appState.deliveredStopIds.includes(s.id);
+      const pc = s.packages.length, l4 = s.packages.map((p) => String(p.code).slice(-4)).join(', ');
+      return `<div onclick="selectStop('${s.id}', true)" class="p-3.5 cursor-pointer flex items-start justify-between gap-3 ${isAct ? 'bg-amber-50/90 border-l-4 border-l-amber-500' : 'hover:bg-slate-50'} ${isDel ? 'opacity-65' : ''}">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-lg text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5" style="background-color: ${s.color.hex};">${s.stopNumber}</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(s.address)}</span>
+              ${isDel ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ENTREGUE</span>` : ''}
             </div>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${isDel ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${isDel ? '✅ Entregue' : '⏳ Pendente'}</span>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5"><strong style="color: ${s.color.text};">${escapeHtml(s.neighborhood)}</strong>${s.recipient ? ` • ${escapeHtml(s.recipient)}` : ''}</p>
+            <p class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">Final: ${escapeHtml(l4)}</p>
           </div>
-          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escapeHtml(stop.address)}</h3>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Destinatário: <strong class="text-slate-800">${escapeHtml(stop.recipient || 'Não informado')}</strong>${stop.city ? ` • ${escapeHtml(stop.city)}` : ''}</p>
-          <div class="mt-3"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Códigos / Final</p><div class="flex flex-wrap gap-1.5">${codes}</div></div>
-          
-          <div class="card-action-grid" style="grid-template-columns: repeat(5, 1fr);">
-            <a href="${maps}" target="_blank" rel="noopener noreferrer" class="card-action-btn" title="Google Maps"><span>🗺️</span></a>
-            <a href="${waze}" target="_blank" rel="noopener noreferrer" class="card-action-btn" title="Waze"><span>🚗</span></a>
-            <button type="button" onclick="speakStopDetails(getActiveStop())" class="card-action-btn" title="Falar"><span>🔊</span></button>
-            <button type="button" onclick="scrollToMap()" class="card-action-btn" title="Voltar ao Mapa"><span>⬆️</span></button>
-            ${isDel ? `<button type="button" onclick="unmarkStopDelivered('${stop.id}')" class="card-action-btn is-delivered"><span>↩️</span><span>Desfazer</span></button>` : `<button type="button" onclick="markStopDelivered('${stop.id}')" class="card-action-btn"><span>✅</span><span>Entregue</span></button>`}
-          </div>`;
-      }
+        </div>
+        <div class="flex flex-col items-end gap-1.5 shrink-0">
+          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">${pc} ${pc === 1 ? 'PCT' : 'PCTS'}</span>
+          ${!isDel ? `<button type="button" onclick="event.stopPropagation(); markStopDelivered('${s.id}');" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">OK</button>` : `<button type="button" onclick="event.stopPropagation(); unmarkStopDelivered('${s.id}'); centerMapOnActiveStop();" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">↩️</button>`}
+        </div>
+      </div>`;
+    }).join('');
+  }
 
-      function renderStopsList() {
-        const list = document.getElementById('stopsList'), sum = document.getElementById('stopsCountSummary'), bad = document.getElementById('activeSortBadge');
-        if (!list) return;
-        const stops = getFilteredStops(), active = getActiveStop();
-        if (sum) sum.textContent = appState.selectedNeighborhood === 'ALL' ? `${stops.length} paradas` : `${stops.length} em ${appState.selectedNeighborhood}`;
-        if (bad) bad.textContent = appState.sortMode === 'sequence' ? 'Seq' : 'Bairro';
-        if (stops.length === 0) { list.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">Nenhuma parada.</div>`; return; }
-        list.innerHTML = stops.map((s) => {
-          const isAct = active && active.id === s.id, isDel = appState.deliveredStopIds.includes(s.id);
-          const pc = s.packages.length, l4 = s.packages.map((p) => String(p.code).slice(-4)).join(', ');
-          return `<div onclick="selectStop('${s.id}', true)" class="p-3.5 cursor-pointer flex items-start justify-between gap-3 ${isAct ? 'bg-amber-50/90 border-l-4 border-l-amber-500' : 'hover:bg-slate-50'} ${isDel ? 'opacity-65' : ''}">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5" style="background-color: ${s.color.hex};">${s.stopNumber}</span>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(s.address)}</span>
-                  ${isDel ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ENTREGUE</span>` : ''}
-                </div>
-                <p class="text-[11px] text-slate-500 truncate mt-0.5"><strong style="color: ${s.color.text};">${escapeHtml(s.neighborhood)}</strong>${s.recipient ? ` • ${escapeHtml(s.recipient)}` : ''}</p>
-                <p class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">Final: ${escapeHtml(l4)}</p>
-              </div>
-            </div>
-            <div class="flex flex-col items-end gap-1.5 shrink-0">
-              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">${pc} ${pc === 1 ? 'PCT' : 'PCTS'}</span>
-              ${!isDel ? `<button type="button" onclick="event.stopPropagation(); markStopDelivered('${s.id}');" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">OK</button>` : `<button type="button" onclick="event.stopPropagation(); unmarkStopDelivered('${s.id}'); centerMapOnActiveStop();" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">↩️</button>`}
-            </div>
-          </div>`;
-        }).join('');
-      }
+  function renderTrailOnMap() {
+    if (!mapInstance || !trailLayer || typeof L === 'undefined') return;
+    trailLayer.clearLayers();
+    const mapC = mapInstance.getContainer();
+    if (mapC) { const old = mapC.querySelector('.floating-pink-handle'); if (old) old.remove(); }
+    const as = getActiveStop();
+    if (!as || typeof as.lat !== 'number' || typeof as.lng !== 'number') return;
+    const coords = appState.routeTrailCoords;
+    if (!coords || coords.length < 2) return;
+    const line = L.polyline(coords, { color: '#dc2626', weight: 4, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(trailLayer);
+    if (!mapC) return;
+    const handle = document.createElement('div');
+    handle.className = 'trail-dot-handle floating-pink-handle';
+    handle.title = 'Arraste para outra parada';
+    handle.style.position = 'absolute';
+    handle.style.width = '14px'; handle.style.height = '14px';
+    handle.style.zIndex = '1200'; handle.style.touchAction = 'none';
+    mapC.appendChild(handle);
+    const sync = () => {
+      if (isDraggingTrailDot || !mapInstance) return;
+      const pt = mapInstance.latLngToContainerPoint([as.lat, as.lng]);
+      handle.style.left = `${Math.round(pt.x + 10)}px`;
+      handle.style.top = `${Math.round(pt.y - 7)}px`;
+    };
+    sync();
+    mapInstance.off('move zoom', mapInstance._syncPink);
+    mapInstance._syncPink = sync;
+    mapInstance.on('move zoom', sync);
+    const startDrag = (cx, cy) => {
+      isDraggingTrailDot = true; userInteractingWithMap = true;
+      if (mapInstance.dragging) mapInstance.dragging.disable();
+      const sc = coords[0];
+      const move = (x, y) => {
+        const r = mapC.getBoundingClientRect();
+        const rx = x - r.left, ry = y - r.top;
+        handle.style.left = `${Math.round(rx - 7)}px`; handle.style.top = `${Math.round(ry - 7)}px`;
+        const ll = mapInstance.containerPointToLatLng([rx, ry]);
+        if (sc) line.setLatLngs([sc, [ll.lat, ll.lng]]);
+      };
+      const end = (x, y) => {
+        window.removeEventListener('mousemove', om); window.removeEventListener('mouseup', ou);
+        window.removeEventListener('touchmove', otm); window.removeEventListener('touchend', ote);
+        window.removeEventListener('touchcancel', ote);
+        isDraggingTrailDot = false; userInteractingWithMap = false; lastMapGestureEndedAt = Date.now();
+        if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
+        const r = mapC.getBoundingClientRect();
+        const dl = mapInstance.containerPointToLatLng([x - r.left, y - r.top]);
+        let cs = null, md = Infinity;
+        appState.stops.forEach((st) => {
+          if (appState.deliveredStopIds.includes(st.id)) return;
+          if (typeof st.lat !== 'number') return;
+          const d = haversineMeters(dl.lat, dl.lng, st.lat, st.lng);
+          if (typeof d === 'number' && d < md) { md = d; cs = st; }
+        });
+        if (cs && cs.id !== as.id && md <= 3000) redirectTrailToStop(cs.id);
+        else refreshActiveTrail();
+      };
+      const om = (e) => { e.preventDefault(); move(e.clientX, e.clientY); };
+      const ou = (e) => end(e.clientX, e.clientY);
+      const otm = (e) => { if (e.cancelable) e.preventDefault(); const t = e.touches[0] || e.changedTouches[0]; if (t) move(t.clientX, t.clientY); };
+      const ote = (e) => { const t = e.changedTouches[0] || e.touches[0]; if (t) end(t.clientX, t.clientY); else end(cx, cy); };
+      window.addEventListener('mousemove', om); window.addEventListener('mouseup', ou);
+      window.addEventListener('touchmove', otm, { passive: false }); window.addEventListener('touchend', ote);
+      window.addEventListener('touchcancel', ote);
+    };
+    handle.addEventListener('mousedown', (e) => { if (e.button !== 0) return; e.stopPropagation(); e.preventDefault(); startDrag(e.clientX, e.clientY); });
+    handle.addEventListener('touchstart', (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; if (t) startDrag(t.clientX, t.clientY); }, { passive: false });
+  }
 
-      function renderTrailOnMap() {
-        if (!mapInstance || !trailLayer || typeof L === 'undefined') return;
-        trailLayer.clearLayers();
-        const mapC = mapInstance.getContainer();
-        if (mapC) { const old = mapC.querySelector('.floating-pink-handle'); if (old) old.remove(); }
+  function initMap() {
+    if (typeof L === 'undefined') return;
+    const mc = document.getElementById('map'); if (!mc || mapInstance) return;
+
+    mapInstance = L.map('map', { zoomControl: true, tap: false, bounceAtZoomLimits: false, maxZoom: 19 }).setView([-22.725, -47.649], 14);
+
+    const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      maxNativeZoom: 19,
+      attribution: 'Tiles &copy; Esri'
+    });
+    esriStreet.addTo(mapInstance);
+
+    mapInstance.on('movestart zoomstart', () => { userInteractingWithMap = true; });
+    mapInstance.on('moveend zoomend', () => { userInteractingWithMap = false; lastMapGestureEndedAt = Date.now(); });
+
+    const md = mapInstance.getContainer();
+    if (md) {
+      md.addEventListener('touchstart', (ev) => { if (ev.touches && ev.touches.length >= 2) userInteractingWithMap = true; }, { passive: true });
+      md.addEventListener('touchend', (ev) => { if (!ev.touches || ev.touches.length < 2) { userInteractingWithMap = false; lastMapGestureEndedAt = Date.now(); } }, { passive: true });
+    }
+
+    trailLayer = L.layerGroup().addTo(mapInstance);
+    markersLayer = L.layerGroup().addTo(mapInstance);
+
+    [150, 500, 1200, 2500].forEach((d) => setTimeout(() => { if (mapInstance && !userInteractingWithMap) mapInstance.invalidateSize({ animate: false }); }, d));
+    window.addEventListener('resize', () => { if (mapInstance && !userInteractingWithMap) mapInstance.invalidateSize({ animate: false }); });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => { if (mapInstance && !userInteractingWithMap && Date.now() - lastMapGestureEndedAt > 400) mapInstance.invalidateSize({ animate: false }); });
+      ro.observe(mc);
+    }
+  }
+
+  function centerMapOnActiveStop() {
+    const a = getActiveStop(); if (!mapInstance || !a) return;
+    if (typeof a.lat === 'number') mapInstance.setView([a.lat, a.lng], 15, { animate: true });
+  }
+
+  function scrollToActiveStop() {
+    const card = document.getElementById('activeStopCard'); if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const top = window.pageYOffset || document.documentElement.scrollTop;
+    window.scrollTo({ top: rect.top + top - 20, behavior: 'smooth' });
+    card.style.transition = 'box-shadow 0.3s, border-color 0.3s';
+    card.style.boxShadow = '0 0 0 4px #2563eb';
+    card.style.borderColor = '#2563eb';
+    setTimeout(() => { card.style.boxShadow = ''; card.style.borderColor = ''; }, 1500);
+  }
+
+  function scrollToMap() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  function renderMapMarkers(recenter = true) {
+    if (!mapInstance || !markersLayer || typeof L === 'undefined' || isDraggingTrailDot) return;
+    markersLayer.clearLayers();
+    const stops = getFilteredStops(), active = getActiveStop(), bounds = [];
+    if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
+      const bi = L.divIcon({ className: '', html: `<div class="base-home-pin">🏠</div>`, iconSize: [32, 32], iconAnchor: [16, 16] });
+      L.marker([appState.baseLocation.lat, appState.baseLocation.lng], { icon: bi }).addTo(markersLayer);
+      bounds.push([appState.baseLocation.lat, appState.baseLocation.lng]);
+    }
+    stops.forEach((s) => {
+      if (typeof s.lat !== 'number') return;
+      const isDel = appState.deliveredStopIds.includes(s.id);
+      if (isDel) return;
+      const isAct = active && active.id === s.id, size = isAct ? 34 : 26;
+      const icon = L.divIcon({ className: '', html: `<div class="custom-pin" style="width:${size}px;height:${size}px;border-radius:9999px;background:${s.color.hex};font-size:${isAct ? 13 : 11}px;${isAct ? 'transform:scale(1.12);' : ''}">${s.stopNumber}</div>`, iconSize: [size, size], iconAnchor: [size/2, size/2] });
+      const m = L.marker([s.lat, s.lng], { icon });
+      m.on('click', () => selectStop(s.id, true));
+      m.addTo(markersLayer);
+      bounds.push([s.lat, s.lng]);
+    });
+    if (active && !(appState.gpsWatching && appState.userLocation?.lat)) {
+      const idx = appState.stops.findIndex(s => s.id === active.id);
+      if (idx > 0) {
+        const prev = appState.stops[idx - 1];
+        if (appState.deliveredStopIds.includes(prev.id) && typeof prev.lat === 'number') {
+          const car = L.divIcon({ className: '', html: `<div style="background:#0284c7;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(2,6,23,0.45);font-size:15px;">🚚</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+          L.marker([prev.lat, prev.lng], { icon: car }).addTo(markersLayer);
+          bounds.push([prev.lat, prev.lng]);
+        }
+      }
+    }
+    if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
+      if (userMarker) mapInstance.removeLayer(userMarker);
+      userMarker = L.circleMarker([appState.userLocation.lat, appState.userLocation.lng], { radius: 8, fillColor: '#2563eb', color: '#fff', weight: 3, fillOpacity: 1 }).addTo(mapInstance);
+      bounds.push([appState.userLocation.lat, appState.userLocation.lng]);
+    }
+    const g = userInteractingWithMap || Date.now() - lastMapGestureEndedAt < 600;
+    if (!g) mapInstance.invalidateSize({ animate: false });
+    if (recenter && !g) {
+      if (active && typeof active.lat === 'number') mapInstance.setView([active.lat, active.lng], 15, { animate: false });
+      else if (bounds.length > 0) mapInstance.fitBounds(bounds, { padding: [24, 24] });
+    }
+    renderTrailOnMap();
+  }
+
+  function toggleGeigerMode() {
+    appState.geigerEnabled = !appState.geigerEnabled;
+    renderCommandStates();
+    showBanner(appState.geigerEnabled ? 'Geiger ON.' : 'Geiger OFF.', 'info');
+  }
+
+  function playGeigerTone(dur = 0.08, freq = 920) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(freq, audioCtx.currentTime); g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function handleProximityGeiger(dist) {
+    const as = getActiveStop(), badge = document.getElementById('gpsDistanceBadge');
+    if (badge) {
+      if (typeof dist === 'number') { badge.classList.remove('hidden'); badge.textContent = dist >= 1000 ? `${(dist/1000).toFixed(1)} km` : `${Math.round(dist)}m`; }
+      else badge.classList.add('hidden');
+    }
+    if (!appState.geigerEnabled || !as || typeof dist !== 'number') return;
+    const now = Date.now();
+    if (dist <= 6 && appState.lastAnnouncedStopId !== as.id) {
+      appState.lastAnnouncedStopId = as.id;
+      if (now - appState.lastContinuousAlarmAt > 12000) {
+        appState.lastContinuousAlarmAt = now;
+        playGeigerTone(0.5, 1180);
+        if (appState.voiceEnabled) speakStopDetails(as);
+      }
+    } else if (dist <= 100) {
+      const im = Math.max(180, Math.min(1100, Math.round(dist * 10)));
+      if (now - appState.lastGeigerBeepAt >= im) { appState.lastGeigerBeepAt = now; playGeigerTone(0.06, 880); }
+    }
+  }
+
+  function toggleGpsTracking() {
+    if (!navigator.geolocation) { showBanner('Sem geolocalização.', 'error'); return; }
+    if (appState.gpsWatching) {
+      if (appState.gpsWatchId !== null) navigator.geolocation.clearWatch(appState.gpsWatchId);
+      appState.gpsWatching = false; appState.gpsWatchId = null;
+      renderCommandStates(); showBanner('GPS pausado.', 'info'); return;
+    }
+    appState.gpsWatching = true; renderCommandStates();
+    appState.gpsWatchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        appState.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        renderMapMarkers(false); renderActiveStopCard(); refreshActiveTrail(appState.userLocation);
         const as = getActiveStop();
-        if (!as || typeof as.lat !== 'number' || typeof as.lng !== 'number') return;
-        const coords = appState.routeTrailCoords;
-        if (!coords || coords.length < 2) return;
-        const line = L.polyline(coords, { color: '#dc2626', weight: 4, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(trailLayer);
-        if (!mapC) return;
-        const handle = document.createElement('div');
-        handle.className = 'trail-dot-handle floating-pink-handle';
-        handle.title = 'Arraste para outra parada';
-        handle.style.position = 'absolute';
-        handle.style.width = '14px'; handle.style.height = '14px';
-        handle.style.zIndex = '1200'; handle.style.touchAction = 'none';
-        mapC.appendChild(handle);
-        const sync = () => {
-          if (isDraggingTrailDot || !mapInstance) return;
-          const pt = mapInstance.latLngToContainerPoint([as.lat, as.lng]);
-          handle.style.left = `${Math.round(pt.x + 10)}px`;
-          handle.style.top = `${Math.round(pt.y - 7)}px`;
-        };
-        sync();
-        mapInstance.off('move zoom', mapInstance._syncPink);
-        mapInstance._syncPink = sync;
-        mapInstance.on('move zoom', sync);
-        const startDrag = (cx, cy) => {
-          isDraggingTrailDot = true; userInteractingWithMap = true;
-          if (mapInstance.dragging) mapInstance.dragging.disable();
-          const sc = coords[0];
-          const move = (x, y) => {
-            const r = mapC.getBoundingClientRect();
-            const rx = x - r.left, ry = y - r.top;
-            handle.style.left = `${Math.round(rx - 7)}px`; handle.style.top = `${Math.round(ry - 7)}px`;
-            const ll = mapInstance.containerPointToLatLng([rx, ry]);
-            if (sc) line.setLatLngs([sc, [ll.lat, ll.lng]]);
-          };
-          const end = (x, y) => {
-            window.removeEventListener('mousemove', om); window.removeEventListener('mouseup', ou);
-            window.removeEventListener('touchmove', otm); window.removeEventListener('touchend', ote);
-            window.removeEventListener('touchcancel', ote);
-            isDraggingTrailDot = false; userInteractingWithMap = false; lastMapGestureEndedAt = Date.now();
-            if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
-            const r = mapC.getBoundingClientRect();
-            const dl = mapInstance.containerPointToLatLng([x - r.left, y - r.top]);
-            let cs = null, md = Infinity;
-            appState.stops.forEach((st) => {
-              if (appState.deliveredStopIds.includes(st.id)) return;
-              if (typeof st.lat !== 'number') return;
-              const d = haversineMeters(dl.lat, dl.lng, st.lat, st.lng);
-              if (typeof d === 'number' && d < md) { md = d; cs = st; }
-            });
-            if (cs && cs.id !== as.id && md <= 3000) redirectTrailToStop(cs.id);
-            else refreshActiveTrail();
-          };
-          const om = (e) => { e.preventDefault(); move(e.clientX, e.clientY); };
-          const ou = (e) => end(e.clientX, e.clientY);
-          const otm = (e) => { if (e.cancelable) e.preventDefault(); const t = e.touches[0] || e.changedTouches[0]; if (t) move(t.clientX, t.clientY); };
-          const ote = (e) => { const t = e.changedTouches[0] || e.touches[0]; if (t) end(t.clientX, t.clientY); else end(cx, cy); };
-          window.addEventListener('mousemove', om); window.addEventListener('mouseup', ou);
-          window.addEventListener('touchmove', otm, { passive: false }); window.addEventListener('touchend', ote);
-          window.addEventListener('touchcancel', ote);
-        };
-        handle.addEventListener('mousedown', (e) => { if (e.button !== 0) return; e.stopPropagation(); e.preventDefault(); startDrag(e.clientX, e.clientY); });
-        handle.addEventListener('touchstart', (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; if (t) startDrag(t.clientX, t.clientY); }, { passive: false });
+        if (as && typeof as.lat === 'number') {
+          const d = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, as.lat, as.lng);
+          handleProximityGeiger(d);
+        }
+      },
+      (err) => showBanner(`GPS: ${err.message || 'verifique HTTPS'}.`, 'warning'),
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+    );
+  }
+
+  function openScannerModal() { const m = document.getElementById('scannerModal'); if (!m) return; updateScannerStats(); m.classList.remove('hidden'); }
+  function closeScannerModal() { stopCameraScanner(); const m = document.getElementById('scannerModal'); if (m) m.classList.add('hidden'); }
+
+  function startCameraScanner() {
+    const box = document.getElementById('qrReaderBox'); if (!box) return;
+    if (typeof Html5Qrcode === 'undefined') { box.textContent = 'Leitor indisponível.'; return; }
+    if (qrScannerInstance) return;
+    qrScannerInstance = new Html5Qrcode('qrReaderBox');
+    qrScannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 210, height: 140 } }, (txt) => processScannedPackage(txt), () => {})
+      .catch(() => { qrScannerInstance = null; box.textContent = 'Câmera negada.'; });
+  }
+
+  function stopCameraScanner() {
+    if (!qrScannerInstance) return;
+    qrScannerInstance.stop().then(() => { qrScannerInstance.clear(); qrScannerInstance = null; }).catch(() => { qrScannerInstance = null; });
+  }
+
+  function updateScannerStats() {
+    const el = document.getElementById('scannerStatsText'); if (!el) return;
+    const c = Object.values(appState.checkedPackages || {}).filter(Boolean).length;
+    el.textContent = `${c}/${appState.rawPackages.length} conferidos • LIFO`;
+  }
+
+  function processScannedPackage(raw) {
+    const clean = String(raw || '').trim(); if (!clean) return;
+    const norm = normalizeText(clean);
+    let mS = null, mP = null;
+    for (const s of appState.stops) {
+      for (const p of s.packages) {
+        const pn = normalizeText(p.code);
+        if (pn === norm || pn.includes(norm) || pn.endsWith(norm)) { mS = s; mP = p; break; }
       }
-            function initMap() {
-        if (typeof L === 'undefined') return;
-        const mc = document.getElementById('map'); if (!mc || mapInstance) return;
+      if (mS) break;
+    }
+    const rc = document.getElementById('scanResultCard');
+    if (!mS || !mP) {
+      playScanBeep(false);
+      if (rc) { rc.className = 'rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900 font-bold'; rc.innerHTML = `Pacote <strong>${escapeHtml(clean)}</strong> não encontrado.`; }
+      speakText('Pacote não encontrado.'); return;
+    }
+    playScanBeep(true);
+    appState.checkedPackages[mP.uid] = true;
+    appState.lastScannedStopId = mS.id;
+    const ni = document.getElementById('scanRecipientNameInput'), nm = ni ? String(ni.value || '').trim() : '';
+    if (nm) { mP.recipient = nm; mS.recipient = nm; }
+    const sameNb = appState.stops.filter((s) => s.neighborhood === mS.neighborhood);
+    const flat = []; sameNb.forEach((s) => s.packages.forEach((p) => flat.push({ stop: s, pkg: p })));
+    const total = flat.length, idx = flat.findIndex((x) => x.pkg.uid === mP.uid), lifo = idx !== -1 ? total - idx : 1;
+    let pos = `Meio (${lifo}/${total})`;
+    if (lifo === total) pos = `FUNDO (${lifo}/${total})`;
+    else if (lifo === 1) pos = `TOPO — 1ª entrega (${lifo}/${total})`;
+    const bc = mS.color, bName = appState.boxLabels[mS.neighborhood] || `Caixa ${bc.name} • ${mS.neighborhood}`;
+    if (rc) {
+      rc.className = 'rounded-2xl border-2 p-4 text-xs bg-white space-y-2'; rc.style.borderColor = bc.hex;
+      rc.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="px-2.5 py-1 rounded-lg font-extrabold text-white" style="background:${bc.hex}">${escapeHtml(bName)}</span><span class="px-2.5 py-1 rounded-lg font-extrabold bg-slate-900 text-amber-300">${escapeHtml(pos)}</span></div><p class="font-extrabold text-sm text-slate-900">Parada #${mS.stopNumber} • ${escapeHtml(mS.address)}</p><p class="text-slate-600 font-mono">Código: <strong>${escapeHtml(mP.code)}</strong> • Destinatário: <strong>${escapeHtml(mS.recipient || 'N/I')}</strong></p>`;
+    }
+    const mi = document.getElementById('manualScanCodeInput'); if (mi) mi.value = '';
+    updateScannerStats(); renderActiveStopCard(); renderStopsList();
+    const v = lifo === total ? `${bName}, fundo, parada ${mS.stopNumber}.` : lifo === 1 ? `${bName}, topo, parada ${mS.stopNumber}.` : `${bName}, posição ${lifo} de ${total}, parada ${mS.stopNumber}.`;
+    speakText(v);
+  }
 
-        // Cria o mapa com zoom máximo alto
-        mapInstance = L.map('map', { zoomControl: true, tap: false, bounceAtZoomLimits: false, maxZoom: 19 }).setView([-22.725, -47.649], 14);
+  function dictateRecipientName() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const inp = document.getElementById('scanRecipientNameInput');
+    if (!SR) { showBanner('Ditado não suportado.', 'warning'); return; }
+    try {
+      const r = new SR(); r.lang = 'pt-BR';
+      r.onresult = (e) => { const t = e.results[0]?.[0]?.transcript; if (t && inp) inp.value = t.trim(); };
+      r.start();
+    } catch (e) { showBanner('Microfone indisponível.', 'warning'); }
+  }
 
-        // MAPA DE RUAS COMPLETO (Estilo clássico, sem API Key)
-        const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 19,
-          maxNativeZoom: 19,
-          attribution: 'Tiles &copy; Esri'
+  function saveRecipientNameToLastMatchedStop() {
+    const inp = document.getElementById('scanRecipientNameInput'), n = inp ? String(inp.value || '').trim() : '';
+    if (!n) { showBanner('Digite um nome.', 'warning'); return; }
+    const ts = appState.stops.find((s) => s.id === appState.lastScannedStopId) || getActiveStop();
+    if (!ts) return;
+    ts.recipient = n; ts.packages.forEach((p) => { p.recipient = n; });
+    renderActiveStopCard(); renderStopsList();
+    showBanner(`Nome "${n}" gravado na Parada #${ts.stopNumber}.`, 'success');
+  }
+
+  function parseNum(v) {
+    if (typeof v === 'number' && !Number.isNaN(v)) return v;
+    if (typeof v === 'string') { const c = v.replace(',', '.').trim(); const n = Number(c); if (!Number.isNaN(n) && c !== '') return n; }
+    return null;
+  }
+
+  function parseMarkdownRows(text) {
+    const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const csv = lines.filter((l) => !l.startsWith('#') && !l.startsWith('|') && !l.startsWith('```') && l.includes(','));
+    const hI = csv.findIndex((l) => { const n = normalizeText(l); return n.includes('parada') || n.includes('codigo') || n.includes('endereco') || n.includes('spx'); });
+    if (hI !== -1 && typeof XLSX !== 'undefined') {
+      const block = csv.slice(hI).join('\n');
+      const wb = XLSX.read(block, { type: 'string' });
+      const sh = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sh, { defval: '' });
+      if (rows.length > 0) return rows;
+    }
+    const tbl = lines.filter((l) => l.startsWith('|') && l.endsWith('|'));
+    if (tbl.length >= 3) {
+      const split = (l) => l.slice(1, -1).split('|').map((c) => c.trim());
+      const h = split(tbl[0]), data = tbl.slice(1).filter((l) => !/^\|[\s\-:|]+\|$/.test(l));
+      return data.map((l) => { const c = split(l), o = {}; h.forEach((k, i) => { o[k] = c[i] || ''; }); return o; });
+    }
+    return [];
+  }
+
+  function applyParsedRowsToApp(rows) {
+    const mapped = rows.map((row, i) => {
+      const keys = Object.keys(row);
+      const fv = (c) => { for (const x of c) { const k = keys.find((kk) => normalizeText(kk).includes(normalizeText(x))); if (k && String(row[k]).trim() !== '') return String(row[k]).trim(); } return ''; };
+      const seq = parseNum(fv(['parada', 'seq', 'sequence', 'ordem', 'stop']));
+      const code = fv(['spx tn', 'codigo', 'pacote', 'rastreio', 'tracking', 'etiqueta', 'br', 'id']) || `PCT-${i+1}`;
+      const address = fv(['destination address', 'endereco', 'logradouro', 'rua', 'address', 'destino']) || `Endereço Linha ${i+1}`;
+      const nb = fv(['bairro', 'regiao', 'setor', 'neighborhood']) || 'Sem Bairro';
+      const rec = fv(['destinatario', 'cliente', 'nome', 'recipient']) || '';
+      const city = fv(['city', 'cidade', 'municipio']) || '';
+      const lat = parseNum(fv(['latitude', 'lat']));
+      const lng = parseNum(fv(['longitude', 'lng', 'lon']));
+      return { seq: seq || i + 1, code, recipient: rec, address, neighborhood: nb, city, lat, lng };
+    });
+    appState.rawPackages = mapped;
+    appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
+    appState.routeTrailCoords = [];
+    appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
+    appState.stops = buildStopsFromPackages(appState.rawPackages);
+    appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+    renderAll(true); refreshActiveTrail();
+    showBanner(`Rota: ${mapped.length} pacotes em ${appState.stops.length} paradas.`, 'success');
+  }
+
+  function loadPiracicabaTestRoute() {
+    appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
+    appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
+    appState.routeTrailCoords = [];
+    appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
+    appState.stops = buildStopsFromPackages(appState.rawPackages);
+    appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+    renderAll(true); refreshActiveTrail();
+    showBanner('Teste 10P (endereços reais Piracicaba).', 'success');
+  }
+
+  function handleExcelUpload(e) {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const fn = String(f.name || '').toLowerCase();
+    const isMd = fn.endsWith('.md') || fn.endsWith('.txt');
+    if (isMd) {
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try { const rows = parseMarkdownRows(ev.target.result); if (!rows.length) { showBanner('Sem tabela/CSV.', 'warning'); return; } applyParsedRowsToApp(rows); }
+        catch (err) { showBanner('Erro .md/.txt.', 'error'); }
+        finally { e.target.value = ''; }
+      };
+      r.readAsText(f, 'UTF-8'); return;
+    }
+    if (typeof XLSX === 'undefined') { showBanner('Biblioteca indisponível.', 'error'); return; }
+    const r = new FileReader();
+    r.onload = (ev) => {
+      try {
+        const data = new Uint8Array(ev.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const sh = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sh, { defval: '' });
+        if (!rows.length) { showBanner('Planilha vazia.', 'warning'); return; }
+        applyParsedRowsToApp(rows);
+      } catch (err) { showBanner('Erro na planilha.', 'error'); }
+      finally { e.target.value = ''; }
+    };
+    r.readAsArrayBuffer(f);
+  }
+
+  function setA4LabelPreset(p) { appState.a4Preset = p === 'a4-21' ? 'a4-21' : 'a4-14'; openBaseSeparationModal(); }
+
+  function openBaseSeparationModal() {
+    const modal = document.getElementById('baseModal'), content = document.getElementById('baseModalContent'), printA = document.getElementById('printableLabelsArea'), sel = document.getElementById('a4LabelPresetSelect');
+    if (!modal || !content) return;
+    if (sel) sel.value = appState.a4Preset;
+    const is21 = appState.a4Preset === 'a4-21';
+    if (printA) printA.className = is21 ? 'hidden print-a4-21' : 'hidden print-a4-14';
+    const byNb = new Map();
+    appState.stops.forEach((s) => { if (!byNb.has(s.neighborhood)) byNb.set(s.neighborhood, []); byNb.get(s.neighborhood).push(s); });
+    let cards = '', printHtml = '';
+    byNb.forEach((stopsNb, nb) => {
+      const c = getNeighborhoodColor(nb), box = appState.boxLabels[nb] || `Caixa ${c.name} • ${nb}`;
+      const tot = stopsNb.reduce((a, s) => a + s.packages.length, 0);
+      let items = '';
+      stopsNb.forEach((s) => {
+        s.packages.forEach((p) => {
+          const ck = !!appState.checkedPackages[p.uid], l4 = String(p.code).slice(-4);
+          items += `<label class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg hover:bg-slate-50 text-xs cursor-pointer"><div class="flex items-center gap-2 min-w-0"><input type="checkbox" ${ck ? 'checked' : ''} onchange="togglePackageChecked('${p.uid.replace(/'/g, "\\'")}')" class="rounded border-slate-300 text-emerald-600" /><span class="font-bold text-slate-700">#${s.stopNumber}</span><span class="truncate text-slate-800">${escapeHtml(s.address)}</span></div><span class="font-mono font-bold text-slate-900 shrink-0">${escapeHtml(p.code)} (<b>${escapeHtml(l4)}</b>)</span></label>`;
+          printHtml += is21
+            ? `<div style="width:63.5mm;height:38.1mm;border:1.5px solid ${c.hex};border-left:6px solid ${c.hex};border-radius:4px;overflow:hidden;font-family:Inter,sans-serif;page-break-inside:avoid;background:#fff;display:flex;flex-direction:column;justify-content:space-between;"><div style="background:${c.hex};color:#fff;padding:2px 5px;display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;"><span>#${s.stopNumber}</span><span style="max-width:42mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(nb.toUpperCase())}</span></div><div style="padding:3px 5px;flex:1;display:flex;flex-direction:column;justify-content:center;"><div style="font-size:9.5px;font-weight:800;color:#0f172a;line-height:1.15;max-height:22px;overflow:hidden;">${escapeHtml(s.address)}</div><div style="font-size:9px;color:#1e293b;margin-top:2px;display:flex;justify-content:space-between;"><span>Qtd: <strong>${s.packages.length}</strong></span><span>Final: <strong>#${escapeHtml(l4)}</strong></span></div><div style="font-size:7.5px;font-family:monospace;color:#475569;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.code)}</div></div></div>`
+            : `<div style="width:99mm;height:38.1mm;border:1.5px solid ${c.hex};border-left:8px solid ${c.hex};border-radius:5px;overflow:hidden;font-family:Inter,sans-serif;page-break-inside:avoid;background:#fff;display:flex;flex-direction:column;justify-content:space-between;"><div style="background:${c.hex};color:#fff;padding:3px 7px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;"><span>PARADA #${s.stopNumber}</span><span>${escapeHtml(nb.toUpperCase())}</span></div><div style="padding:4px 7px;flex:1;display:flex;flex-direction:column;justify-content:center;"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:2px;"><span style="display:inline-block;background:${c.bg};color:${c.text};border:1px solid ${c.border};border-radius:3px;padding:0 5px;font-size:8.5px;font-weight:800;max-width:66mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(box)}</span><span style="font-size:9.5px;font-weight:800;color:#0f172a;">Final #${escapeHtml(l4)}</span></div><div style="font-size:10.5px;font-weight:800;color:#0f172a;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.address)}</div><div style="font-size:8.5px;color:#334155;margin-top:2px;display:flex;justify-content:space-between;"><span>Qtd: <strong>${s.packages.length}</strong></span><span style="font-family:monospace;">${escapeHtml(p.code)}</span></div></div></div>`;
         });
-        esriStreet.addTo(mapInstance);
-
-        // Controle de eventos do mapa
-        mapInstance.on('movestart zoomstart', () => { userInteractingWithMap = true; });
-        mapInstance.on('moveend zoomend', () => { userInteractingWithMap = false; lastMapGestureEndedAt = Date.now(); });
-        
-        const md = mapInstance.getContainer();
-        if (md) {
-          md.addEventListener('touchstart', (ev) => { if (ev.touches && ev.touches.length >= 2) userInteractingWithMap = true; }, { passive: true });
-          md.addEventListener('touchend', (ev) => { if (!ev.touches || ev.touches.length < 2) { userInteractingWithMap = false; lastMapGestureEndedAt = Date.now(); } }, { passive: true });
-        }
-
-        trailLayer = L.layerGroup().addTo(mapInstance);
-        markersLayer = L.layerGroup().addTo(mapInstance);
-
-        // Força o redimensionamento da tela
-        [150, 500, 1200, 2500].forEach((d) => setTimeout(() => { if (mapInstance && !userInteractingWithMap) mapInstance.invalidateSize({ animate: false }); }, d));
-        window.addEventListener('resize', () => { if (mapInstance && !userInteractingWithMap) mapInstance.invalidateSize({ animate: false }); });
-        
-        if (typeof ResizeObserver !== 'undefined') {
-          const ro = new ResizeObserver(() => { if (mapInstance && !userInteractingWithMap && Date.now() - lastMapGestureEndedAt > 400) mapInstance.invalidateSize({ animate: false }); });
-          ro.observe(mc);
-        }
-      }
-        
-      
-        function centerMapOnActiveStop() {
-        const a = getActiveStop(); if (!mapInstance || !a) return;
-        if (typeof a.lat === 'number') mapInstance.setView([a.lat, a.lng], 15, { animate: true });
-      }
-
-      function scrollToActiveStop() {
-        const card = document.getElementById('activeStopCard'); if (!card) return;
-        const rect = card.getBoundingClientRect();
-        const top = window.pageYOffset || document.documentElement.scrollTop;
-        window.scrollTo({ top: rect.top + top - 20, behavior: 'smooth' });
-        card.style.transition = 'box-shadow 0.3s, border-color 0.3s';
-        card.style.boxShadow = '0 0 0 4px #2563eb';
-        card.style.borderColor = '#2563eb';
-        setTimeout(() => { card.style.boxShadow = ''; card.style.borderColor = ''; }, 1500);
-      }
-
-      function scrollToMap() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
-
-      function renderMapMarkers(recenter = true) {
-        if (!mapInstance || !markersLayer || typeof L === 'undefined' || isDraggingTrailDot) return;
-        markersLayer.clearLayers();
-        const stops = getFilteredStops(), active = getActiveStop(), bounds = [];
-        if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
-          const bi = L.divIcon({ className: '', html: `<div class="base-home-pin">🏠</div>`, iconSize: [32, 32], iconAnchor: [16, 16] });
-          L.marker([appState.baseLocation.lat, appState.baseLocation.lng], { icon: bi }).addTo(markersLayer);
-          bounds.push([appState.baseLocation.lat, appState.baseLocation.lng]);
-        }
-        stops.forEach((s) => {
-          if (typeof s.lat !== 'number') return;
-          const isDel = appState.deliveredStopIds.includes(s.id);
-          if (isDel) return;
-          const isAct = active && active.id === s.id, size = isAct ? 34 : 26;
-          const icon = L.divIcon({ className: '', html: `<div class="custom-pin" style="width:${size}px;height:${size}px;border-radius:9999px;background:${s.color.hex};font-size:${isAct ? 13 : 11}px;${isAct ? 'transform:scale(1.12);' : ''}">${s.stopNumber}</div>`, iconSize: [size, size], iconAnchor: [size/2, size/2] });
-          const m = L.marker([s.lat, s.lng], { icon });
-          m.on('click', () => selectStop(s.id, true));
-          m.addTo(markersLayer);
-          bounds.push([s.lat, s.lng]);
-        });
-        if (active && !(appState.gpsWatching && appState.userLocation?.lat)) {
-          const idx = appState.stops.findIndex(s => s.id === active.id);
-          if (idx > 0) {
-            const prev = appState.stops[idx - 1];
-            if (appState.deliveredStopIds.includes(prev.id) && typeof prev.lat === 'number') {
-              const car = L.divIcon({ className: '', html: `<div style="background:#0284c7;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(2,6,23,0.45);font-size:15px;">🚚</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
-              L.marker([prev.lat, prev.lng], { icon: car }).addTo(markersLayer);
-              bounds.push([prev.lat, prev.lng]);
-            }
-          }
-        }
-        if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
-          if (userMarker) mapInstance.removeLayer(userMarker);
-          userMarker = L.circleMarker([appState.userLocation.lat, appState.userLocation.lng], { radius: 8, fillColor: '#2563eb', color: '#fff', weight: 3, fillOpacity: 1 }).addTo(mapInstance);
-          bounds.push([appState.userLocation.lat, appState.userLocation.lng]);
-        }
-        const g = userInteractingWithMap || Date.now() - lastMapGestureEndedAt < 600;
-        if (!g) mapInstance.invalidateSize({ animate: false });
-        if (recenter && !g) {
-          if (active && typeof active.lat === 'number') mapInstance.setView([active.lat, active.lng], 15, { animate: false });
-          else if (bounds.length > 0) mapInstance.fitBounds(bounds, { padding: [24, 24] });
-        }
-        renderTrailOnMap();
-      }
-
-      function toggleGeigerMode() {
-        appState.geigerEnabled = !appState.geigerEnabled;
-        renderCommandStates();
-        showBanner(appState.geigerEnabled ? 'Geiger ON.' : 'Geiger OFF.', 'info');
-      }
-
-      function playGeigerTone(dur = 0.08, freq = 920) {
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-          if (!audioCtx) audioCtx = new AC();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'square'; o.frequency.setValueAtTime(freq, audioCtx.currentTime); g.gain.setValueAtTime(0.08, audioCtx.currentTime);
-          o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
-        } catch (e) {}
-      }
-
-      function handleProximityGeiger(dist) {
-        const as = getActiveStop(), badge = document.getElementById('gpsDistanceBadge');
-        if (badge) {
-          if (typeof dist === 'number') { badge.classList.remove('hidden'); badge.textContent = dist >= 1000 ? `${(dist/1000).toFixed(1)} km` : `${Math.round(dist)}m`; }
-          else badge.classList.add('hidden');
-        }
-        if (!appState.geigerEnabled || !as || typeof dist !== 'number') return;
-        const now = Date.now();
-        if (dist <= 6 && appState.lastAnnouncedStopId !== as.id) {
-          appState.lastAnnouncedStopId = as.id;
-          if (now - appState.lastContinuousAlarmAt > 12000) {
-            appState.lastContinuousAlarmAt = now;
-            playGeigerTone(0.5, 1180);
-            if (appState.voiceEnabled) speakStopDetails(as);
-          }
-        } else if (dist <= 100) {
-          const im = Math.max(180, Math.min(1100, Math.round(dist * 10)));
-          if (now - appState.lastGeigerBeepAt >= im) { appState.lastGeigerBeepAt = now; playGeigerTone(0.06, 880); }
-        }
-      }
-
-      function toggleGpsTracking() {
-        if (!navigator.geolocation) { showBanner('Sem geolocalização.', 'error'); return; }
-        if (appState.gpsWatching) {
-          if (appState.gpsWatchId !== null) navigator.geolocation.clearWatch(appState.gpsWatchId);
-          appState.gpsWatching = false; appState.gpsWatchId = null;
-          renderCommandStates(); showBanner('GPS pausado.', 'info'); return;
-        }
-        appState.gpsWatching = true; renderCommandStates();
-        appState.gpsWatchId = navigator.geolocation.watchPosition(
-          (pos) => {
-            appState.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-            renderMapMarkers(false); renderActiveStopCard(); refreshActiveTrail(appState.userLocation);
-            const as = getActiveStop();
-            if (as && typeof as.lat === 'number') {
-              const d = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, as.lat, as.lng);
-              handleProximityGeiger(d);
-            }
-          },
-          (err) => showBanner(`GPS: ${err.message || 'verifique HTTPS'}.`, 'warning'),
-          { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
-        );
-      }
-
-      function openScannerModal() { const m = document.getElementById('scannerModal'); if (!m) return; updateScannerStats(); m.classList.remove('hidden'); }
-      function closeScannerModal() { stopCameraScanner(); const m = document.getElementById('scannerModal'); if (m) m.classList.add('hidden'); }
-
-      function startCameraScanner() {
-        const box = document.getElementById('qrReaderBox'); if (!box) return;
-        if (typeof Html5Qrcode === 'undefined') { box.textContent = 'Leitor indisponível.'; return; }
-        if (qrScannerInstance) return;
-        qrScannerInstance = new Html5Qrcode('qrReaderBox');
-        qrScannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 210, height: 140 } }, (txt) => processScannedPackage(txt), () => {})
-          .catch(() => { qrScannerInstance = null; box.textContent = 'Câmera negada.'; });
-      }
-
-      function stopCameraScanner() {
-        if (!qrScannerInstance) return;
-        qrScannerInstance.stop().then(() => { qrScannerInstance.clear(); qrScannerInstance = null; }).catch(() => { qrScannerInstance = null; });
-      }
-
-      function updateScannerStats() {
-        const el = document.getElementById('scannerStatsText'); if (!el) return;
-        const c = Object.values(appState.checkedPackages || {}).filter(Boolean).length;
-        el.textContent = `${c}/${appState.rawPackages.length} conferidos • LIFO`;
-      }
-
-      function processScannedPackage(raw) {
-        const clean = String(raw || '').trim(); if (!clean) return;
-        const norm = normalizeText(clean);
-        let mS = null, mP = null;
-        for (const s of appState.stops) {
-          for (const p of s.packages) {
-            const pn = normalizeText(p.code);
-            if (pn === norm || pn.includes(norm) || pn.endsWith(norm)) { mS = s; mP = p; break; }
-          }
-          if (mS) break;
-        }
-        const rc = document.getElementById('scanResultCard');
-        if (!mS || !mP) {
-          playScanBeep(false);
-          if (rc) { rc.className = 'rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900 font-bold'; rc.innerHTML = `Pacote <strong>${escapeHtml(clean)}</strong> não encontrado.`; }
-          speakText('Pacote não encontrado.'); return;
-        }
-        playScanBeep(true);
-        appState.checkedPackages[mP.uid] = true;
-        appState.lastScannedStopId = mS.id;
-        const ni = document.getElementById('scanRecipientNameInput'), nm = ni ? String(ni.value || '').trim() : '';
-        if (nm) { mP.recipient = nm; mS.recipient = nm; }
-        const sameNb = appState.stops.filter((s) => s.neighborhood === mS.neighborhood);
-        const flat = []; sameNb.forEach((s) => s.packages.forEach((p) => flat.push({ stop: s, pkg: p })));
-        const total = flat.length, idx = flat.findIndex((x) => x.pkg.uid === mP.uid), lifo = idx !== -1 ? total - idx : 1;
-        let pos = `Meio (${lifo}/${total})`;
-        if (lifo === total) pos = `FUNDO (${lifo}/${total})`;
-        else if (lifo === 1) pos = `TOPO — 1ª entrega (${lifo}/${total})`;
-        const bc = mS.color, bName = appState.boxLabels[mS.neighborhood] || `Caixa ${bc.name} • ${mS.neighborhood}`;
-        if (rc) {
-          rc.className = 'rounded-2xl border-2 p-4 text-xs bg-white space-y-2'; rc.style.borderColor = bc.hex;
-          rc.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="px-2.5 py-1 rounded-lg font-extrabold text-white" style="background:${bc.hex}">${escapeHtml(bName)}</span><span class="px-2.5 py-1 rounded-lg font-extrabold bg-slate-900 text-amber-300">${escapeHtml(pos)}</span></div><p class="font-extrabold text-sm text-slate-900">Parada #${mS.stopNumber} • ${escapeHtml(mS.address)}</p><p class="text-slate-600 font-mono">Código: <strong>${escapeHtml(mP.code)}</strong> • Destinatário: <strong>${escapeHtml(mS.recipient || 'N/I')}</strong></p>`;
-        }
-        const mi = document.getElementById('manualScanCodeInput'); if (mi) mi.value = '';
-        updateScannerStats(); renderActiveStopCard(); renderStopsList();
-        const v = lifo === total ? `${bName}, fundo, parada ${mS.stopNumber}.` : lifo === 1 ? `${bName}, topo, parada ${mS.stopNumber}.` : `${bName}, posição ${lifo} de ${total}, parada ${mS.stopNumber}.`;
-        speakText(v);
-      }
-
-      function dictateRecipientName() {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const inp = document.getElementById('scanRecipientNameInput');
-        if (!SR) { showBanner('Ditado não suportado.', 'warning'); return; }
-        try {
-          const r = new SR(); r.lang = 'pt-BR';
-          r.onresult = (e) => { const t = e.results[0]?.[0]?.transcript; if (t && inp) inp.value = t.trim(); };
-          r.start();
-        } catch (e) { showBanner('Microfone indisponível.', 'warning'); }
-      }
-
-      function saveRecipientNameToLastMatchedStop() {
-        const inp = document.getElementById('scanRecipientNameInput'), n = inp ? String(inp.value || '').trim() : '';
-        if (!n) { showBanner('Digite um nome.', 'warning'); return; }
-        const ts = appState.stops.find((s) => s.id === appState.lastScannedStopId) || getActiveStop();
-        if (!ts) return;
-        ts.recipient = n; ts.packages.forEach((p) => { p.recipient = n; });
-        renderActiveStopCard(); renderStopsList();
-        showBanner(`Nome "${n}" gravado na Parada #${ts.stopNumber}.`, 'success');
-      }
-
-      function parseNum(v) {
-        if (typeof v === 'number' && !Number.isNaN(v)) return v;
-        if (typeof v === 'string') { const c = v.replace(',', '.').trim(); const n = Number(c); if (!Number.isNaN(n) && c !== '') return n; }
-        return null;
-      }
-
-      function parseMarkdownRows(text) {
-        const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        const csv = lines.filter((l) => !l.startsWith('#') && !l.startsWith('|') && !l.startsWith('```') && l.includes(','));
-        const hI = csv.findIndex((l) => { const n = normalizeText(l); return n.includes('parada') || n.includes('codigo') || n.includes('endereco') || n.includes('spx'); });
-        if (hI !== -1 && typeof XLSX !== 'undefined') {
-          const block = csv.slice(hI).join('\n');
-          const wb = XLSX.read(block, { type: 'string' });
-          const sh = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sh, { defval: '' });
-          if (rows.length > 0) return rows;
-        }
-        const tbl = lines.filter((l) => l.startsWith('|') && l.endsWith('|'));
-        if (tbl.length >= 3) {
-          const split = (l) => l.slice(1, -1).split('|').map((c) => c.trim());
-          const h = split(tbl[0]), data = tbl.slice(1).filter((l) => !/^\|[\s\-:|]+\|$/.test(l));
-          return data.map((l) => { const c = split(l), o = {}; h.forEach((k, i) => { o[k] = c[i] || ''; }); return o; });
-        }
-        return [];
-      }
-
-      function applyParsedRowsToApp(rows) {
-        const mapped = rows.map((row, i) => {
-          const keys = Object.keys(row);
-          const fv = (c) => { for (const x of c) { const k = keys.find((kk) => normalizeText(kk).includes(normalizeText(x))); if (k && String(row[k]).trim() !== '') return String(row[k]).trim(); } return ''; };
-          const seq = parseNum(fv(['parada', 'seq', 'sequence', 'ordem', 'stop']));
-          const code = fv(['spx tn', 'codigo', 'pacote', 'rastreio', 'tracking', 'etiqueta', 'br', 'id']) || `PCT-${i+1}`;
-          const address = fv(['destination address', 'endereco', 'logradouro', 'rua', 'address', 'destino']) || `Endereço Linha ${i+1}`;
-          const nb = fv(['bairro', 'regiao', 'setor', 'neighborhood']) || 'Sem Bairro';
-          const rec = fv(['destinatario', 'cliente', 'nome', 'recipient']) || '';
-          const city = fv(['city', 'cidade', 'municipio']) || '';
-          const lat = parseNum(fv(['latitude', 'lat']));
-          const lng = parseNum(fv(['longitude', 'lng', 'lon']));
-          return { seq: seq || i + 1, code, recipient: rec, address, neighborhood: nb, city, lat, lng };
-        });
-        appState.rawPackages = mapped;
-        appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
-        appState.routeTrailCoords = [];
-        appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
-        appState.stops = buildStopsFromPackages(appState.rawPackages);
-        appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-        renderAll(true); refreshActiveTrail();
-        showBanner(`Rota: ${mapped.length} pacotes em ${appState.stops.length} paradas.`, 'success');
-      }
-
-      function loadPiracicabaTestRoute() {
-        appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
-        appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
-        appState.routeTrailCoords = [];
-        appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
-        appState.stops = buildStopsFromPackages(appState.rawPackages);
-        appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-        renderAll(true); refreshActiveTrail();
-        showBanner('Teste 10P (endereços reais Piracicaba).', 'success');
-      }
-
-      function handleExcelUpload(e) {
-        const f = e.target.files && e.target.files[0]; if (!f) return;
-        const fn = String(f.name || '').toLowerCase();
-        const isMd = fn.endsWith('.md') || fn.endsWith('.txt');
-        if (isMd) {
-          const r = new FileReader();
-          r.onload = (ev) => {
-            try { const rows = parseMarkdownRows(ev.target.result); if (!rows.length) { showBanner('Sem tabela/CSV.', 'warning'); return; } applyParsedRowsToApp(rows); }
-            catch (err) { showBanner('Erro .md/.txt.', 'error'); }
-            finally { e.target.value = ''; }
-          };
-          r.readAsText(f, 'UTF-8'); return;
-        }
-        if (typeof XLSX === 'undefined') { showBanner('Biblioteca indisponível.', 'error'); return; }
-        const r = new FileReader();
-        r.onload = (ev) => {
-          try {
-            const data = new Uint8Array(ev.target.result);
-            const wb = XLSX.read(data, { type: 'array' });
-            const sh = wb.Sheets[wb.SheetNames[0]];
-            const rows = XLSX.utils.sheet_to_json(sh, { defval: '' });
-            if (!rows.length) { showBanner('Planilha vazia.', 'warning'); return; }
-            applyParsedRowsToApp(rows);
-          } catch (err) { showBanner('Erro na planilha.', 'error'); }
-          finally { e.target.value = ''; }
-        };
-        r.readAsArrayBuffer(f);
-      }
-
-      function setA4LabelPreset(p) { appState.a4Preset = p === 'a4-21' ? 'a4-21' : 'a4-14'; openBaseSeparationModal(); }
-
-      function openBaseSeparationModal() {
-        const modal = document.getElementById('baseModal'), content = document.getElementById('baseModalContent'), printA = document.getElementById('printableLabelsArea'), sel = document.getElementById('a4LabelPresetSelect');
-        if (!modal || !content) return;
-        if (sel) sel.value = appState.a4Preset;
-        const is21 = appState.a4Preset === 'a4-21';
-        if (printA) printA.className = is21 ? 'hidden print-a4-21' : 'hidden print-a4-14';
-        const byNb = new Map();
-        appState.stops.forEach((s) => { if (!byNb.has(s.neighborhood)) byNb.set(s.neighborhood, []); byNb.get(s.neighborhood).push(s); });
-        let cards = '', printHtml = '';
-        byNb.forEach((stopsNb, nb) => {
-          const c = getNeighborhoodColor(nb), box = appState.boxLabels[nb] || `Caixa ${c.name} • ${nb}`;
-          const tot = stopsNb.reduce((a, s) => a + s.packages.length, 0);
-          let items = '';
-          stopsNb.forEach((s) => {
-            s.packages.forEach((p) => {
-              const ck = !!appState.checkedPackages[p.uid], l4 = String(p.code).slice(-4);
-              items += `<label class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg hover:bg-slate-50 text-xs cursor-pointer"><div class="flex items-center gap-2 min-w-0"><input type="checkbox" ${ck ? 'checked' : ''} onchange="togglePackageChecked('${p.uid.replace(/'/g, "\\'")}')" class="rounded border-slate-300 text-emerald-600" /><span class="font-bold text-slate-700">#${s.stopNumber}</span><span class="truncate text-slate-800">${escapeHtml(s.address)}</span></div><span class="font-mono font-bold text-slate-900 shrink-0">${escapeHtml(p.code)} (<b>${escapeHtml(l4)}</b>)</span></label>`;
-              printHtml += is21
-                ? `<div style="width:63.5mm;height:38.1mm;border:1.5px solid ${c.hex};border-left:6px solid ${c.hex};border-radius:4px;overflow:hidden;font-family:Inter,sans-serif;page-break-inside:avoid;background:#fff;display:flex;flex-direction:column;justify-content:space-between;"><div style="background:${c.hex};color:#fff;padding:2px 5px;display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;"><span>#${s.stopNumber}</span><span style="max-width:42mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(nb.toUpperCase())}</span></div><div style="padding:3px 5px;flex:1;display:flex;flex-direction:column;justify-content:center;"><div style="font-size:9.5px;font-weight:800;color:#0f172a;line-height:1.15;max-height:22px;overflow:hidden;">${escapeHtml(s.address)}</div><div style="font-size:9px;color:#1e293b;margin-top:2px;display:flex;justify-content:space-between;"><span>Qtd: <strong>${s.packages.length}</strong></span><span>Final: <strong>#${escapeHtml(l4)}</strong></span></div><div style="font-size:7.5px;font-family:monospace;color:#475569;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.code)}</div></div></div>`
-                : `<div style="width:99mm;height:38.1mm;border:1.5px solid ${c.hex};border-left:8px solid ${c.hex};border-radius:5px;overflow:hidden;font-family:Inter,sans-serif;page-break-inside:avoid;background:#fff;display:flex;flex-direction:column;justify-content:space-between;"><div style="background:${c.hex};color:#fff;padding:3px 7px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;"><span>PARADA #${s.stopNumber}</span><span>${escapeHtml(nb.toUpperCase())}</span></div><div style="padding:4px 7px;flex:1;display:flex;flex-direction:column;justify-content:center;"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:2px;"><span style="display:inline-block;background:${c.bg};color:${c.text};border:1px solid ${c.border};border-radius:3px;padding:0 5px;font-size:8.5px;font-weight:800;max-width:66mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(box)}</span><span style="font-size:9.5px;font-weight:800;color:#0f172a;">Final #${escapeHtml(l4)}</span></div><div style="font-size:10.5px;font-weight:800;color:#0f172a;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.address)}</div><div style="font-size:8.5px;color:#334155;margin-top:2px;display:flex;justify-content:space-between;"><span>Qtd: <strong>${s.packages.length}</strong></span><span style="font-family:monospace;">${escapeHtml(p.code)}</span></div></div></div>`;
-            });
-          });
-          cards += `<div class="border rounded-xl overflow-hidden" style="border-color:${c.border};"><div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2" style="background:${c.bg};color:${c.text};"><div class="flex items-center gap-2 flex-1 min-w-[200px]"><span class="w-3 h-3 rounded-full shrink-0" style="background:${c.hex};"></span><input type="text" value="${escapeHtml(box)}" onchange="updateBoxLabel('${escapeHtml(nb.replace(/'/g, "\\'"))}', this.value)" class="bg-white/80 text-slate-900 text-xs font-extrabold px-2 py-1 rounded border border-black/10 w-full max-w-xs" /></div><span class="text-xs font-extrabold">${stopsNb.length} paradas • ${tot} pcts</span></div><div class="p-2 bg-white divide-y divide-slate-100">${items}</div></div>`;
-        });
-        content.innerHTML = cards;
-        if (printA) printA.innerHTML = printHtml;
-        modal.classList.remove('hidden');
-      }
-
-      function closeBaseSeparationModal() { const m = document.getElementById('baseModal'); if (m) m.classList.add('hidden'); }
-      function updateBoxLabel(nb, v) { appState.boxLabels[nb] = v; }
-      function togglePackageChecked(uid) { appState.checkedPackages[uid] = !appState.checkedPackages[uid]; }
-
-      function togglePhoneSimulator() {
-        appState.phoneSimActive = !appState.phoneSimActive;
-        document.body.classList.toggle('phone-sim-active', appState.phoneSimActive);
-        const l = document.getElementById('phoneSimBtnLabel');
-        if (l) l.textContent = appState.phoneSimActive ? 'Tela Cheia' : 'Simular';
-        if (mapInstance) setTimeout(() => mapInstance.invalidateSize(), 200);
-      }
-
-      function installPwaApp() {
-        if (appState.deferredInstallPrompt) {
-          appState.deferredInstallPrompt.prompt();
-          appState.deferredInstallPrompt.userChoice.then((ch) => {
-            if (ch && ch.outcome === 'accepted') { const b = document.getElementById('installAppBtn'); if (b) b.classList.add('hidden'); showBanner('Instalado!', 'success'); }
-            appState.deferredInstallPrompt = null;
-          });
-        } else showBanner('Menu ⋮ do Chrome → "Instalar app".', 'info');
-      }
-
-      function setupWebApkSupport() {
-        try {
-          const mk = (sc, fb) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="${fb?0:112}" fill="#0f172a"/><g transform="translate(256 256) scale(${sc}) translate(-256 -256)"><rect x="88" y="408" width="104" height="22" rx="11" fill="#3b82f6"/><rect x="204" y="408" width="104" height="22" rx="11" fill="#10b981"/><rect x="320" y="408" width="104" height="22" rx="11" fill="#ef4444"/><path d="M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z" fill="#dc2626"/><circle cx="256" cy="212" r="82" fill="#0f172a"/><polygon points="256,154 312,184 256,214 200,184" fill="#fde68a"/><polygon points="200,184 256,214 256,272 200,242" fill="#f59e0b"/><polygon points="312,184 256,214 256,272 312,242" fill="#b45309"/></g></svg>`;
-          const toPng = (svg, s) => new Promise((res) => {
-            const b = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-            const u = URL.createObjectURL(b);
-            const img = new Image();
-            img.onload = () => { const cv = document.createElement('canvas'); cv.width = s; cv.height = s; cv.getContext('2d').drawImage(img, 0, 0, s, s); URL.revokeObjectURL(u); res(cv.toDataURL('image/png')); };
-            img.src = u;
-          });
-          Promise.all([toPng(mk(0.56, false), 192), toPng(mk(0.56, false), 512), toPng(mk(0.46, true), 512)]).then(([a, b, c]) => {
-            const f = document.getElementById('dynamic-favicon'), ai = document.getElementById('dynamic-apple-icon');
-            if (f) f.href = a; if (ai) ai.href = b;
-            const base = window.location.href.split('#')[0].split('?')[0];
-            const mf = { id: `${base}?v=6`, name: 'RotaFácil SPX & ML', short_name: 'RotaFácil', description: 'Roteirizador', start_url: `${base}?v=6`, scope: base.substring(0, base.lastIndexOf('/')+1)||'./', display: 'standalone', orientation: 'any', background_color: '#0f172a', theme_color: '#0f172a', icons: [{ src: a, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: b, sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: c, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
-            const mb = new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' });
-            const ml = document.getElementById('pwa-manifest-link'); if (ml) ml.href = URL.createObjectURL(mb);
-          });
-          if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-            const sw = `self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', e => {});`;
-            navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
-          }
-        } catch (e) {}
-      }
-
-      function resetDemoOrProgress() {
-        appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
-        appState.routeTrailCoords = [];
-        appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
-        appState.stops = buildStopsFromPackages(appState.rawPackages);
-        appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-        renderAll(true); refreshActiveTrail();
-        showBanner('Progresso resetado.', 'info');
-      }
-
-      function renderAll(shouldUpdateMap = true) {
-        updatePaceMetrics(); renderCommandStates(); renderNeighborhoodFilterBar();
-        renderActiveStopCard(); renderStopsList();
-        if (shouldUpdateMap) renderMapMarkers(shouldUpdateMap);
-      }
-
-      function setupCopyProtection() {
-        document.addEventListener('contextmenu', (e) => e.preventDefault(), { capture: true });
-        ['copy', 'cut', 'dragstart'].forEach((ev) => {
-          document.addEventListener(ev, (e) => {
-            const t = e.target;
-            const ok = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || (t.closest && (t.closest('.trail-dot-handle') || t.closest('.leaflet-marker-icon') || t.closest('#map'))));
-            if (!ok) e.preventDefault();
-          }, { capture: true });
-        });
-        document.addEventListener('keydown', (e) => {
-          const k = String(e.key || '').toLowerCase(), cm = e.ctrlKey || e.metaKey;
-          const block = (cm && ['c','x','u','s','a','p'].includes(k)) || (cm && e.shiftKey && ['i','j','c'].includes(k)) || e.key === 'F12';
-          if (block) e.preventDefault();
-        }, { capture: true });
-      }
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        appState.deferredInstallPrompt = e;
-        const b = document.getElementById('installAppBtn'); if (b) b.classList.remove('hidden');
       });
+      cards += `<div class="border rounded-xl overflow-hidden" style="border-color:${c.border};"><div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2" style="background:${c.bg};color:${c.text};"><div class="flex items-center gap-2 flex-1 min-w-[200px]"><span class="w-3 h-3 rounded-full shrink-0" style="background:${c.hex};"></span><input type="text" value="${escapeHtml(box)}" onchange="updateBoxLabel('${escapeHtml(nb.replace(/'/g, "\\'"))}', this.value)" class="bg-white/80 text-slate-900 text-xs font-extrabold px-2 py-1 rounded border border-black/10 w-full max-w-xs" /></div><span class="text-xs font-extrabold">${stopsNb.length} paradas • ${tot} pcts</span></div><div class="p-2 bg-white divide-y divide-slate-100">${items}</div></div>`;
+    });
+    content.innerHTML = cards;
+    if (printA) printA.innerHTML = printHtml;
+    modal.classList.remove('hidden');
+  }
 
-      window.addEventListener('DOMContentLoaded', function () {
-        loadSavedBase(); setupWebApkSupport(); setupCopyProtection();
-        appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
-        appState.stops = buildStopsFromPackages(appState.rawPackages);
-        appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-        initMap();
-        renderAll(true);
-        refreshActiveTrail();
+  function closeBaseSeparationModal() { const m = document.getElementById('baseModal'); if (m) m.classList.add('hidden'); }
+  function updateBoxLabel(nb, v) { appState.boxLabels[nb] = v; }
+  function togglePackageChecked(uid) { appState.checkedPackages[uid] = !appState.checkedPackages[uid]; }
+
+  function toggleMapFullscreen() {
+    const wrapper = document.getElementById('mapWrapper');
+    const btnExit = document.getElementById('btnExitFullscreen');
+    const btnFull = document.getElementById('btnFullscreen');
+    const btnFloat = document.getElementById('btnFullscreenFloat');
+    if (!wrapper) return;
+
+    const isFull = document.body.classList.toggle('map-fullscreen-active');
+
+    if (isFull) {
+      if (btnExit) btnExit.classList.remove('hidden');
+      if (btnFull) btnFull.textContent = '✖';
+      if (btnFloat) {
+        btnFloat.textContent = '✖';
+        btnFloat.title = 'Sair da Tela Cheia';
+      }
+    } else {
+      if (btnExit) btnExit.classList.add('hidden');
+      if (btnFull) btnFull.textContent = '⛶';
+      if (btnFloat) {
+        btnFloat.textContent = '⛶';
+        btnFloat.title = 'Tela Cheia do Mapa';
+      }
+    }
+
+    setTimeout(() => {
+      if (mapInstance) {
+        mapInstance.invalidateSize();
+        if (!isFull) centerMapOnActiveStop();
+      }
+    }, 400);
+  }
+
+  function togglePhoneSimulator() {
+    appState.phoneSimActive = !appState.phoneSimActive;
+    document.body.classList.toggle('phone-sim-active', appState.phoneSimActive);
+    const l = document.getElementById('phoneSimBtnLabel');
+    if (l) l.textContent = appState.phoneSimActive ? 'Tela Cheia' : 'Simular';
+    if (mapInstance) setTimeout(() => mapInstance.invalidateSize(), 200);
+  }
+
+  function installPwaApp() {
+    if (appState.deferredInstallPrompt) {
+      appState.deferredInstallPrompt.prompt();
+      appState.deferredInstallPrompt.userChoice.then((ch) => {
+        if (ch && ch.outcome === 'accepted') { const b = document.getElementById('installAppBtn'); if (b) b.classList.add('hidden'); showBanner('Instalado!', 'success'); }
+        appState.deferredInstallPrompt = null;
       });
-    </script>
-  </body>
+    } else showBanner('Menu ⋮ do Chrome → "Instalar app".', 'info');
+  }
+
+  function setupWebApkSupport() {
+    try {
+      const mk = (sc, fb) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="${fb?0:112}" fill="#0f172a"/><g transform="translate(256 256) scale(${sc}) translate(-256 -256)"><rect x="88" y="408" width="104" height="22" rx="11" fill="#3b82f6"/><rect x="204" y="408" width="104" height="22" rx="11" fill="#10b981"/><rect x="320" y="408" width="104" height="22" rx="11" fill="#ef4444"/><path d="M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z" fill="#dc2626"/><circle cx="256" cy="212" r="82" fill="#0f172a"/><polygon points="256,154 312,184 256,214 200,184" fill="#fde68a"/><polygon points="200,184 256,214 256,272 200,242" fill="#f59e0b"/><polygon points="312,184 256,214 256,272 312,242" fill="#b45309"/></g></svg>`;
+      const toPng = (svg, s) => new Promise((res) => {
+        const b = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        const u = URL.createObjectURL(b);
+        const img = new Image();
+        img.onload = () => { const cv = document.createElement('canvas'); cv.width = s; cv.height = s; cv.getContext('2d').drawImage(img, 0, 0, s, s); URL.revokeObjectURL(u); res(cv.toDataURL('image/png')); };
+        img.src = u;
+      });
+      Promise.all([toPng(mk(0.56, false), 192), toPng(mk(0.56, false), 512), toPng(mk(0.46, true), 512)]).then(([a, b, c]) => {
+        const f = document.getElementById('dynamic-favicon'), ai = document.getElementById('dynamic-apple-icon');
+        if (f) f.href = a; if (ai) ai.href = b;
+        const base = window.location.href.split('#')[0].split('?')[0];
+        const mf = { id: `${base}?v=6`, name: 'RotaFácil SPX & ML', short_name: 'RotaFácil', description: 'Roteirizador', start_url: `${base}?v=6`, scope: base.substring(0, base.lastIndexOf('/')+1)||'./', display: 'standalone', orientation: 'any', background_color: '#0f172a', theme_color: '#0f172a', icons: [{ src: a, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: b, sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: c, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
+        const mb = new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' });
+        const ml = document.getElementById('pwa-manifest-link'); if (ml) ml.href = URL.createObjectURL(mb);
+      });
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        const sw = `self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', e => {});`;
+        navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  function resetDemoOrProgress() {
+    appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
+    appState.routeTrailCoords = [];
+    appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
+    appState.stops = buildStopsFromPackages(appState.rawPackages);
+    appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+    renderAll(true); refreshActiveTrail();
+    showBanner('Progresso resetado.', 'info');
+  }
+
+  function renderAll(shouldUpdateMap = true) {
+    updatePaceMetrics(); renderCommandStates(); renderNeighborhoodFilterBar();
+    renderActiveStopCard(); renderStopsList();
+    if (shouldUpdateMap) renderMapMarkers(shouldUpdateMap);
+  }
+
+  function setupCopyProtection() {
+    document.addEventListener('contextmenu', (e) => e.preventDefault(), { capture: true });
+    ['copy', 'cut', 'dragstart'].forEach((ev) => {
+      document.addEventListener(ev, (e) => {
+        const t = e.target;
+        const ok = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || (t.closest && (t.closest('.trail-dot-handle') || t.closest('.leaflet-marker-icon') || t.closest('#map'))));
+        if (!ok) e.preventDefault();
+      }, { capture: true });
+    });
+    document.addEventListener('keydown', (e) => {
+      const k = String(e.key || '').toLowerCase(), cm = e.ctrlKey || e.metaKey;
+      const block = (cm && ['c','x','u','s','a','p'].includes(k)) || (cm && e.shiftKey && ['i','j','c'].includes(k)) || e.key === 'F12';
+      if (block) e.preventDefault();
+    }, { capture: true });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    appState.deferredInstallPrompt = e;
+    const b = document.getElementById('installAppBtn'); if (b) b.classList.remove('hidden');
+  });
+
+  window.addEventListener('DOMContentLoaded', function () {
+    loadSavedBase(); setupWebApkSupport(); setupCopyProtection();
+    appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
+    appState.stops = buildStopsFromPackages(appState.rawPackages);
+    appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+    initMap();
+    renderAll(true);
+    refreshActiveTrail();
+  });
+</script>
+</body>
 </html>
