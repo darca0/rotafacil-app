@@ -251,15 +251,16 @@
         </div>
 
         <button type="button" id="btnExitFullscreen" onclick="toggleMapFullscreen()" class="hidden absolute top-3 right-3 z-[9999] bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-lg border border-rose-700 flex items-center justify-center cursor-pointer">✕ Sair</button>
-
-        <button type="button" onclick="scrollToActiveStop()" class="absolute right-3 bottom-12 z-[500] bg-white/80 hover:bg-white text-slate-900 text-xl w-10 h-10 rounded-full shadow-md border border-slate-200 flex items-center justify-center cursor-pointer transition-transform active:scale-90 backdrop-blur-sm" title="Ir para a Próxima Parada">⬇️</button>
       </div>
       <div id="activeStopCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5"></div>
     </section>
     <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
       <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
         <div><h2 class="font-extrabold text-sm text-slate-800">Lista de Paradas</h2><p id="stopsCountSummary" class="text-[11px] text-slate-500">Toque em uma parada para focar</p></div>
-        <span id="activeSortBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Ordenado: Bairro</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="scrollToStopsList()" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer" title="Ir para a lista de paradas">↓ Lista</button>
+          <span id="activeSortBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Ordenado: Bairro</span>
+        </div>
       </div>
       <div id="stopsList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto"></div>
     </section>
@@ -975,6 +976,14 @@
     card.style.boxShadow = '0 0 0 4px #2563eb';
     card.style.borderColor = '#2563eb';
     setTimeout(() => { card.style.boxShadow = ''; card.style.borderColor = ''; }, 1500);
+  }
+
+  function scrollToStopsList() {
+    const listEl = document.getElementById('stopsList');
+    if (!listEl) return;
+    const rect = listEl.getBoundingClientRect();
+    const top = window.pageYOffset || document.documentElement.scrollTop;
+    window.scrollTo({ top: Math.max(0, rect.top + top - 76), behavior: 'smooth' });
   }
 
   function scrollToMap() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
