@@ -175,10 +175,65 @@
     border-color: #334155 !important;
   }
   body.phone-sim-active #map { height: 240px !important; }
+  /* Tela de bloqueio / Login inicial */
+  .auth-gate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: linear-gradient(145deg, #020617 0%, #0f172a 55%, #1e293b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .auth-gate-overlay.hidden { display: none !important; }
+  .auth-gate-card {
+    width: 100%;
+    max-width: 380px;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    border: 1px solid #334155;
+  }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
-<div id="phoneSimFrame" class="phone-sim-frame w-full flex-1 flex flex-col">
+<div id="authGateOverlay" class="auth-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+  <div class="auth-gate-card space-y-4">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-slate-700 bg-slate-950 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-full h-full"><rect width="512" height="512" rx="112" fill="#0f172a"/><rect x="88" y="408" width="104" height="22" rx="11" fill="#3b82f6"/><rect x="204" y="408" width="104" height="22" rx="11" fill="#10b981"/><rect x="320" y="408" width="104" height="22" rx="11" fill="#ef4444"/><path d="M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z" fill="#dc2626"/><circle cx="256" cy="212" r="82" fill="#0f172a"/><polygon points="256,154 312,184 256,214 200,184" fill="#fde68a"/><polygon points="200,184 256,214 256,272 200,242" fill="#f59e0b"/><polygon points="312,184 256,214 256,272 312,242" fill="#b45309"/></svg>
+      </div>
+      <div>
+        <h2 id="authGateTitle" class="font-extrabold text-base text-slate-900">RotaFácil SPX &amp; ML</h2>
+        <p class="text-xs text-slate-500">Acesso protegido • Digite seu login e senha</p>
+      </div>
+    </div>
+
+    <form id="authLoginForm" onsubmit="handleAuthLogin(event)" class="space-y-3">
+      <div>
+        <label for="authUserInput" class="block text-xs font-extrabold text-slate-700 mb-1">Usuário</label>
+        <input id="authUserInput" type="text" autocomplete="username" required placeholder="Digite o usuário" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" />
+      </div>
+      <div>
+        <label for="authPassInput" class="block text-xs font-extrabold text-slate-700 mb-1">Senha</label>
+        <input id="authPassInput" type="password" autocomplete="current-password" required placeholder="Digite a senha" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" />
+      </div>
+      <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+        <input id="authRememberCheckbox" type="checkbox" checked class="rounded border-slate-300 text-blue-600" />
+        <span>Manter conectado neste aparelho</span>
+      </label>
+      <p id="authErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+      <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow transition cursor-pointer">
+        🔓 Entrar no RotaFácil
+      </button>
+    </form>
+    <p class="text-[11px] text-center text-slate-400">Acesso padrão inicial: <strong class="text-slate-600">admin</strong> / <strong class="text-slate-600">1234</strong></p>
+  </div>
+</div>
+
+<div id="phoneSimFrame" class="phone-sim-frame w-full flex-1 flex flex-col hidden">
   <div class="phone-sim-notch"><span>9:41</span><span class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] text-slate-300">Modo Celular (390px)</span><span>5G • 100%</span></div>
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
@@ -200,6 +255,7 @@
         <button type="button" onclick="openBaseSeparationModal()" class="flex items-center gap-1 bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>🏷️</span><span class="hidden sm:inline">Etiquetas</span></button>
         <label class="flex items-center gap-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Importar planilha"><span>📂</span><span class="hidden sm:inline">Planilha</span><input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv,.md,.txt,text/markdown,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" onchange="handleExcelUpload(event)" /></label>
         <button id="voiceToggleBtn" type="button" onclick="toggleVoiceGuide()" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"><span id="voiceIcon">🔊</span><span id="voiceLabel" class="hidden md:inline">Voz</span></button>
+        <button type="button" onclick="lockAppSession()" class="flex items-center gap-1 bg-slate-800 hover:bg-rose-950 text-amber-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer" title="Bloquear / Sair"><span>🔒</span><span class="hidden md:inline">Sair</span></button>
       </div>
     </div>
     <div class="bg-slate-950/90 border-t border-slate-800">
@@ -328,6 +384,14 @@
         <button type="button" onclick="clearSavedBase()" class="py-2 px-3 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer">Limpar</button>
       </div>
       <div id="baseStatusSummary" class="p-3 rounded-xl bg-slate-100 text-slate-700 font-semibold"></div>
+      <div class="pt-3 border-t border-slate-200 space-y-2">
+        <p class="font-extrabold text-slate-800">🔐 Alterar Login e Senha de Acesso</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="newAuthUserInput" type="text" placeholder="Novo usuário" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-900 font-semibold" />
+          <input id="newAuthPassInput" type="password" placeholder="Nova senha" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-900 font-semibold" />
+        </div>
+        <button type="button" onclick="updateAuthCredentials()" class="w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-extrabold cursor-pointer">Atualizar Login e Senha</button>
+      </div>
     </div>
   </div>
 </div>
@@ -386,6 +450,92 @@
   let mapInstance = null, markersLayer = null, trailLayer = null, userMarker = null;
   let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
   let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
+
+  const AUTH_CREDS_STORAGE_KEY = 'rotafacil_auth_creds_v1';
+  const AUTH_SESSION_STORAGE_KEY = 'rotafacil_auth_unlocked_v1';
+
+  function getStoredAuthCredentials() {
+    try {
+      const raw = localStorage.getItem(AUTH_CREDS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.user && parsed.pass) return parsed;
+      }
+    } catch (e) {}
+    return { user: 'admin', pass: '1234' };
+  }
+
+  function unlockAppInterface() {
+    const gate = document.getElementById('authGateOverlay');
+    const frame = document.getElementById('phoneSimFrame');
+    if (gate) gate.classList.add('hidden');
+    if (frame) frame.classList.remove('hidden');
+    if (mapInstance) {
+      setTimeout(() => mapInstance.invalidateSize({ animate: false }), 120);
+    }
+  }
+
+  function lockAppSession() {
+    try {
+      localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+    } catch (e) {}
+    const gate = document.getElementById('authGateOverlay');
+    const frame = document.getElementById('phoneSimFrame');
+    const passInp = document.getElementById('authPassInput');
+    if (passInp) passInp.value = '';
+    if (frame) frame.classList.add('hidden');
+    if (gate) gate.classList.remove('hidden');
+  }
+
+  function handleAuthLogin(event) {
+    if (event) event.preventDefault();
+    const uInp = document.getElementById('authUserInput');
+    const pInp = document.getElementById('authPassInput');
+    const rem = document.getElementById('authRememberCheckbox');
+    const err = document.getElementById('authErrorMsg');
+
+    const enteredUser = String(uInp?.value || '').trim().toLowerCase();
+    const enteredPass = String(pInp?.value || '').trim();
+    const creds = getStoredAuthCredentials();
+
+    if (enteredUser === String(creds.user).trim().toLowerCase() && enteredPass === String(creds.pass).trim()) {
+      if (err) err.classList.add('hidden');
+      try {
+        if (rem && rem.checked) localStorage.setItem(AUTH_SESSION_STORAGE_KEY, '1');
+        else sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, '1');
+      } catch (e) {}
+      unlockAppInterface();
+    } else if (err) {
+      err.textContent = 'Usuário ou senha incorretos. Tente novamente.';
+      err.classList.remove('hidden');
+    }
+  }
+
+  function updateAuthCredentials() {
+    const nu = String(document.getElementById('newAuthUserInput')?.value || '').trim();
+    const np = String(document.getElementById('newAuthPassInput')?.value || '').trim();
+    if (!nu || !np) {
+      showBanner('Preencha o novo usuário e a nova senha.', 'warning');
+      return;
+    }
+    try {
+      localStorage.setItem(AUTH_CREDS_STORAGE_KEY, JSON.stringify({ user: nu, pass: np }));
+      document.getElementById('newAuthUserInput').value = '';
+      document.getElementById('newAuthPassInput').value = '';
+      showBanner(`Login atualizado para "${nu}".`, 'success');
+    } catch (e) {
+      showBanner('Não foi possível salvar as credenciais.', 'error');
+    }
+  }
+
+  function checkInitialAuthSession() {
+    let unlocked = false;
+    try {
+      unlocked = localStorage.getItem(AUTH_SESSION_STORAGE_KEY) === '1' || sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY) === '1';
+    } catch (e) {}
+    if (unlocked) unlockAppInterface();
+  }
 
   function loadSavedBase() {
     try {
@@ -1425,6 +1575,7 @@
     initMap();
     renderAll(true);
     refreshActiveTrail();
+    checkInitialAuthSession();
   });
 </script>
 </body>
