@@ -450,6 +450,76 @@
   let mapInstance = null, markersLayer = null, trailLayer = null, userMarker = null;
   let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
   let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
+  let fallbackTtsAudio = null;
+
+  function unlockAutomotiveAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    } catch (e) {}
+  }
+
+  function playMultimediaAlertChime(mode = 'stop') {
+    try {
+      unlockAutomotiveAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const notes = mode === 'delivered' ? [660, 880, 1175] : [784, 1046];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        const start = now + idx * 0.11;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.24, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.15);
+      });
+    } catch (e) {}
+  }
+
+  function playFallbackOnlineVoice(text, onFail) {
+    try {
+      if (!navigator.onLine) {
+        if (onFail) onFail();
+        return;
+      }
+      const cleanText = String(text || '').trim().slice(0, 180);
+      if (!cleanText) {
+        if (onFail) onFail();
+        return;
+      }
+      if (fallbackTtsAudio) {
+        fallbackTtsAudio.pause();
+        fallbackTtsAudio = null;
+      }
+      const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=${encodeURIComponent(cleanText)}`;
+      const audio = new Audio(url);
+      audio.volume = 1.0;
+      fallbackTtsAudio = audio;
+      audio.onerror = () => {
+        if (onFail) onFail();
+      };
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (onFail) onFail();
+        });
+      }
+    } catch (e) {
+      if (onFail) onFail();
+    }
+  }
 
   const AUTH_CREDS_STORAGE_KEY = 'rotafacil_auth_creds_v1';
   const AUTH_SESSION_STORAGE_KEY = 'rotafacil_auth_unlocked_v1';
@@ -573,16 +643,39 @@
   function hideBanner() { const b = document.getElementById('feedbackBanner'); if (b) b.classList.add('hidden'); }
 
   function speakText(text) {
-    if (!appState.voiceEnabled || !text || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'pt-BR'; u.rate = 1.06;
-      const voices = window.speechSynthesis.getVoices();
-      const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
-      if (ptVoice) u.voice = ptVoice;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
+    if (!appState.voiceEnabled || !text) return;
+    unlockAutomotiveAudio();
+
+    const hasNativeTts = 'speechSynthesis' in window;
+    const voices = hasNativeTts ? window.speechSynthesis.getVoices() : [];
+    const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) ||
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
+
+    if (hasNativeTts && voices.length > 0) {
+      try {
+        window.speechSynthesis.cancel();
+        let started = false;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'pt-BR';
+        u.rate = 1.06;
+        u.volume = 1.0;
+        if (ptVoice) u.voice = ptVoice;
+        u.onstart = () => { started = true; };
+        u.onerror = () => {
+          playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
+        };
+        window.speechSynthesis.speak(u);
+
+        setTimeout(() => {
+          if (!started && !window.speechSynthesis.speaking) {
+            playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
+          }
+        }, 550);
+        return;
+      } catch (e) {}
+    }
+
+    playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
   }
 
   function toggleVoiceGuide() {
@@ -592,10 +685,12 @@
     if (l) l.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
     if (b) b.style.color = appState.voiceEnabled ? '#6ee7b7' : '#94a3b8';
     if (appState.voiceEnabled) {
+      playMultimediaAlertChime('stop');
       const a = getActiveStop(); if (a) speakStopDetails(a);
-      showBanner('Narração ativada.', 'info');
+      showBanner('Áudio e narração ativados.', 'info');
     } else {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (fallbackTtsAudio) { fallbackTtsAudio.pause(); fallbackTtsAudio = null; }
       showBanner('Narração desativada.', 'info');
     }
   }
@@ -1568,6 +1663,12 @@
   });
 
   window.addEventListener('DOMContentLoaded', function () {
+    ['touchstart', 'click'].forEach((ev) => {
+      document.addEventListener(ev, unlockAutomotiveAudio, { once: true, passive: true });
+    });
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
     loadSavedBase(); setupWebApkSupport(); setupCopyProtection();
     appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
     appState.stops = buildStopsFromPackages(appState.rawPackages);
