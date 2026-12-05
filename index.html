@@ -87,7 +87,6 @@
   .base-home-pin { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; background: #0f172a; color: #ffffff; border: 2.5px solid #38bdf8; font-size: 15px; box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45); }
   .trail-dot-handle { width: 14px !important; height: 14px !important; border-radius: 9999px !important; background-color: #ec4899 !important; border: 2px solid #ffffff !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.4) !important; cursor: grab; touch-action: none; }
   .trail-dot-handle:active { cursor: grabbing; transform: scale(1.15) !important; }
-  /* Botão flutuante no canto inferior esquerdo com transparência sutil para não obstruir controles */
   .map-float-fullscreen-btn {
     position: absolute;
     bottom: 40px;
@@ -175,7 +174,6 @@
     border-color: #334155 !important;
   }
   body.phone-sim-active #map { height: 240px !important; }
-  /* Tela de bloqueio / Login inicial */
   .auth-gate-overlay {
     position: fixed;
     inset: 0;
@@ -451,6 +449,8 @@
   let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
   let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
   let fallbackTtsAudio = null;
+  let lastSpokenSignature = '';
+  let lastSpokenAt = 0;
 
   function unlockAutomotiveAudio() {
     try {
@@ -488,14 +488,15 @@
     } catch (e) {}
   }
 
-  // Voz humana real em Português (pt-BR) via MP3 <audio>, sem depender do Pico TTS
   function playFallbackOnlineVoice(text, onFail) {
     try {
       if (fallbackTtsAudio) {
+        fallbackTtsAudio.onended = null;
+        fallbackTtsAudio.onerror = null;
         fallbackTtsAudio.pause();
         fallbackTtsAudio = null;
       }
-      const cleanText = String(text || '').trim().slice(0, 220);
+      const cleanText = String(text || '').trim().replace(/\s+/g, ' ').slice(0, 200);
       if (!cleanText) {
         if (onFail) onFail();
         return;
@@ -519,18 +520,34 @@
         audio.volume = 1.0;
         fallbackTtsAudio = audio;
 
+        let started = false;
         let settled = false;
         const failOnce = () => {
-          if (settled) return;
+          if (settled || started) return;
           settled = true;
           tryPlayNext();
         };
 
-        audio.onplaying = () => { settled = true; };
-        audio.onerror = failOnce;
+        const startTimer = setTimeout(failOnce, 1800);
+        audio.onplaying = () => {
+          started = true;
+          settled = true;
+          clearTimeout(startTimer);
+        };
+        audio.onended = () => {
+          clearTimeout(startTimer);
+          if (fallbackTtsAudio === audio) fallbackTtsAudio = null;
+        };
+        audio.onerror = () => {
+          clearTimeout(startTimer);
+          failOnce();
+        };
         const p = audio.play();
         if (p && typeof p.catch === 'function') {
-          p.catch(failOnce);
+          p.catch(() => {
+            clearTimeout(startTimer);
+            failOnce();
+          });
         }
       };
 
@@ -663,6 +680,14 @@
 
   function speakText(text) {
     if (!appState.voiceEnabled || !text) return;
+    const cleanText = String(text).trim().replace(/\s+/g, ' ');
+    if (!cleanText) return;
+
+    const now = Date.now();
+    if (cleanText === lastSpokenSignature && now - lastSpokenAt < 1800) return;
+    lastSpokenSignature = cleanText;
+    lastSpokenAt = now;
+
     unlockAutomotiveAudio();
 
     const hasNativeTts = 'speechSynthesis' in window;
@@ -670,32 +695,31 @@
     const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) ||
       voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
 
-    // Só usa speechSynthesis se houver voz em Português instalada (ignora vozes em inglês/outras línguas)
     if (hasNativeTts && ptVoice) {
       try {
         window.speechSynthesis.cancel();
         let started = false;
-        const u = new SpeechSynthesisUtterance(text);
+        const u = new SpeechSynthesisUtterance(cleanText);
         u.lang = 'pt-BR';
-        u.rate = 1.06;
+        u.rate = 1.05;
         u.volume = 1.0;
         u.voice = ptVoice;
         u.onstart = () => { started = true; };
         u.onerror = () => {
-          playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
+          if (!started) playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
         };
         window.speechSynthesis.speak(u);
 
         setTimeout(() => {
           if (!started && !window.speechSynthesis.speaking) {
-            playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
+            playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
           }
-        }, 550);
+        }, 650);
         return;
       } catch (e) {}
     }
 
-    playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
+    playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
   }
 
   function toggleVoiceGuide() {
@@ -718,8 +742,13 @@
   function speakStopDetails(stop) {
     if (!stop || !appState.voiceEnabled) return;
     const c = stop.packages.length;
-    const finais = stop.packages.map((p) => String(p.code).slice(-4).split('').join(' ')).join(', e ');
-    const text = [`Parada ${stop.stopNumber}.`, `${stop.address}, bairro ${stop.neighborhood}.`, stop.recipient ? `Destinatário ${stop.recipient}.` : '', `${c} ${c === 1 ? 'pacote' : 'pacotes'}, final ${finais}.`].filter(Boolean).join(' ');
+    const finais = stop.packages.map((p) => String(p.code).slice(-4)).join(', ');
+    const text = [
+      `Parada ${stop.stopNumber}.`,
+      `${stop.address}, bairro ${stop.neighborhood}.`,
+      stop.recipient ? `Destinatário ${stop.recipient}.` : '',
+      `${c} ${c === 1 ? 'pacote' : 'pacotes'}, final ${finais}.`
+    ].filter(Boolean).join(' ');
     speakText(text);
   }
 
