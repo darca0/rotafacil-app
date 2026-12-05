@@ -15,7 +15,6 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mespeak@2.0.2/mespeak.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -452,17 +451,193 @@
   let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
   let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
   let fallbackTtsAudio = null;
-  let offlineMeSpeakReady = false;
+  let activeFormantSpeechTimer = null;
 
-  function initOfflineSpeechEngine() {
+  function unlockAutomotiveAudio() {
     try {
-      if (typeof meSpeak === 'undefined') return;
-      meSpeak.loadConfig('https://cdn.jsdelivr.net/npm/mespeak@2.0.2/mespeak_config.json', () => {
-        meSpeak.loadVoice('https://cdn.jsdelivr.net/npm/mespeak@2.0.2/voices/pt.json', () => {
-          offlineMeSpeakReady = true;
-        });
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    } catch (e) {}
+  }
+
+  // Sintetizador de fala por formantes em WebAudio puro (100% offline, sem Pico TTS ou CDN)
+  function speakWithWebAudioFormants(text) {
+    try {
+      unlockAutomotiveAudio();
+      if (!audioCtx) return false;
+      if (activeFormantSpeechTimer) {
+        clearTimeout(activeFormantSpeechTimer);
+        activeFormantSpeechTimer = null;
+      }
+
+      const clean = String(text || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s.,!?]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 140);
+
+      if (!clean) return false;
+
+      // Formantes vocálicos (F1, F2, F3 em Hz) para português
+      const VOWEL_FORMANTS = {
+        a: [760, 1280, 2550],
+        e: [480, 1950, 2600],
+        i: [310, 2350, 3050],
+        o: [490, 920, 2450],
+        u: [330, 820, 2300]
+      };
+
+      const CONSONANT_FORMANTS = {
+        b: [220, 950, 2200, 0.04],
+        p: [240, 1000, 2250, 0.035],
+        m: [260, 1050, 2200, 0.055],
+        d: [280, 1650, 2550, 0.04],
+        t: [300, 1750, 2650, 0.035],
+        n: [290, 1550, 2500, 0.055],
+        l: [360, 1350, 2550, 0.055],
+        r: [420, 1450, 2100, 0.05],
+        s: [900, 2800, 3800, 0.055],
+        z: [550, 2400, 3400, 0.055],
+        f: [800, 2100, 3200, 0.045],
+        v: [450, 1800, 2800, 0.045],
+        c: [320, 1850, 2600, 0.04],
+        k: [320, 1850, 2600, 0.04],
+        g: [280, 1750, 2500, 0.045],
+        j: [380, 2100, 2900, 0.055],
+        x: [750, 2500, 3500, 0.055]
+      };
+
+      const expanded = clean
+        .replace(/0/g, ' zero ')
+        .replace(/1/g, ' um ')
+        .replace(/2/g, ' dois ')
+        .replace(/3/g, ' tres ')
+        .replace(/4/g, ' quatro ')
+        .replace(/5/g, ' cinco ')
+        .replace(/6/g, ' seis ')
+        .replace(/7/g, ' sete ')
+        .replace(/8/g, ' oito ')
+        .replace(/9/g, ' nove ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const now = audioCtx.currentTime + 0.02;
+      const osc = audioCtx.createOscillator();
+      const subOsc = audioCtx.createOscillator();
+      const masterGain = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      subOsc.type = 'triangle';
+
+      const f1 = audioCtx.createBiquadFilter();
+      const f2 = audioCtx.createBiquadFilter();
+      const f3 = audioCtx.createBiquadFilter();
+      f1.type = 'bandpass'; f1.Q.value = 5.5;
+      f2.type = 'bandpass'; f2.Q.value = 6.5;
+      f3.type = 'bandpass'; f3.Q.value = 7.5;
+
+      const g1 = audioCtx.createGain(); g1.gain.value = 0.55;
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.35;
+      const g3 = audioCtx.createGain(); g3.gain.value = 0.18;
+
+      osc.connect(f1); osc.connect(f2); osc.connect(f3);
+      subOsc.connect(f1);
+      f1.connect(g1); f2.connect(g2); f3.connect(g3);
+      g1.connect(masterGain); g2.connect(masterGain); g3.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      let t = now;
+      const basePitch = 132;
+      osc.frequency.setValueAtTime(basePitch, t);
+      subOsc.frequency.setValueAtTime(basePitch * 0.5, t);
+      masterGain.gain.setValueAtTime(0.0001, t);
+
+      let lastVowel = VOWEL_FORMANTS.a;
+
+      for (let i = 0; i < expanded.length; i++) {
+        const ch = expanded[i];
+        if (ch === ' ') {
+          masterGain.gain.setTargetAtTime(0.0001, t, 0.012);
+          t += 0.055;
+          continue;
+        }
+        if (ch === '.' || ch === ',' || ch === '!' || ch === '?') {
+          masterGain.gain.setTargetAtTime(0.0001, t, 0.015);
+          t += 0.12;
+          continue;
+        }
+
+        const progress = i / Math.max(1, expanded.length);
+        const pitch = basePitch * (1.06 - progress * 0.14) + ((i % 3) - 1) * 3;
+        osc.frequency.setTargetAtTime(pitch, t, 0.015);
+        subOsc.frequency.setTargetAtTime(pitch * 0.5, t, 0.015);
+
+        if (VOWEL_FORMANTS[ch]) {
+          const [vf1, vf2, vf3] = VOWEL_FORMANTS[ch];
+          lastVowel = [vf1, vf2, vf3];
+          f1.frequency.setTargetAtTime(vf1, t, 0.014);
+          f2.frequency.setTargetAtTime(vf2, t, 0.014);
+          f3.frequency.setTargetAtTime(vf3, t, 0.014);
+          masterGain.gain.setTargetAtTime(0.32, t, 0.012);
+          t += 0.088;
+        } else {
+          const cf = CONSONANT_FORMANTS[ch] || [lastVowel[0] * 0.75, lastVowel[1] * 0.9, lastVowel[2], 0.042];
+          f1.frequency.setTargetAtTime(cf[0], t, 0.01);
+          f2.frequency.setTargetAtTime(cf[1], t, 0.01);
+          f3.frequency.setTargetAtTime(cf[2], t, 0.01);
+          const isUnvoiced = ch === 's' || ch === 'f' || ch === 'x' || ch === 'p' || ch === 't' || ch === 'k';
+          masterGain.gain.setTargetAtTime(isUnvoiced ? 0.14 : 0.24, t, 0.01);
+          t += cf[3];
+        }
+      }
+
+      masterGain.gain.setTargetAtTime(0.0001, t, 0.015);
+      const stopAt = t + 0.06;
+      osc.start(now);
+      subOsc.start(now);
+      osc.stop(stopAt);
+      subOsc.stop(stopAt);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function playMultimediaAlertChime(mode = 'stop') {
+    try {
+      unlockAutomotiveAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const notes = mode === 'delivered' ? [660, 880, 1175] : [784, 1046];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        const start = now + idx * 0.11;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.24, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.15);
       });
     } catch (e) {}
+  }
+
+  function playFallbackOnlineVoice(text, onFail) {
+    if (speakWithWebAudioFormants(text)) return;
+    if (onFail) onFail();
   }
 
   function unlockAutomotiveAudio() {
@@ -1700,7 +1875,6 @@
     ['touchstart', 'click'].forEach((ev) => {
       document.addEventListener(ev, unlockAutomotiveAudio, { once: true, passive: true });
     });
-    initOfflineSpeechEngine();
     if ('speechSynthesis' in window) {
       window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
     }
