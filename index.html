@@ -15,6 +15,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mespeak@2.0.2/mespeak.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -451,6 +452,18 @@
   let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
   let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
   let fallbackTtsAudio = null;
+  let offlineMeSpeakReady = false;
+
+  function initOfflineSpeechEngine() {
+    try {
+      if (typeof meSpeak === 'undefined') return;
+      meSpeak.loadConfig('https://cdn.jsdelivr.net/npm/mespeak@2.0.2/mespeak_config.json', () => {
+        meSpeak.loadVoice('https://cdn.jsdelivr.net/npm/mespeak@2.0.2/voices/pt.json', () => {
+          offlineMeSpeakReady = true;
+        });
+      });
+    } catch (e) {}
+  }
 
   function unlockAutomotiveAudio() {
     try {
@@ -463,6 +476,23 @@
         window.speechSynthesis.getVoices();
       }
     } catch (e) {}
+  }
+
+  function speakWithOfflineEngine(text, onFail) {
+    try {
+      if (offlineMeSpeakReady && typeof meSpeak !== 'undefined') {
+        meSpeak.stop();
+        meSpeak.speak(String(text || '').slice(0, 180), {
+          amplitude: 130,
+          pitch: 48,
+          speed: 155,
+          wordgap: 3
+        });
+        return true;
+      }
+    } catch (e) {}
+    if (onFail) onFail();
+    return false;
   }
 
   function playMultimediaAlertChime(mode = 'stop') {
@@ -490,6 +520,10 @@
 
   function playFallbackOnlineVoice(text, onFail) {
     try {
+      if (offlineMeSpeakReady && typeof meSpeak !== 'undefined') {
+        speakWithOfflineEngine(text, onFail);
+        return;
+      }
       if (!navigator.onLine) {
         if (onFail) onFail();
         return;
@@ -508,16 +542,16 @@
       audio.volume = 1.0;
       fallbackTtsAudio = audio;
       audio.onerror = () => {
-        if (onFail) onFail();
+        speakWithOfflineEngine(cleanText, onFail);
       };
       const p = audio.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
-          if (onFail) onFail();
+          speakWithOfflineEngine(cleanText, onFail);
         });
       }
     } catch (e) {
-      if (onFail) onFail();
+      speakWithOfflineEngine(text, onFail);
     }
   }
 
@@ -1666,6 +1700,7 @@
     ['touchstart', 'click'].forEach((ev) => {
       document.addEventListener(ev, unlockAutomotiveAudio, { once: true, passive: true });
     });
+    initOfflineSpeechEngine();
     if ('speechSynthesis' in window) {
       window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
     }
