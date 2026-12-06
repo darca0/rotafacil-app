@@ -15,6 +15,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mespeak@2.0.2/mespeak.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -87,36 +88,8 @@
   .base-home-pin { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; background: #0f172a; color: #ffffff; border: 2.5px solid #38bdf8; font-size: 15px; box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45); }
   .trail-dot-handle { width: 14px !important; height: 14px !important; border-radius: 9999px !important; background-color: #ec4899 !important; border: 2px solid #ffffff !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.4) !important; cursor: grab; touch-action: none; }
   .trail-dot-handle:active { cursor: grabbing; transform: scale(1.15) !important; }
-  .map-float-fullscreen-btn {
-    position: absolute;
-    bottom: 40px;
-    left: 0;
-    z-index: 1200;
-    width: 24px;
-    height: 24px;
-    border-radius: 0 6px 0 0;
-    background-color: rgba(15, 23, 42, 0.22);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
-    color: rgba(255, 255, 255, 0.85);
-    border-top: 1px solid rgba(56, 189, 248, 0.45);
-    border-right: 1px solid rgba(56, 189, 248, 0.45);
-    border-bottom: none;
-    border-left: none;
-    font-size: 12px;
-    font-weight: 800;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: none;
-    cursor: pointer;
-    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  }
-  .map-float-fullscreen-btn:hover {
-    background-color: rgba(15, 23, 42, 0.55);
-    border-color: rgba(56, 189, 248, 0.85);
-    color: #ffffff;
-  }
+  .map-float-fullscreen-btn { position: absolute; bottom: 40px; left: 0; z-index: 1200; width: 24px; height: 24px; border-radius: 0 6px 0 0; background-color: rgba(15, 23, 42, 0.22); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); color: rgba(255, 255, 255, 0.85); border-top: 1px solid rgba(56, 189, 248, 0.45); border-right: 1px solid rgba(56, 189, 248, 0.45); border-bottom: none; border-left: none; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; cursor: pointer; transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+  .map-float-fullscreen-btn:hover { background-color: rgba(15, 23, 42, 0.55); border-color: rgba(56, 189, 248, 0.85); color: #ffffff; }
   .map-float-fullscreen-btn:active { transform: scale(0.95); }
   @page { size: A4 portrait; margin: 8mm 5mm; }
   @media print {
@@ -140,63 +113,20 @@
   body.map-fullscreen-active #feedbackBanner { display: none !important; }
   body.map-fullscreen-active main { padding: 0 !important; margin: 0 !important; display: block !important; height: 100vh !important; }
   body.map-fullscreen-active main > section:first-child { height: 100vh !important; display: block !important; }
-  body.map-fullscreen-active #mapWrapper {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    z-index: 99999 !important;
-    border-radius: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
+  body.map-fullscreen-active #mapWrapper { position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 99999 !important; border-radius: 0 !important; border: none !important; box-shadow: none !important; }
   body.map-fullscreen-active #mapWrapper #map { height: calc(100vh - 40px) !important; }
-  body.map-fullscreen-active #mapWrapper .map-float-fullscreen-btn {
-    bottom: 40px;
-    left: 0;
-    background-color: rgba(225, 29, 72, 0.35);
-    border-color: rgba(255, 255, 255, 0.65);
-    color: #ffffff;
-  }
-  body.map-fullscreen-active #mapWrapper .map-bottom-bar {
-    position: absolute !important;
-    bottom: 0 !important;
-    width: 100% !important;
-    background-color: #0f172a !important;
-    border-top: none !important;
-    z-index: 100000 !important;
-  }
+  body.map-fullscreen-active #mapWrapper .map-float-fullscreen-btn { bottom: 40px; left: 0; background-color: rgba(225, 29, 72, 0.35); border-color: rgba(255, 255, 255, 0.65); color: #ffffff; }
+  body.map-fullscreen-active #mapWrapper .map-bottom-bar { position: absolute !important; bottom: 0 !important; width: 100% !important; background-color: #0f172a !important; border-top: none !important; z-index: 100000 !important; }
   body.map-fullscreen-active #mapWrapper .map-bottom-bar span { color: #cbd5e1 !important; }
-  body.map-fullscreen-active #mapWrapper .map-bottom-bar button:not(#btnExitFullscreen) {
-    background-color: #1e293b !important;
-    color: #fff !important;
-    border-color: #334155 !important;
-  }
+  body.map-fullscreen-active #mapWrapper .map-bottom-bar button:not(#btnExitFullscreen) { background-color: #1e293b !important; color: #fff !important; border-color: #334155 !important; }
   body.phone-sim-active #map { height: 240px !important; }
-  .auth-gate-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 999999;
-    background: linear-gradient(145deg, #020617 0%, #0f172a 55%, #1e293b 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
+  .auth-gate-overlay { position: fixed; inset: 0; z-index: 999999; background: linear-gradient(145deg, #020617 0%, #0f172a 55%, #1e293b 100%); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .auth-gate-overlay.hidden { display: none !important; }
-  .auth-gate-card {
-    width: 100%;
-    max-width: 380px;
-    background: #ffffff;
-    border-radius: 20px;
-    padding: 24px 20px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
-    border: 1px solid #334155;
-  }
+  .auth-gate-card { width: 100%; max-width: 380px; background: #ffffff; border-radius: 20px; padding: 24px 20px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65); border: 1px solid #334155; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
 <div id="authGateOverlay" class="auth-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
   <div class="auth-gate-card space-y-4">
     <div class="flex items-center gap-3">
@@ -208,7 +138,6 @@
         <p class="text-xs text-slate-500">Acesso protegido • Digite seu login e senha</p>
       </div>
     </div>
-
     <form id="authLoginForm" onsubmit="handleAuthLogin(event)" class="space-y-3">
       <div>
         <label for="authUserInput" class="block text-xs font-extrabold text-slate-700 mb-1">Usuário</label>
@@ -285,15 +214,7 @@
     <section class="lg:col-span-7 flex flex-col gap-4">
       <div id="mapWrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative w-full mx-auto">
         <div id="map" style="height: 310px; width: 100%;"></div>
-        <button
-          type="button"
-          onclick="toggleMapFullscreen()"
-          id="btnFullscreenFloat"
-          class="map-float-fullscreen-btn"
-          title="Tela Cheia do Mapa"
-          aria-label="Tela Cheia do Mapa"
-        >⛶</button>
-
+        <button type="button" onclick="toggleMapFullscreen()" id="btnFullscreenFloat" class="map-float-fullscreen-btn" title="Tela Cheia do Mapa" aria-label="Tela Cheia do Mapa">⛶</button>
         <div class="map-bottom-bar px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-nowrap">
           <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700 min-w-0">
             <span id="gpsDistanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold shrink-0"></span>
@@ -304,7 +225,6 @@
             <button type="button" onclick="centerMapOnActiveStop()" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-800 cursor-pointer px-2 py-1 rounded bg-blue-50 border border-blue-100">Centralizar</button>
           </div>
         </div>
-
         <button type="button" id="btnExitFullscreen" onclick="toggleMapFullscreen()" class="hidden absolute top-3 right-3 z-[9999] bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-lg border border-rose-700 flex items-center justify-center cursor-pointer">✕ Sair</button>
       </div>
       <div id="activeStopCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5"></div>
@@ -449,105 +369,22 @@
   let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
   let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
   let fallbackTtsAudio = null;
-  let fallbackLocalWavUrl = null;
-  let lastSpokenSignature = '';
-  let lastSpokenAt = 0;
 
-  function buildLocalSpeechWavUrl(text) {
+  const AUTH_CREDS_STORAGE_KEY = 'rotafacil_auth_creds_v1';
+  const AUTH_SESSION_STORAGE_KEY = 'rotafacil_auth_unlocked_v1';
+
+  function getStoredAuthCredentials() {
     try {
-      const sampleRate = 11025;
-      const clean = String(text || '').trim().slice(0, 140);
-      const syllables = Math.max(4, Math.min(28, Math.round(clean.length / 4)));
-      const durationSec = Math.min(2.2, Math.max(0.45, syllables * 0.11));
-      const numSamples = Math.floor(sampleRate * durationSec);
-      const bytesPerSample = 2;
-      const dataSize = numSamples * bytesPerSample;
-      const buffer = new ArrayBuffer(44 + dataSize);
-      const view = new DataView(buffer);
-
-      const writeStr = (offset, str) => {
-        for (let i = 0; i < str.length; i++) {
-          view.setUint8(offset + i, str.charCodeAt(i));
-        }
-      };
-
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + dataSize, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * bytesPerSample, true);
-      view.setUint16(32, bytesPerSample, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, dataSize, true);
-
-      let phase = 0;
-      for (let i = 0; i < numSamples; i++) {
-        const t = i / sampleRate;
-        const syllIdx = Math.floor(t / 0.11);
-        const syllPos = (t % 0.11) / 0.11;
-        const charCode = clean.charCodeAt(syllIdx % Math.max(1, clean.length)) || 101;
-        const pitch = 145 + (charCode % 45);
-        const env = Math.sin(Math.PI * Math.min(1, syllPos));
-        const endFade = Math.min(1, (numSamples - i) / (sampleRate * 0.05));
-        phase += (2 * Math.PI * pitch) / sampleRate;
-        const sample =
-          Math.sin(phase) * 0.55 +
-          Math.sin(phase * 2) * 0.25 +
-          Math.sin(phase * 3) * 0.1;
-        const amp = Math.max(-1, Math.min(1, sample * env * endFade * 0.65));
-        view.setInt16(44 + i * 2, Math.round(amp * 32767), true);
+      const raw = localStorage.getItem(AUTH_CREDS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.user && parsed.pass) return parsed;
       }
-
-      if (fallbackLocalWavUrl) {
-        try { URL.revokeObjectURL(fallbackLocalWavUrl); } catch (e) {}
-      }
-      const blob = new Blob([buffer], { type: 'audio/wav' });
-      fallbackLocalWavUrl = URL.createObjectURL(blob);
-      return fallbackLocalWavUrl;
-    } catch (e) {
-      return null;
-    }
+    } catch (e) {}
+    return { user: 'admin', pass: '1234' };
   }
 
-  function playLocalWavFallback(text, onFail) {
-    try {
-      const wavUrl = buildLocalSpeechWavUrl(text);
-      if (!wavUrl) {
-        if (onFail) onFail();
-        return;
-      }
-      if (fallbackTtsAudio) {
-        fallbackTtsAudio.onended = null;
-        fallbackTtsAudio.onerror = null;
-        fallbackTtsAudio.pause();
-        fallbackTtsAudio = null;
-      }
-      const audio = new Audio(wavUrl);
-      audio.volume = 1.0;
-      fallbackTtsAudio = audio;
-      audio.onended = () => {
-        if (fallbackTtsAudio === audio) fallbackTtsAudio = null;
-      };
-      audio.onerror = () => {
-        if (fallbackTtsAudio === audio) fallbackTtsAudio = null;
-        if (onFail) onFail();
-      };
-      const p = audio.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          if (onFail) onFail();
-        });
-      }
-    } catch (e) {
-      if (onFail) onFail();
-    }
-  }
-
+  // ===== DESBLOQUEIO E CONTROLE DE ÁUDIO =====
   function unlockAutomotiveAudio() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -557,6 +394,9 @@
       }
       if ('speechSynthesis' in window) {
         window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
       }
     } catch (e) {}
   }
@@ -586,87 +426,100 @@
 
   function playFallbackOnlineVoice(text, onFail) {
     try {
-      if (fallbackTtsAudio) {
-        fallbackTtsAudio.onended = null;
-        fallbackTtsAudio.onerror = null;
-        fallbackTtsAudio.pause();
-        fallbackTtsAudio = null;
+      if (!navigator.onLine) {
+        if (onFail) onFail();
+        return;
       }
-      const cleanText = String(text || '').trim().replace(/\s+/g, ' ').slice(0, 200);
+      const cleanText = String(text || '').trim().slice(0, 180);
       if (!cleanText) {
         if (onFail) onFail();
         return;
       }
-      const encoded = encodeURIComponent(cleanText);
-      const urls = [
-        `https://api.streamelements.com/kappa/v2/speech?voice=Camila&text=${encoded}`,
-        `https://api.streamelements.com/kappa/v2/speech?voice=Vitoria&text=${encoded}`,
-        `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=${encoded}`
-      ];
-
-      let attempt = 0;
-      const tryPlayNext = () => {
-        if (attempt >= urls.length) {
-          playLocalWavFallback(cleanText, onFail);
-          return;
-        }
-        const audio = new Audio(urls[attempt]);
-        attempt += 1;
-        audio.preload = 'auto';
-        audio.volume = 1.0;
-        fallbackTtsAudio = audio;
-
-        let started = false;
-        let settled = false;
-        const failOnce = () => {
-          if (settled || started) return;
-          settled = true;
-          tryPlayNext();
-        };
-
-        const startTimer = setTimeout(failOnce, 1800);
-        audio.onplaying = () => {
-          started = true;
-          settled = true;
-          clearTimeout(startTimer);
-        };
-        audio.onended = () => {
-          clearTimeout(startTimer);
-          if (fallbackTtsAudio === audio) fallbackTtsAudio = null;
-        };
-        audio.onerror = () => {
-          clearTimeout(startTimer);
-          failOnce();
-        };
-        const p = audio.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(() => {
-            clearTimeout(startTimer);
-            failOnce();
-          });
-        }
+      if (fallbackTtsAudio) {
+        fallbackTtsAudio.pause();
+        fallbackTtsAudio = null;
+      }
+      const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=${encodeURIComponent(cleanText)}`;
+      const audio = new Audio(url);
+      audio.volume = 1.0;
+      fallbackTtsAudio = audio;
+      audio.onerror = () => {
+        if (onFail) onFail();
       };
-
-      tryPlayNext();
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (onFail) onFail();
+        });
+      }
     } catch (e) {
       if (onFail) onFail();
     }
   }
 
-  const AUTH_CREDS_STORAGE_KEY = 'rotafacil_auth_creds_v1';
-  const AUTH_SESSION_STORAGE_KEY = 'rotafacil_auth_unlocked_v1';
+  function speakText(text) {
+    if (!appState.voiceEnabled || !text) return;
+    unlockAutomotiveAudio();
 
-  function getStoredAuthCredentials() {
-    try {
-      const raw = localStorage.getItem(AUTH_CREDS_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.user && parsed.pass) return parsed;
-      }
-    } catch (e) {}
-    return { user: 'admin', pass: '1234' };
+    const hasNativeTts = 'speechSynthesis' in window;
+    const voices = hasNativeTts ? window.speechSynthesis.getVoices() : [];
+    const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) ||
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
+
+    if (hasNativeTts && voices.length > 0) {
+      try {
+        window.speechSynthesis.cancel();
+        let started = false;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'pt-BR';
+        u.rate = 1.06;
+        u.volume = 1.0;
+        if (ptVoice) u.voice = ptVoice;
+        u.onstart = () => { started = true; };
+        u.onerror = () => {
+          playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
+        };
+        window.speechSynthesis.speak(u);
+
+        setTimeout(() => {
+          if (!started && !window.speechSynthesis.speaking) {
+            playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
+          }
+        }, 550);
+        return;
+      } catch (e) {}
+    }
+
+    playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
   }
 
+  function toggleVoiceGuide() {
+    unlockAutomotiveAudio();
+    appState.voiceEnabled = !appState.voiceEnabled;
+    const i = document.getElementById('voiceIcon'), l = document.getElementById('voiceLabel'), b = document.getElementById('voiceToggleBtn');
+    if (i) i.textContent = appState.voiceEnabled ? '🔊' : '🔇';
+    if (l) l.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
+    if (b) b.style.color = appState.voiceEnabled ? '#6ee7b7' : '#94a3b8';
+    if (appState.voiceEnabled) {
+      playMultimediaAlertChime('stop');
+      const a = getActiveStop(); if (a) speakStopDetails(a);
+      showBanner('Áudio e narração ativados.', 'info');
+    } else {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (fallbackTtsAudio) { fallbackTtsAudio.pause(); fallbackTtsAudio = null; }
+      showBanner('Narração desativada.', 'info');
+    }
+  }
+
+  function speakStopDetails(stop) {
+    if (!stop || !appState.voiceEnabled) return;
+    const c = stop.packages.length;
+    const finais = stop.packages.map((p) => String(p.code).slice(-4).split('').join(' ')).join(', e ');
+    const text = [`Parada ${stop.stopNumber}.`, `${stop.address}, bairro ${stop.neighborhood}.`, stop.recipient ? `Destinatário ${stop.recipient}.` : '', `${c} ${c === 1 ? 'pacote' : 'pacotes'}, final ${finais}.`].filter(Boolean).join(' ');
+    speakText(text);
+  }
+
+  // ===== LOGIN E SESSÃO =====
   function unlockAppInterface() {
     const gate = document.getElementById('authGateOverlay');
     const frame = document.getElementById('phoneSimFrame');
@@ -692,6 +545,8 @@
 
   function handleAuthLogin(event) {
     if (event) event.preventDefault();
+    unlockAutomotiveAudio(); // Desbloqueia áudio no clique do botão
+    
     const uInp = document.getElementById('authUserInput');
     const pInp = document.getElementById('authPassInput');
     const rem = document.getElementById('authRememberCheckbox');
@@ -739,6 +594,7 @@
     if (unlocked) unlockAppInterface();
   }
 
+  // ===== BASE E ESTADO =====
   function loadSavedBase() {
     try {
       const saved = localStorage.getItem('rotafacil_base_location_v1');
@@ -774,85 +630,10 @@
 
   function hideBanner() { const b = document.getElementById('feedbackBanner'); if (b) b.classList.add('hidden'); }
 
-  function speakText(text) {
-    if (!appState.voiceEnabled || !text) return;
-    const cleanText = String(text).trim().replace(/\s+/g, ' ');
-    if (!cleanText) return;
-
-    const now = Date.now();
-    if (cleanText === lastSpokenSignature && now - lastSpokenAt < 1800) return;
-    lastSpokenSignature = cleanText;
-    lastSpokenAt = now;
-
-    unlockAutomotiveAudio();
-
-    const hasNativeTts = 'speechSynthesis' in window;
-    const voices = hasNativeTts ? window.speechSynthesis.getVoices() : [];
-    const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) ||
-      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
-
-    if (hasNativeTts && ptVoice) {
-      try {
-        window.speechSynthesis.cancel();
-        let started = false;
-        const u = new SpeechSynthesisUtterance(cleanText);
-        u.lang = 'pt-BR';
-        u.rate = 1.05;
-        u.volume = 1.0;
-        u.voice = ptVoice;
-        u.onstart = () => { started = true; };
-        u.onerror = () => {
-          if (!started) playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
-        };
-        window.speechSynthesis.speak(u);
-
-        setTimeout(() => {
-          if (!started && !window.speechSynthesis.speaking) {
-            playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
-          }
-        }, 650);
-        return;
-      } catch (e) {}
-    }
-
-    playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
-  }
-
-  function toggleVoiceGuide() {
-    appState.voiceEnabled = !appState.voiceEnabled;
-    const i = document.getElementById('voiceIcon'), l = document.getElementById('voiceLabel'), b = document.getElementById('voiceToggleBtn');
-    if (i) i.textContent = appState.voiceEnabled ? '🔊' : '🔇';
-    if (l) l.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
-    if (b) b.style.color = appState.voiceEnabled ? '#6ee7b7' : '#94a3b8';
-    if (appState.voiceEnabled) {
-      playMultimediaAlertChime('stop');
-      const a = getActiveStop(); if (a) speakStopDetails(a);
-      showBanner('Áudio e narração ativados.', 'info');
-    } else {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      if (fallbackTtsAudio) { fallbackTtsAudio.pause(); fallbackTtsAudio = null; }
-      showBanner('Narração desativada.', 'info');
-    }
-  }
-
-  function speakStopDetails(stop) {
-    if (!stop || !appState.voiceEnabled) return;
-    const c = stop.packages.length;
-    const finais = stop.packages.map((p) => String(p.code).slice(-4)).join(', ');
-    const text = [
-      `Parada ${stop.stopNumber}.`,
-      `${stop.address}, bairro ${stop.neighborhood}.`,
-      stop.recipient ? `Destinatário ${stop.recipient}.` : '',
-      `${c} ${c === 1 ? 'pacote' : 'pacotes'}, final ${finais}.`
-    ].filter(Boolean).join(' ');
-    speakText(text);
-  }
-
   function playScanBeep(ok = true) {
     try {
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      unlockAutomotiveAudio();
+      if (!audioCtx) return;
       const now = audioCtx.currentTime;
       if (ok) {
         const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
@@ -1118,6 +899,7 @@
     if (!appState.deliveredStopIds.includes(id)) { appState.deliveredStopIds.push(id); appState.deliveredTimestamps[id] = Date.now(); }
     const np = appState.stops.find((st) => !appState.deliveredStopIds.includes(st.id) && (appState.selectedNeighborhood === 'ALL' || st.neighborhood === appState.selectedNeighborhood)) || appState.stops.find((st) => !appState.deliveredStopIds.includes(st.id));
     if (np) appState.activeStopId = np.id;
+    playMultimediaAlertChime('delivered');
     renderAll(true); refreshActiveTrail();
     if (np && appState.voiceEnabled) speakStopDetails(np);
   }
@@ -1323,8 +1105,10 @@
     if (typeof L === 'undefined') return;
     const mc = document.getElementById('map'); if (!mc || mapInstance) return;
 
+    // Mapa com zoom máximo alto
     mapInstance = L.map('map', { zoomControl: true, tap: false, bounceAtZoomLimits: false, maxZoom: 19 }).setView([-22.725, -47.649], 14);
 
+    // Camada Esri World Street Map (gratuita, sem API Key, com nomes de ruas)
     const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
       maxNativeZoom: 19,
@@ -1432,9 +1216,8 @@
 
   function playGeigerTone(dur = 0.08, freq = 920) {
     try {
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      unlockAutomotiveAudio();
+      if (!audioCtx) return;
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = 'square'; o.frequency.setValueAtTime(freq, audioCtx.currentTime); g.gain.setValueAtTime(0.08, audioCtx.currentTime);
       o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
@@ -1463,6 +1246,7 @@
   }
 
   function toggleGpsTracking() {
+    unlockAutomotiveAudio();
     if (!navigator.geolocation) { showBanner('Sem geolocalização.', 'error'); return; }
     if (appState.gpsWatching) {
       if (appState.gpsWatchId !== null) navigator.geolocation.clearWatch(appState.gpsWatchId);
@@ -1485,7 +1269,7 @@
     );
   }
 
-  function openScannerModal() { const m = document.getElementById('scannerModal'); if (!m) return; updateScannerStats(); m.classList.remove('hidden'); }
+  function openScannerModal() { unlockAutomotiveAudio(); const m = document.getElementById('scannerModal'); if (!m) return; updateScannerStats(); m.classList.remove('hidden'); }
   function closeScannerModal() { stopCameraScanner(); const m = document.getElementById('scannerModal'); if (m) m.classList.add('hidden'); }
 
   function startCameraScanner() {
@@ -1548,6 +1332,7 @@
   }
 
   function dictateRecipientName() {
+    unlockAutomotiveAudio();
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const inp = document.getElementById('scanRecipientNameInput');
     if (!SR) { showBanner('Ditado não suportado.', 'warning'); return; }
@@ -1693,39 +1478,6 @@
   function updateBoxLabel(nb, v) { appState.boxLabels[nb] = v; }
   function togglePackageChecked(uid) { appState.checkedPackages[uid] = !appState.checkedPackages[uid]; }
 
-  function toggleMapFullscreen() {
-    const wrapper = document.getElementById('mapWrapper');
-    const btnExit = document.getElementById('btnExitFullscreen');
-    const btnFull = document.getElementById('btnFullscreen');
-    const btnFloat = document.getElementById('btnFullscreenFloat');
-    if (!wrapper) return;
-
-    const isFull = document.body.classList.toggle('map-fullscreen-active');
-
-    if (isFull) {
-      if (btnExit) btnExit.classList.remove('hidden');
-      if (btnFull) btnFull.textContent = '✖';
-      if (btnFloat) {
-        btnFloat.textContent = '✖';
-        btnFloat.title = 'Sair da Tela Cheia';
-      }
-    } else {
-      if (btnExit) btnExit.classList.add('hidden');
-      if (btnFull) btnFull.textContent = '⛶';
-      if (btnFloat) {
-        btnFloat.textContent = '⛶';
-        btnFloat.title = 'Tela Cheia do Mapa';
-      }
-    }
-
-    setTimeout(() => {
-      if (mapInstance) {
-        mapInstance.invalidateSize();
-        if (!isFull) centerMapOnActiveStop();
-      }
-    }, 400);
-  }
-
   function togglePhoneSimulator() {
     appState.phoneSimActive = !appState.phoneSimActive;
     document.body.classList.toggle('phone-sim-active', appState.phoneSimActive);
@@ -1734,7 +1486,31 @@
     if (mapInstance) setTimeout(() => mapInstance.invalidateSize(), 200);
   }
 
+  function toggleMapFullscreen() {
+    unlockAutomotiveAudio(); // Desbloqueia áudio no primeiro clique na tela cheia
+    const btnExit = document.getElementById('btnExitFullscreen');
+    const btnFull = document.getElementById('btnFullscreen');
+    
+    const isFull = document.body.classList.toggle('map-fullscreen-active');
+
+    if (isFull) {
+      if (btnExit) btnExit.classList.remove('hidden');
+      if (btnFull) btnFull.textContent = '✖';
+    } else {
+      if (btnExit) btnExit.classList.add('hidden');
+      if (btnFull) btnFull.textContent = '⛶';
+    }
+
+    setTimeout(() => {
+      if (mapInstance) {
+        mapInstance.invalidateSize();
+        if (!isFull) centerMapOnActiveStop(); 
+      }
+    }, 400);
+  }
+
   function installPwaApp() {
+    unlockAutomotiveAudio();
     if (appState.deferredInstallPrompt) {
       appState.deferredInstallPrompt.prompt();
       appState.deferredInstallPrompt.userChoice.then((ch) => {
@@ -1807,20 +1583,25 @@
     const b = document.getElementById('installAppBtn'); if (b) b.classList.remove('hidden');
   });
 
+  // Desbloqueio global de áudio no primeiro clique da tela
+  document.addEventListener('click', function unlockOnce() {
+    unlockAutomotiveAudio();
+    document.removeEventListener('click', unlockOnce);
+  }, { once: true });
+
   window.addEventListener('DOMContentLoaded', function () {
-    ['touchstart', 'click'].forEach((ev) => {
-      document.addEventListener(ev, unlockAutomotiveAudio, { once: true, passive: true });
-    });
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-    }
-    loadSavedBase(); setupWebApkSupport(); setupCopyProtection();
+    loadSavedBase();
+    setupWebApkSupport();
+    setupCopyProtection();
+    
     appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
     appState.stops = buildStopsFromPackages(appState.rawPackages);
     appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+    
     initMap();
     renderAll(true);
     refreshActiveTrail();
+    
     checkInitialAuthSession();
   });
 </script>
