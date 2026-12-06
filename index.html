@@ -15,7 +15,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mespeak@2.0.2/mespeak.min.js"></script>
+
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -423,7 +423,6 @@
       });
     } catch (e) {}
   }
-
   function playFallbackOnlineVoice(text, onFail) {
     try {
       if (!navigator.onLine) {
@@ -439,13 +438,17 @@
         fallbackTtsAudio.pause();
         fallbackTtsAudio = null;
       }
-      const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=${encodeURIComponent(cleanText)}`;
+      
+      // Usa o servidor de voz do Google Tradutor em português (voz humana e natural)
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=${encodeURIComponent(cleanText)}`;
       const audio = new Audio(url);
       audio.volume = 1.0;
       fallbackTtsAudio = audio;
+      
       audio.onerror = () => {
         if (onFail) onFail();
       };
+      
       const p = audio.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
@@ -456,43 +459,42 @@
       if (onFail) onFail();
     }
   }
-
+ 
   function speakText(text) {
     if (!appState.voiceEnabled || !text) return;
     unlockAutomotiveAudio();
 
+    // Tenta usar a voz nativa do sistema
     const hasNativeTts = 'speechSynthesis' in window;
     const voices = hasNativeTts ? window.speechSynthesis.getVoices() : [];
-    const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br')) ||
-      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
+    
+    // Procura especificamente por uma voz de português (Brasil)
+    const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase() === 'pt-br') || 
+                    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
 
-    if (hasNativeTts && voices.length > 0) {
+    // Se achou uma voz em português e o navegador suporta, usa ela
+    if (hasNativeTts && ptVoice) {
       try {
         window.speechSynthesis.cancel();
-        let started = false;
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'pt-BR';
-        u.rate = 1.06;
+        u.voice = ptVoice;
+        u.rate = 1.05;
         u.volume = 1.0;
-        if (ptVoice) u.voice = ptVoice;
-        u.onstart = () => { started = true; };
         u.onerror = () => {
+          // Se falhar, aciona a voz do Google Tradutor
           playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
         };
         window.speechSynthesis.speak(u);
-
-        setTimeout(() => {
-          if (!started && !window.speechSynthesis.speaking) {
-            playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
-          }
-        }, 550);
         return;
       } catch (e) {}
     }
 
+    // Se NÃO achou voz em português, não deixa ler com voz em inglês (alienígena)
+    // Vai direto para a voz humana do Google Tradutor
     playFallbackOnlineVoice(text, () => playMultimediaAlertChime('stop'));
   }
-
+ 
   function toggleVoiceGuide() {
     unlockAutomotiveAudio();
     appState.voiceEnabled = !appState.voiceEnabled;
