@@ -10,12 +10,11 @@
 <meta name="apple-mobile-web-app-title" content="RotaFácil" />
 <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cg transform='translate(256 256) scale(0.76) translate(-256 -256)'%3E%3Crect x='88' y='408' width='104' height='22' rx='11' fill='%233b82f6'/%3E%3Crect x='204' y='408' width='104' height='22' rx='11' fill='%2310b981'/%3E%3Crect x='320' y='408' width='104' height='22' rx='11' fill='%23ef4444'/%3E%3Cpath d='M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z' fill='%23dc2626'/%3E%3Ccircle cx='256' cy='212' r='82' fill='%230f172a'/%3E%3Cpolygon points='256,154 312,184 256,214 200,184' fill='%23fde68a'/%3E%3Cpolygon points='200,184 256,214 256,272 200,242' fill='%23f59e0b'/%3E%3Cpolygon points='312,184 256,214 256,272 312,242' fill='%23b45309'/%3E%3C/g%3E%3C/svg%3E" />
 <link id="dynamic-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cg transform='translate(256 256) scale(0.76) translate(-256 -256)'%3E%3Crect x='88' y='408' width='104' height='22' rx='11' fill='%233b82f6'/%3E%3Crect x='204' y='408' width='104' height='22' rx='11' fill='%2310b981'/%3E%3Crect x='320' y='408' width='104' height='22' rx='11' fill='%23ef4444'/%3E%3Cpath d='M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z' fill='%23dc2626'/%3E%3Ccircle cx='256' cy='212' r='82' fill='%230f172a'/%3E%3Cpolygon points='256,154 312,184 256,214 200,184' fill='%23fde68a'/%3E%3Cpolygon points='200,184 256,214 256,272 200,242' fill='%23f59e0b'/%3E%3Cpolygon points='312,184 256,214 256,272 312,242' fill='%23b45309'/%3E%3C/g%3E%3C/svg%3E" />
-<link id="pwa-manifest-link" rel="manifest" href="./manifest.json" />
+<link id="pwa-manifest-link" rel="manifest" href="" />
 <title>RotaFácil SPX &amp; ML — Roteirizador e Organizador de Entregas</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -369,8 +368,6 @@
   let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
   let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
   let fallbackTtsAudio = null;
-  let lastSpeechSignature = '';
-  let lastSpeechAt = 0;
 
   const AUTH_CREDS_STORAGE_KEY = 'rotafacil_auth_creds_v1';
   const AUTH_SESSION_STORAGE_KEY = 'rotafacil_auth_unlocked_v1';
@@ -386,6 +383,7 @@
     return { user: 'admin', pass: '1234' };
   }
 
+  // ===== DESBLOQUEIO E CONTROLE DE ÁUDIO =====
   function unlockAutomotiveAudio() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -395,9 +393,6 @@
       }
       if ('speechSynthesis' in window) {
         window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = () => {
-          window.speechSynthesis.getVoices();
-        };
       }
     } catch (e) {}
   }
@@ -460,37 +455,31 @@
 
   function speakText(text) {
     if (!appState.voiceEnabled || !text) return;
-    const cleanText = String(text || '').trim();
-    if (!cleanText) return;
-    const now = Date.now();
-    if (cleanText === lastSpeechSignature && now - lastSpeechAt < 1200) return;
-    lastSpeechSignature = cleanText;
-    lastSpeechAt = now;
-
     unlockAutomotiveAudio();
 
-    const hasNativeTts = 'speechSynthesis' in window;
-    const voices = hasNativeTts ? window.speechSynthesis.getVoices() : [];
-    const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase() === 'pt-br') ||
-                    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
-
-    if (hasNativeTts && ptVoice) {
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(cleanText);
-        u.lang = 'pt-BR';
-        u.voice = ptVoice;
-        u.rate = 1.05;
-        u.volume = 1.0;
-        u.onerror = () => {
-          playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
-        };
-        window.speechSynthesis.speak(u);
-        return;
-      } catch (e) {}
+    // Cancela qualquer áudio que esteja tocando para não misturar
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (fallbackTtsAudio) {
+      fallbackTtsAudio.pause();
+      fallbackTtsAudio = null;
     }
 
-    playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
+    // Força a voz do Google Tradutor (sempre feminina e natural)
+    playFallbackOnlineVoice(text, () => {
+      // Se estiver offline, tenta a voz nativa do sistema
+      const hasNativeTts = 'speechSynthesis' in window;
+      const voices = hasNativeTts ? window.speechSynthesis.getVoices() : [];
+      const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('pt-br'));
+      if (hasNativeTts && ptVoice) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'pt-BR';
+        u.voice = ptVoice;
+        u.rate = 1.06;
+        window.speechSynthesis.speak(u);
+      } else {
+        playMultimediaAlertChime('stop');
+      }
+    });
   }
 
   function toggleVoiceGuide() {
@@ -519,6 +508,7 @@
     speakText(text);
   }
 
+  // ===== LOGIN E SESSÃO =====
   function unlockAppInterface() {
     const gate = document.getElementById('authGateOverlay');
     const frame = document.getElementById('phoneSimFrame');
@@ -545,6 +535,7 @@
   function handleAuthLogin(event) {
     if (event) event.preventDefault();
     unlockAutomotiveAudio();
+    
     const uInp = document.getElementById('authUserInput');
     const pInp = document.getElementById('authPassInput');
     const rem = document.getElementById('authRememberCheckbox');
@@ -578,7 +569,7 @@
       localStorage.setItem(AUTH_CREDS_STORAGE_KEY, JSON.stringify({ user: nu, pass: np }));
       document.getElementById('newAuthUserInput').value = '';
       document.getElementById('newAuthPassInput').value = '';
-      showBanner(`Login atualizado para "${nu}".`, 'success');
+      showBanner(`Login atualizado para "${nu}". Clique em "Sair" e entre novamente.`, 'success');
     } catch (e) {
       showBanner('Não foi possível salvar as credenciais.', 'error');
     }
@@ -592,6 +583,7 @@
     if (unlocked) unlockAppInterface();
   }
 
+  // ===== BASE E ESTADO =====
   function loadSavedBase() {
     try {
       const saved = localStorage.getItem('rotafacil_base_location_v1');
@@ -814,38 +806,47 @@
     if (appState.voiceEnabled) speakStopDetails(reorder[0]);
   }
 
-  // Reordena todas as paradas pendentes seguintes por proximidade a partir da parada escolhida via linha trail
   async function redirectTrailToStop(id) {
     if (!id || id === appState.activeStopId) return;
     const tgt = appState.stops.find((s) => s.id === id);
-    if (!tgt || appState.deliveredStopIds.includes(tgt.id)) return;
-    const prevId = appState.activeStopId;
-    appState.sortMode = 'sequence';
+    if (!tgt) return;
 
-    if (typeof tgt.lat === 'number' && typeof tgt.lng === 'number') {
-      await orderPendingByNearestFrom(tgt.lat, tgt.lng, tgt.id);
-      if (prevId && prevId !== tgt.id && !appState.deliveredStopIds.includes(prevId)) {
-        const idxPrev = appState.stops.findIndex((s) => s.id === prevId);
-        if (idxPrev !== -1) {
-          const [movedPrev] = appState.stops.splice(idxPrev, 1);
-          appState.stops.push(movedPrev);
-          appState.stops = appState.stops.map((s, i) => ({ ...s, stopNumber: i + 1 }));
-        }
-      }
+    const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
+    const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
+    const targetObj = pending.find((s) => s.id === id) || tgt;
+    const remaining = pending.filter((s) => s.id !== id);
+
+    showBanner(`⏳ Recalculando melhores rotas a partir de ${targetObj.address}...`, 'info');
+
+    const startPt = { lat: targetObj.lat, lng: targetObj.lng };
+    const osrmOrder = await fetchOsrmTripOrder(remaining, startPt);
+
+    let newPendingOrder = [];
+    if (osrmOrder) {
+      newPendingOrder = [targetObj, ...osrmOrder];
     } else {
-      const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-      const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
-      const tObj = pending.find((s) => s.id === id) || tgt;
-      const others = pending.filter((s) => s.id !== id);
-      appState.stops = [...delivered, tObj, ...others].map((s, i) => ({ ...s, stopNumber: i + 1 }));
-      appState.activeStopId = tObj.id;
+      const remainingCopy = [...remaining];
+      newPendingOrder = [targetObj];
+      let refLat = targetObj.lat, refLng = targetObj.lng;
+      while (remainingCopy.length > 0) {
+        remainingCopy.sort((a, b) => {
+          const dA = haversineMeters(refLat, refLng, a.lat ?? refLat, a.lng ?? refLng) ?? Infinity;
+          const dB = haversineMeters(refLat, refLng, b.lat ?? refLat, b.lng ?? refLng) ?? Infinity;
+          return dA - dB;
+        });
+        const next = remainingCopy.shift();
+        newPendingOrder.push(next);
+        if (typeof next.lat === 'number') { refLat = next.lat; refLng = next.lng; }
+      }
     }
 
-    const updatedActive = getActiveStop();
+    appState.stops = [...delivered, ...newPendingOrder].map((s, i) => ({ ...s, stopNumber: i + 1 }));
+    appState.activeStopId = targetObj.id;
+
     renderAll(true);
     await refreshActiveTrail();
-    showBanner(`Trilha movida para Parada #${updatedActive ? updatedActive.stopNumber : tgt.stopNumber} e sequência reordenada por proximidade.`, 'success');
-    if (appState.voiceEnabled && updatedActive) speakStopDetails(updatedActive);
+    showBanner(`✅ Rota reordenada a partir da Parada #${targetObj.stopNumber}.`, 'success');
+    if (appState.voiceEnabled) speakStopDetails(getActiveStop());
   }
 
   function openBaseConfigModal() {
@@ -866,7 +867,7 @@
       if (Array.isArray(data) && data.length > 0) {
         persistBaseLocation({ label: q, lat: Number(data[0].lat), lng: Number(data[0].lon) });
         closeBaseConfigModal(); renderAll(true); refreshActiveTrail();
-        showBanner('Base salva.', 'success');
+        showBanner(`Base salva.`, 'success');
       } else showBanner('Endereço não encontrado.', 'warning');
     } catch (e) { showBanner('Erro na busca.', 'error'); }
   }
@@ -1147,6 +1148,17 @@
   function centerMapOnActiveStop() {
     const a = getActiveStop(); if (!mapInstance || !a) return;
     if (typeof a.lat === 'number') mapInstance.setView([a.lat, a.lng], 15, { animate: true });
+  }
+
+  function scrollToActiveStop() {
+    const card = document.getElementById('activeStopCard'); if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const top = window.pageYOffset || document.documentElement.scrollTop;
+    window.scrollTo({ top: rect.top + top - 20, behavior: 'smooth' });
+    card.style.transition = 'box-shadow 0.3s, border-color 0.3s';
+    card.style.boxShadow = '0 0 0 4px #2563eb';
+    card.style.borderColor = '#2563eb';
+    setTimeout(() => { card.style.boxShadow = ''; card.style.borderColor = ''; }, 1500);
   }
 
   function scrollToStopsList() {
@@ -1486,7 +1498,9 @@
     unlockAutomotiveAudio();
     const btnExit = document.getElementById('btnExitFullscreen');
     const btnFull = document.getElementById('btnFullscreen');
+    
     const isFull = document.body.classList.toggle('map-fullscreen-active');
+
     if (isFull) {
       if (btnExit) btnExit.classList.remove('hidden');
       if (btnFull) btnFull.textContent = '✖';
@@ -1494,10 +1508,11 @@
       if (btnExit) btnExit.classList.add('hidden');
       if (btnFull) btnFull.textContent = '⛶';
     }
+
     setTimeout(() => {
       if (mapInstance) {
         mapInstance.invalidateSize();
-        if (!isFull) centerMapOnActiveStop();
+        if (!isFull) centerMapOnActiveStop(); 
       }
     }, 400);
   }
@@ -1515,8 +1530,25 @@
 
   function setupWebApkSupport() {
     try {
+      const mk = (sc, fb) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="${fb?0:112}" fill="#0f172a"/><g transform="translate(256 256) scale(${sc}) translate(-256 -256)"><rect x="88" y="408" width="104" height="22" rx="11" fill="#3b82f6"/><rect x="204" y="408" width="104" height="22" rx="11" fill="#10b981"/><rect x="320" y="408" width="104" height="22" rx="11" fill="#ef4444"/><path d="M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z" fill="#dc2626"/><circle cx="256" cy="212" r="82" fill="#0f172a"/><polygon points="256,154 312,184 256,214 200,184" fill="#fde68a"/><polygon points="200,184 256,214 256,272 200,242" fill="#f59e0b"/><polygon points="312,184 256,214 256,272 312,242" fill="#b45309"/></g></svg>`;
+      const toPng = (svg, s) => new Promise((res) => {
+        const b = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        const u = URL.createObjectURL(b);
+        const img = new Image();
+        img.onload = () => { const cv = document.createElement('canvas'); cv.width = s; cv.height = s; cv.getContext('2d').drawImage(img, 0, 0, s, s); URL.revokeObjectURL(u); res(cv.toDataURL('image/png')); };
+        img.src = u;
+      });
+      Promise.all([toPng(mk(0.56, false), 192), toPng(mk(0.56, false), 512), toPng(mk(0.46, true), 512)]).then(([a, b, c]) => {
+        const f = document.getElementById('dynamic-favicon'), ai = document.getElementById('dynamic-apple-icon');
+        if (f) f.href = a; if (ai) ai.href = b;
+        const base = window.location.href.split('#')[0].split('?')[0];
+        const mf = { id: `${base}?v=6`, name: 'RotaFácil SPX & ML', short_name: 'RotaFácil', description: 'Roteirizador', start_url: `${base}?v=6`, scope: base.substring(0, base.lastIndexOf('/')+1)||'./', display: 'standalone', orientation: 'any', background_color: '#0f172a', theme_color: '#0f172a', icons: [{ src: a, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: b, sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: c, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
+        const mb = new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' });
+        const ml = document.getElementById('pwa-manifest-link'); if (ml) ml.href = URL.createObjectURL(mb);
+      });
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        const sw = `self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', e => {});`;
+        navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
       }
     } catch (e) {}
   }
@@ -1568,15 +1600,15 @@
     loadSavedBase();
     setupWebApkSupport();
     setupCopyProtection();
-
+    
     appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
     appState.stops = buildStopsFromPackages(appState.rawPackages);
     appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-
+    
     initMap();
     renderAll(true);
     refreshActiveTrail();
-
+    
     checkInitialAuthSession();
   });
 </script>
