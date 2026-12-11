@@ -1637,9 +1637,8 @@
     document.removeEventListener('click', unlockOnce);
   }, { once: true });
 
-  window.addEventListener('DOMContentLoaded', function () {
+window.addEventListener('DOMContentLoaded', function () {
     loadSavedBase();
-    setupWebApkSupport();
     setupCopyProtection();
     
     appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
