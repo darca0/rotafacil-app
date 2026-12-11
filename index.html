@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="RotaFácil" />
 <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cg transform='translate(256 256) scale(0.76) translate(-256 -256)'%3E%3Crect x='88' y='408' width='104' height='22' rx='11' fill='%233b82f6'/%3E%3Crect x='204' y='408' width='104' height='22' rx='11' fill='%2310b981'/%3E%3Crect x='320' y='408' width='104' height='22' rx='11' fill='%23ef4444'/%3E%3Cpath d='M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z' fill='%23dc2626'/%3E%3Ccircle cx='256' cy='212' r='82' fill='%230f172a'/%3E%3Cpolygon points='256,154 312,184 256,214 200,184' fill='%23fde68a'/%3E%3Cpolygon points='200,184 256,214 256,272 200,242' fill='%23f59e0b'/%3E%3Cpolygon points='312,184 256,214 256,272 312,242' fill='%23b45309'/%3E%3C/g%3E%3C/svg%3E" />
 <link id="dynamic-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cg transform='translate(256 256) scale(0.76) translate(-256 -256)'%3E%3Crect x='88' y='408' width='104' height='22' rx='11' fill='%233b82f6'/%3E%3Crect x='204' y='408' width='104' height='22' rx='11' fill='%2310b981'/%3E%3Crect x='320' y='408' width='104' height='22' rx='11' fill='%23ef4444'/%3E%3Cpath d='M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z' fill='%23dc2626'/%3E%3Ccircle cx='256' cy='212' r='82' fill='%230f172a'/%3E%3Cpolygon points='256,154 312,184 256,214 200,184' fill='%23fde68a'/%3E%3Cpolygon points='200,184 256,214 256,272 200,242' fill='%23f59e0b'/%3E%3Cpolygon points='312,184 256,214 256,272 312,242' fill='%23b45309'/%3E%3C/g%3E%3C/svg%3E" />
-<link id="pwa-manifest-link" rel="manifest" href="" />
+<link rel="manifest" href="manifest.json" />
 <title>RotaFácil SPX &amp; ML — Roteirizador e Organizador de Entregas</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -1552,30 +1552,7 @@
     } else showBanner('Menu ⋮ do Chrome → "Instalar app".', 'info');
   }
 
-  function setupWebApkSupport() {
-    try {
-      const mk = (sc, fb) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="${fb?0:112}" fill="#0f172a"/><g transform="translate(256 256) scale(${sc}) translate(-256 -256)"><rect x="88" y="408" width="104" height="22" rx="11" fill="#3b82f6"/><rect x="204" y="408" width="104" height="22" rx="11" fill="#10b981"/><rect x="320" y="408" width="104" height="22" rx="11" fill="#ef4444"/><path d="M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z" fill="#dc2626"/><circle cx="256" cy="212" r="82" fill="#0f172a"/><polygon points="256,154 312,184 256,214 200,184" fill="#fde68a"/><polygon points="200,184 256,214 256,272 200,242" fill="#f59e0b"/><polygon points="312,184 256,214 256,272 312,242" fill="#b45309"/></g></svg>`;
-      const toPng = (svg, s) => new Promise((res) => {
-        const b = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-        const u = URL.createObjectURL(b);
-        const img = new Image();
-        img.onload = () => { const cv = document.createElement('canvas'); cv.width = s; cv.height = s; cv.getContext('2d').drawImage(img, 0, 0, s, s); URL.revokeObjectURL(u); res(cv.toDataURL('image/png')); };
-        img.src = u;
-      });
-      Promise.all([toPng(mk(0.56, false), 192), toPng(mk(0.56, false), 512), toPng(mk(0.46, true), 512)]).then(([a, b, c]) => {
-        const f = document.getElementById('dynamic-favicon'), ai = document.getElementById('dynamic-apple-icon');
-        if (f) f.href = a; if (ai) ai.href = b;
-        const base = window.location.href.split('#')[0].split('?')[0];
-        const mf = { id: `${base}?v=6`, name: 'RotaFácil SPX & ML', short_name: 'RotaFácil', description: 'Roteirizador', start_url: `${base}?v=6`, scope: base.substring(0, base.lastIndexOf('/')+1)||'./', display: 'standalone', orientation: 'any', background_color: '#0f172a', theme_color: '#0f172a', icons: [{ src: a, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: b, sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: c, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
-        const mb = new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' });
-        const ml = document.getElementById('pwa-manifest-link'); if (ml) ml.href = URL.createObjectURL(mb);
-      });
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        const sw = `self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', e => {});`;
-        navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
-      }
-    } catch (e) {}
-  }
+ 
 
   function resetDemoOrProgress() {
     appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
