@@ -374,6 +374,9 @@
   let lastSpeechAt = 0;
   let trailRequestSeq = 0;
   let geigerSpeechTimeout = null;
+  const AUTH_CREDS_STORAGE_KEY = 'rotafacil_auth_creds_v1';
+  const AUTH_SESSION_STORAGE_KEY = 'rotafacil_auth_unlocked_v1';
+
   function getStoredAuthCredentials() {
     try {
       const raw = localStorage.getItem(AUTH_CREDS_STORAGE_KEY);
@@ -491,19 +494,19 @@
       return;
     }
 
-    const sameTarget = appState.trailTargetStopId === as.id && Array.isArray(appState.routeTrailCoords) && appState.routeTrailCoords.length > 1;
+    const sameTarget = appState.trailTargetStopId === as.id && Array.isArray(appState.routeTrailCoords) && appState.routeTrailCoords.length > 2;
     const now = Date.now();
 
     // Evita piscar ou alternar entre linha reta e ruas enquanto o GPS envia atualizações frequentes
     if (!forceRefresh && sameTarget && appState.lastTrailFetchOrigin) {
       const movedMeters = haversineMeters(appState.lastTrailFetchOrigin.lat, appState.lastTrailFetchOrigin.lng, startPt.lat, startPt.lng) ?? 0;
-      if (movedMeters < 8 || now - appState.lastTrailFetchAt < 2500) {
+      if (movedMeters < 10 || now - appState.lastTrailFetchAt < 3000) {
         return;
       }
     }
 
     // Só desenha linha reta provisória se ainda não houver nenhuma trilha carregada para essa parada
-    if (!sameTarget) {
+    if (!sameTarget && (!Array.isArray(appState.routeTrailCoords) || appState.routeTrailCoords.length < 2 || appState.trailTargetStopId !== as.id)) {
       appState.routeTrailCoords = [[startPt.lat, startPt.lng], [as.lat, as.lng]];
       appState.trailTargetStopId = as.id;
       renderTrailOnMap();
@@ -786,7 +789,7 @@
       const coords = data?.routes?.[0]?.geometry?.coordinates;
       if (Array.isArray(coords) && coords.length > 1) return coords.map((p) => [p[1], p[0]]);
     } catch (e) {}
-    return [[oLat, oLng], [dLat, dLng]];
+    return [];
   }
 
   async function fetchOsrmTripOrder(stops, startPt) {
@@ -802,33 +805,6 @@
       const sorted = data.waypoints.filter(wp => wp.waypoint_index > 0).sort((a, b) => a.waypoint_index - b.waypoint_index);
       return sorted.map(wp => stops[wp.waypoint_index - 1]);
     } catch (e) { return null; }
-  }
-
-  async function refreshActiveTrail(originOverride = null) {
-    const as = getActiveStop();
-    if (!as || typeof as.lat !== 'number' || typeof as.lng !== 'number') { appState.routeTrailCoords = []; renderTrailOnMap(); return; }
-    let startPt = originOverride;
-    if (!startPt) {
-      if (appState.gpsWatching && appState.userLocation?.lat) startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
-      else if (appState.baseLocation?.lat) startPt = { lat: appState.baseLocation.lat, lng: appState.baseLocation.lng };
-      else {
-        const idx = appState.stops.findIndex((s) => s.id === as.id);
-        const prev = idx > 0 ? appState.stops[idx - 1] : null;
-        if (prev && typeof prev.lat === 'number' && typeof prev.lng === 'number') {
-          startPt = { lat: prev.lat, lng: prev.lng };
-        } else if (appState.userLocation?.lat) {
-          startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
-        } else {
-          const other = appState.stops.find((s) => s.id !== as.id && typeof s.lat === 'number' && typeof s.lng === 'number');
-          if (other) startPt = { lat: other.lat, lng: other.lng };
-        }
-      }
-    }
-    if (!startPt) { appState.routeTrailCoords = []; renderTrailOnMap(); return; }
-    appState.routeTrailCoords = [[startPt.lat, startPt.lng], [as.lat, as.lng]];
-    renderTrailOnMap();
-    const osrm = await fetchOsrmTrail(startPt.lat, startPt.lng, as.lat, as.lng);
-    if (osrm && osrm.length > 1) { appState.routeTrailCoords = osrm; renderTrailOnMap(); }
   }
 
   async function orderPendingByNearestFrom(startLat, startLng, preferredFirstStopId = null) {
@@ -864,7 +840,7 @@
     if (!base || typeof base.lat !== 'number') { openBaseConfigModal(); showBanner('Configure a Base primeiro.', 'warning'); return; }
     await orderPendingByNearestFrom(base.lat, base.lng);
     renderAll(true);
-    await refreshActiveTrail(base);
+    await refreshActiveTrail(base, true);
     showBanner(`Saindo da Base (${base.label || 'Casa'}).`, 'success');
   }
 
@@ -877,7 +853,7 @@
     if (typeof refLat !== 'number') { showBanner('Sem coordenadas.', 'warning'); return; }
     await orderPendingByNearestFrom(refLat, refLng);
     renderAll(true);
-    refreshActiveTrail({ lat: refLat, lng: refLng });
+    refreshActiveTrail({ lat: refLat, lng: refLng }, true);
     showBanner('Rota dinâmica aplicada.', 'success');
   }
 
@@ -891,7 +867,7 @@
     const reorder = [...rest, tgt];
     appState.stops = [...delivered, ...reorder].map((s, i) => ({ ...s, stopNumber: i + 1 }));
     appState.activeStopId = reorder[0].id;
-    renderAll(true); refreshActiveTrail();
+    renderAll(true); refreshActiveTrail(null, true);
     showBanner(`Obstáculo: parada #${as.stopNumber} movida ao final.`, 'warning');
     if (appState.voiceEnabled) speakStopDetails(reorder[0]);
   }
@@ -921,7 +897,7 @@
         ? { lat: prevActive.lat, lng: prevActive.lng }
         : null;
     renderAll(true);
-    await refreshActiveTrail(trailOrigin);
+    await refreshActiveTrail(trailOrigin, true);
     showBanner(`Prioridade alterada: ${tgt.address} agora é #${updatedActive ? updatedActive.stopNumber : 1} e toda a lista foi reordenada.`, 'success');
     if (appState.voiceEnabled && updatedActive) speakStopDetails(updatedActive);
   }
@@ -943,19 +919,19 @@
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
         persistBaseLocation({ label: q, lat: Number(data[0].lat), lng: Number(data[0].lon) });
-        closeBaseConfigModal(); renderAll(true); refreshActiveTrail();
+        closeBaseConfigModal(); renderAll(true); refreshActiveTrail(null, true);
         showBanner('Base salva.', 'success');
       } else showBanner('Endereço não encontrado.', 'warning');
     } catch (e) { showBanner('Erro na busca.', 'error'); }
   }
 
   function useCurrentGpsAsBase() {
-    const apply = (lat, lng) => { persistBaseLocation({ label: 'GPS Atual', lat, lng }); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(); showBanner('GPS salvo como Base!', 'success'); };
+    const apply = (lat, lng) => { persistBaseLocation({ label: 'GPS Atual', lat, lng }); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(null, true); showBanner('GPS salvo como Base!', 'success'); };
     if (appState.userLocation?.lat) { apply(appState.userLocation.lat, appState.userLocation.lng); return; }
     if (!navigator.geolocation) { showBanner('Sem geolocalização.', 'warning'); return; }
     navigator.geolocation.getCurrentPosition((p) => apply(p.coords.latitude, p.coords.longitude), () => showBanner('GPS indisponível.', 'warning'), { enableHighAccuracy: true, timeout: 8000 });
   }
-  function clearSavedBase() { persistBaseLocation(null); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(); showBanner('Base removida.', 'info'); }
+  function clearSavedBase() { persistBaseLocation(null); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(null, true); showBanner('Base removida.', 'info'); }
 
   function setSortMode(mode) {
     appState.sortMode = mode;
@@ -963,21 +939,21 @@
     appState.stops = buildStopsFromPackages(appState.rawPackages);
     const fp = appState.stops.find((s) => !appState.deliveredStopIds.includes(s.id));
     appState.activeStopId = prev && appState.stops.some((s) => s.id === prev) ? prev : (fp ? fp.id : (appState.stops[0] ? appState.stops[0].id : null));
-    renderAll(true); refreshActiveTrail();
+    renderAll(true); refreshActiveTrail(null, true);
   }
 
   function selectNeighborhood(nb) {
     appState.selectedNeighborhood = nb;
     const vis = getFilteredStops();
     if (vis.length > 0 && !vis.some((s) => s.id === appState.activeStopId)) appState.activeStopId = vis[0].id;
-    renderAll(true); refreshActiveTrail();
+    renderAll(true); refreshActiveTrail(null, true);
   }
 
   function getFilteredStops() { return appState.selectedNeighborhood === 'ALL' ? appState.stops : appState.stops.filter((s) => s.neighborhood === appState.selectedNeighborhood); }
   function getActiveStop() { return appState.stops.find((s) => s.id === appState.activeStopId) || getFilteredStops()[0] || appState.stops[0] || null; }
 
   function selectStop(id, speak = false) {
-    appState.activeStopId = id; renderAll(true); refreshActiveTrail(); centerMapOnActiveStop();
+    appState.activeStopId = id; renderAll(true); refreshActiveTrail(null, true); centerMapOnActiveStop();
     if (speak && appState.voiceEnabled) { const s = getActiveStop(); if (s) speakStopDetails(s); }
   }
 
@@ -987,7 +963,7 @@
     const np = appState.stops.find((st) => !appState.deliveredStopIds.includes(st.id) && (appState.selectedNeighborhood === 'ALL' || st.neighborhood === appState.selectedNeighborhood)) || appState.stops.find((st) => !appState.deliveredStopIds.includes(st.id));
     if (np) appState.activeStopId = np.id;
     playMultimediaAlertChime('delivered');
-    renderAll(true); refreshActiveTrail();
+    renderAll(true); refreshActiveTrail(null, true);
     if (np && appState.voiceEnabled) speakStopDetails(np);
   }
 
@@ -995,7 +971,7 @@
     appState.deliveredStopIds = appState.deliveredStopIds.filter((x) => x !== id);
     delete appState.deliveredTimestamps[id];
     appState.activeStopId = id;
-    renderAll(true); refreshActiveTrail();
+    renderAll(true); refreshActiveTrail(null, true);
   }
 
   function updatePaceMetrics() {
@@ -1501,7 +1477,7 @@
     appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
     appState.stops = buildStopsFromPackages(appState.rawPackages);
     appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-    renderAll(true); refreshActiveTrail();
+    renderAll(true); refreshActiveTrail(null, true);
     showBanner(`Rota: ${mapped.length} pacotes em ${appState.stops.length} paradas.`, 'success');
   }
 
@@ -1512,7 +1488,7 @@
     appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
     appState.stops = buildStopsFromPackages(appState.rawPackages);
     appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-    renderAll(true); refreshActiveTrail();
+    renderAll(true); refreshActiveTrail(null, true);
     showBanner('Teste 10P (endereços reais Piracicaba).', 'success');
   }
 
