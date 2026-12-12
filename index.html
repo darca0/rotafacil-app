@@ -38,7 +38,7 @@
   .control-dock-panel { background-color: #020617; color: #ffffff; border-bottom: 1px solid #1e293b; padding: 8px 14px; }
   .control-dock-panel > div:first-child { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
   .top-map-shell { max-width: 1280px; width: 100%; margin: 0 auto; padding: 10px 14px 4px; }
-  .metrics-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .metrics-strip { display: flex; align-items: center; justify-content: space-between; gap: 6px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
   .cmd-rect-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 100%; }
   .cmd-rect-btn { display: inline-flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 48px; padding: 2px !important; border-radius: 7px !important; background-color: #2563eb !important; border: 1px solid #1d4ed8 !important; color: #ffffff !important; font-size: 16px !important; font-weight: 800 !important; line-height: 1; text-shadow: 0 1px 2px rgba(2, 6, 23, 0.35); cursor: pointer; transition: background-color 0.15s ease, transform 0.1s ease; }
   .cmd-rect-btn:hover { background-color: #1d4ed8 !important; }
@@ -54,12 +54,7 @@
   #neighborhoodFilterBar { max-width: 1280px; margin: 6px auto 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 4px; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
   #neighborhoodFilterBar button { border-radius: 9999px; padding: 4px 10px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
   main { max-width: 1280px; width: 100%; margin: 0 auto; padding: 14px; display: grid; grid-template-columns: 1fr; gap: 14px; flex: 1; }
-  @media (min-width: 900px) { main { grid-template-columns: 7fr 5fr; } }
   main section { background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); overflow: hidden; }
-  main > section:first-child { background: transparent; border: none; box-shadow: none; display: flex; flex-direction: column; gap: 14px; }
-  main > section:first-child > div { background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); overflow: hidden; display: block; width: 100%; }
-  #activeStopCard { padding: 12px 14px; }
-  #activeStopCard h3 { margin: 6px 0 2px; font-size: 17px; font-weight: 800; color: #0f172a; }
   #stopsList { max-height: 520px; overflow-y: auto; }
   #stopsList > div { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; cursor: pointer; }
   .flex { display: flex; } .inline-flex { display: inline-flex; } .grid { display: grid; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; } .flex-1 { flex: 1 1 0%; } .shrink-0 { flex-shrink: 0; } .items-center { align-items: center; } .items-start { align-items: flex-start; } .items-end { align-items: flex-end; } .justify-between { justify-content: space-between; } .justify-center { justify-content: center; } .min-w-0 { min-width: 0; } .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -109,19 +104,17 @@
   body.map-fullscreen-active { overflow: hidden !important; }
   body.map-fullscreen-active header,
   body.map-fullscreen-active .control-dock-panel,
-  body.map-fullscreen-active #activeStopCard,
-  body.map-fullscreen-active main > section:last-child,
+  body.map-fullscreen-active main > section,
   body.map-fullscreen-active footer,
   body.map-fullscreen-active #feedbackBanner { display: none !important; }
   body.map-fullscreen-active .top-map-shell { padding: 0 !important; margin: 0 !important; max-width: none !important; }
   body.map-fullscreen-active main { padding: 0 !important; margin: 0 !important; display: block !important; height: 100vh !important; }
-  body.map-fullscreen-active main > section:first-child { height: 100vh !important; display: block !important; }
   body.map-fullscreen-active #mapWrapper { position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 99999 !important; border-radius: 0 !important; border: none !important; box-shadow: none !important; }
   body.map-fullscreen-active #mapWrapper #map { height: calc(100vh - 40px) !important; }
   body.map-fullscreen-active #mapWrapper .map-float-fullscreen-btn { bottom: 40px; left: 0; background-color: rgba(225, 29, 72, 0.35); border-color: rgba(255, 255, 255, 0.65); color: #ffffff; }
   body.map-fullscreen-active #mapWrapper .map-bottom-bar { position: absolute !important; bottom: 0 !important; width: 100% !important; background-color: #0f172a !important; border-top: none !important; z-index: 100000 !important; }
   body.map-fullscreen-active #mapWrapper .map-bottom-bar span { color: #cbd5e1 !important; }
-  body.map-fullscreen-active #mapWrapper .map-bottom-bar button:not(#btnExitFullscreen) { background-color: #1e293b !important; color: #fff !important; border-color: #334155 !important; }
+  body.map-fullscreen-active #mapWrapper .map-bottom-bar button { background-color: #1e293b !important; color: #fff !important; border-color: #334155 !important; }
   body.phone-sim-active #map { height: 240px !important; }
   .auth-gate-overlay { position: fixed; inset: 0; z-index: 999999; background: linear-gradient(145deg, #020617 0%, #0f172a 55%, #1e293b 100%); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .auth-gate-overlay.hidden { display: none !important; }
@@ -200,23 +193,23 @@
           <span class="text-[10px] font-semibold text-pink-600 truncate">● Trilha magenta nas ruas • Arraste a bolinha rosa</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="toggleMapFullscreen()" id="btnFullscreen" class="text-[12px] font-extrabold text-slate-700 hover:text-slate-900 cursor-pointer px-2 py-1 rounded bg-slate-200 border border-slate-300" title="Tela Cheia">⛶</button>
-          <button type="button" onclick="centerMapOnActiveStop()" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-800 cursor-pointer px-2 py-1 rounded bg-blue-50 border border-blue-100">Centralizar</button>
+            <button type="button" onclick="toggleMapFullscreen()" id="btnFullscreen" class="text-[12px] font-extrabold text-slate-700 hover:text-slate-900 cursor-pointer px-2 py-1 rounded bg-slate-200 border border-slate-300" title="Tela Cheia">⛶</button>
+            <button type="button" onclick="centerMapOnActiveStop()" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-800 cursor-pointer px-2 py-1 rounded bg-blue-50 border border-blue-100">Centralizar</button>
+          </div>
         </div>
+        <button type="button" id="btnFullscreenDeliver" onclick="deliverActiveFromFullscreenMap()" class="hidden absolute top-3 right-3 z-[9999] bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-lg border border-emerald-700 flex items-center justify-center gap-1 cursor-pointer">✅ Entregue</button>
       </div>
-      <button type="button" id="btnExitFullscreen" onclick="toggleMapFullscreen()" class="hidden absolute top-3 right-3 z-[9999] bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-lg border border-rose-700 flex items-center justify-center cursor-pointer">✕ Sair</button>
-    </div>
   </section>
 
   <section class="control-dock-panel" aria-label="Controles e métricas da rota">
     <div>
-      <div class="metrics-strip">
-        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <div class="flex items-center gap-2"><span class="text-slate-400 font-medium">Progresso:</span><span id="progressText" class="font-extrabold text-white">0/0 (0%)</span><div class="w-20 sm:w-32 h-2 bg-slate-800 rounded-full overflow-hidden"><div id="progressBarFill" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div></div></div>
-          <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md" title="Distância percorrida no GPS"><span class="text-emerald-300 font-bold">🛣️</span><span id="traveledDistanceText" class="font-bold text-emerald-200">0.00 km</span></div>
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md"><span class="text-amber-300 font-bold">⚡</span><span id="stopsPerHourText" class="font-bold text-white">0.0/h</span></div>
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md"><span class="text-sky-300 font-bold">📊 Média:</span><span id="dailyAvgText" class="font-bold text-sky-200">0.0/h</span></div>
-          <button type="button" onclick="scrollToStopsList()" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 font-extrabold text-xs px-2 py-0.5 rounded-md cursor-pointer transition" title="Ir para a lista de paradas" aria-label="Ir para a lista de paradas">↓</button>
+      <div class="metrics-strip no-scrollbar">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 flex-nowrap">
+          <div class="flex items-center gap-1.5 shrink-0"><span class="text-slate-400 font-medium">Progresso:</span><span id="progressText" class="font-extrabold text-white">0/0 (0%)</span><div class="w-16 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden"><div id="progressBarFill" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div></div></div>
+          <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded-md shrink-0" title="Distância percorrida no GPS"><span class="text-emerald-300 font-bold">🛣️</span><span id="traveledDistanceText" class="font-bold text-emerald-200">0.00 km</span></div>
+          <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded-md shrink-0"><span class="text-amber-300 font-bold">⚡</span><span id="stopsPerHourText" class="font-bold text-white">0.0/h</span></div>
+          <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded-md shrink-0"><span class="text-sky-300 font-bold">📊 Média:</span><span id="dailyAvgText" class="font-bold text-sky-200">0.0/h</span></div>
+          <button type="button" onclick="scrollToStopsList()" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 font-extrabold text-xs px-2 py-0.5 rounded-md cursor-pointer transition shrink-0" title="Ir para a lista de paradas" aria-label="Ir para a lista de paradas">↓</button>
         </div>
       </div>
       <div class="cmd-rect-grid" aria-label="Comandos">
@@ -234,15 +227,12 @@
   </section>
 
   <div id="feedbackBanner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3"><div id="feedbackBannerInner" class="rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-sm"></div></div>
-  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
-    <section class="lg:col-span-7 flex flex-col gap-4">
-      <div id="activeStopCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5"></div>
-    </section>
-    <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 grid grid-cols-1 gap-4 flex-1">
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
       <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
         <div><h2 class="font-extrabold text-sm text-slate-800">Lista de Paradas</h2><p id="stopsCountSummary" class="text-[11px] text-slate-500">Toque em uma parada para focar</p></div>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="scrollToStopsList()" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer" title="Ir para a lista de paradas">↓ Lista</button>
+          <button type="button" onclick="scrollToMap()" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer" title="Subir para o mapa">↑ Mapa</button>
           <span id="activeSortBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Ordenado: Bairro</span>
         </div>
       </div>
@@ -1063,42 +1053,23 @@
   }
 
   function renderActiveStopCard() {
-    const card = document.getElementById('activeStopCard'); if (!card) return;
+    const btnDeliver = document.getElementById('btnFullscreenDeliver');
+    if (!btnDeliver) return;
     const stop = getActiveStop();
-    if (!stop) { card.innerHTML = `<p class="text-sm text-slate-500">Nenhuma parada disponível.</p>`; return; }
-    const isDel = appState.deliveredStopIds.includes(stop.id);
-    const pc = stop.packages.length;
-    const { maps, waze } = getNavUrls(stop);
-    let dL = '';
-    if (appState.userLocation && typeof stop.lat === 'number') {
-      const d = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, stop.lat, stop.lng);
-      if (typeof d === 'number') dL = d >= 1000 ? `<span class="text-xs font-bold text-slate-600">• ${(d / 1000).toFixed(1)} km</span>` : `<span class="text-xs font-bold text-emerald-700">• ${Math.round(d)}m</span>`;
+    if (!stop) {
+      btnDeliver.textContent = '✅ Entregue';
+      return;
     }
-    const codes = stop.packages.map((p) => {
-      const l4 = String(p.code).slice(-4);
-      return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono font-bold text-slate-800"><span>${escapeHtml(p.code)}</span><span class="px-1 rounded bg-amber-200 text-slate-950 font-extrabold">#${escapeHtml(l4)}</span></span>`;
-    }).join('');
-    card.innerHTML = `
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-          <span class="px-2 py-0.5 rounded-md text-xs font-extrabold text-white" style="background-color: ${stop.color.hex};">Parada #${stop.stopNumber}</span>
-          <span class="px-2 py-0.5 rounded-md text-xs font-bold border truncate" style="background-color: ${stop.color.bg}; color: ${stop.color.text}; border-color: ${stop.color.border};">${escapeHtml(stop.neighborhood)}</span>
-          <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-900 text-amber-300">${pc} ${pc === 1 ? 'PCT' : 'PCTS'}</span>
-          ${dL}
-        </div>
-        <span class="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${isDel ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${isDel ? '✅ Entregue' : '⏳ Pendente'}</span>
-      </div>
-      <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escapeHtml(stop.address)}</h3>
-      <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Destinatário: <strong class="text-slate-800">${escapeHtml(stop.recipient || 'Não informado')}</strong>${stop.city ? ` • ${escapeHtml(stop.city)}` : ''}</p>
-      <div class="mt-3"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Códigos / Final</p><div class="flex flex-wrap gap-1.5">${codes}</div></div>
+    const isDel = appState.deliveredStopIds.includes(stop.id);
+    btnDeliver.textContent = isDel ? `↩️ Desfazer #${stop.stopNumber}` : `✅ Entregue #${stop.stopNumber}`;
+  }
 
-      <div class="card-action-grid" style="grid-template-columns: repeat(5, 1fr);">
-        <a href="${maps}" target="_blank" rel="noopener noreferrer" class="card-action-btn" title="Google Maps"><span>🗺️</span></a>
-        <a href="${waze}" target="_blank" rel="noopener noreferrer" class="card-action-btn" title="Waze"><span>🚗</span></a>
-        <button type="button" onclick="speakStopDetails(getActiveStop())" class="card-action-btn" title="Falar"><span>🔊</span></button>
-        <button type="button" onclick="scrollToMap()" class="card-action-btn" title="Voltar ao Mapa"><span>⬆️</span></button>
-        ${isDel ? `<button type="button" onclick="unmarkStopDelivered('${stop.id}')" class="card-action-btn is-delivered"><span>↩️</span><span>Desfazer</span></button>` : `<button type="button" onclick="markStopDelivered('${stop.id}')" class="card-action-btn"><span>✅</span><span>Entregue</span></button>`}
-      </div>`;
+  function deliverActiveFromFullscreenMap() {
+    const stop = getActiveStop();
+    if (!stop) return;
+    const isDel = appState.deliveredStopIds.includes(stop.id);
+    if (isDel) unmarkStopDelivered(stop.id);
+    else markStopDelivered(stop.id);
   }
 
   function renderStopsList() {
@@ -1619,14 +1590,15 @@
 
   function toggleMapFullscreen() {
     unlockAutomotiveAudio();
-    const btnExit = document.getElementById('btnExitFullscreen');
+    const btnDeliver = document.getElementById('btnFullscreenDeliver');
     const btnFull = document.getElementById('btnFullscreen');
     const isFull = document.body.classList.toggle('map-fullscreen-active');
     if (isFull) {
-      if (btnExit) btnExit.classList.remove('hidden');
+      if (btnDeliver) btnDeliver.classList.remove('hidden');
       if (btnFull) btnFull.textContent = '✖';
+      renderActiveStopCard();
     } else {
-      if (btnExit) btnExit.classList.add('hidden');
+      if (btnDeliver) btnDeliver.classList.add('hidden');
       if (btnFull) btnFull.textContent = '⛶';
     }
     setTimeout(() => {
