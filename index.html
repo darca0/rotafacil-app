@@ -165,7 +165,7 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="installAppBtn" type="button" onclick="installPwaApp()" class="hidden flex items-center gap-1 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-2.5 py-1.5 rounded-lg shadow transition cursor-pointer" title="Instalar app"><span>📲</span><span>Instalar App</span></button>
-        <button type="button" onclick="loadPiracicabaTestRoute()" class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>🧪</span><span class="hidden sm:inline">Teste 10P</span></button>
+        <button id="testRouteBtn" type="button" onclick="loadPiracicabaTestRoute()" class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Ativar ou ocultar rota de simulação 10P"><span>🧪</span><span class="hidden sm:inline">Teste 10P</span></button>
         <button type="button" onclick="resetDemoOrProgress()" class="flex items-center gap-1 bg-slate-800 hover:bg-rose-950 text-rose-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer" title="Zerar progresso e memória salva"><span>↺</span><span class="hidden sm:inline">Reset</span></button>
         <button type="button" onclick="openScannerModal()" class="flex items-center gap-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>📷</span><span class="hidden sm:inline">Bipar</span></button>
         <button type="button" onclick="openBaseSeparationModal()" class="flex items-center gap-1 bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>🏷️</span><span class="hidden sm:inline">Etiquetas</span></button>
@@ -351,6 +351,7 @@
   let appState = {
     rawPackages: [], stops: [], activeStopId: null, selectedNeighborhood: 'ALL',
     sortMode: 'neighborhood', voiceEnabled: true, geigerEnabled: false,
+    isSimulationActive: false,
     gpsWatching: false, gpsWatchId: null, userLocation: null, lastGpsTrackPoint: null,
     traveledMeters: 0, baseLocation: null,
     routeTrailCoords: [], trailTargetStopId: null, lastTrailFetchOrigin: null, lastTrailFetchAt: 0,
@@ -1545,6 +1546,39 @@
   }
 
   function loadPiracicabaTestRoute() {
+    const isCurrentlySample =
+      appState.isSimulationActive ||
+      (appState.rawPackages.length > 0 &&
+        appState.rawPackages.every((p) => String(p.code || '').startsWith('SPX1234567')));
+
+    if (isCurrentlySample) {
+      appState.isSimulationActive = false;
+      appState.rawPackages = [];
+      appState.stops = [];
+      appState.activeStopId = null;
+      appState.deliveredStopIds = [];
+      appState.deliveredTimestamps = {};
+      appState.checkedPackages = {};
+      appState.routeTrailCoords = [];
+      appState.trailTargetStopId = null;
+      appState.traveledMeters = 0;
+      appState.lastGpsTrackPoint = null;
+      appState.lastAnnouncedStopId = null;
+      appState.selectedNeighborhood = 'ALL';
+      try { localStorage.removeItem(ROUTE_STATE_STORAGE_KEY); } catch (e) {}
+      if (trailLayer) trailLayer.clearLayers();
+      if (markersLayer) markersLayer.clearLayers();
+      const mapC = mapInstance && mapInstance.getContainer();
+      if (mapC) {
+        const old = mapC.querySelector('.floating-pink-handle');
+        if (old) old.remove();
+      }
+      renderAll(true);
+      showBanner('Simulação ocultada: pontos de entrega e trail removidos.', 'info');
+      return;
+    }
+
+    appState.isSimulationActive = true;
     appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
     appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
     appState.routeTrailCoords = []; appState.trailTargetStopId = null;
@@ -1553,22 +1587,26 @@
     appState.stops = buildStopsFromPackages(appState.rawPackages);
     appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
     renderAll(true); refreshActiveTrail(null, true);
-    showBanner('Teste 10P (endereços reais Piracicaba).', 'success');
+    showBanner('Teste 10P ativado (endereços reais Piracicaba).', 'success');
   }
-
-  function handleExcelUpload(e) {
-    const f = e.target.files && e.target.files[0]; if (!f) return;
-    const fn = String(f.name || '').toLowerCase();
-    const isMd = fn.endsWith('.md') || fn.endsWith('.txt');
-    if (isMd) {
-      const r = new FileReader();
-      r.onload = (ev) => {
-        try { const rows = parseMarkdownRows(ev.target.result); if (!rows.length) { showBanner('Sem tabela/CSV.', 'warning'); return; } applyParsedRowsToApp(rows); }
-        catch (err) { showBanner('Erro .md/.txt.', 'error'); }
-        finally { e.target.value = ''; }
-      };
-      r.readAsText(f, 'UTF-8'); return;
-    }
+  function renderCommandStates() {
+    const g = document.getElementById('gpsBtn'), gt = document.getElementById('gpsBtnText');
+    const gj = document.getElementById('geigerBtn'), gjt = document.getElementById('geigerBtnText');
+    const nb = document.getElementById('sortNeighborhoodBtn'), sq = document.getElementById('sortSequenceBtn');
+    const vi = document.getElementById('voiceIcon'), vl = document.getElementById('voiceLabel'), vb = document.getElementById('voiceToggleBtn');
+    const tb = document.getElementById('testRouteBtn');
+    if (g) g.classList.toggle('is-active', !!appState.gpsWatching);
+    if (gt) gt.textContent = appState.gpsWatching ? 'ON' : 'GPS';
+    if (gj) gj.classList.toggle('is-active', !!appState.geigerEnabled);
+    if (gjt) gjt.textContent = appState.geigerEnabled ? 'ON' : 'OFF';
+    if (nb) nb.classList.toggle('is-active', appState.sortMode === 'neighborhood');
+    if (sq) sq.classList.toggle('is-active', appState.sortMode === 'sequence');
+    if (vi) vi.textContent = appState.voiceEnabled ? '🔊' : '🔇';
+    if (vl) vl.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
+    if (vb) vb.style.color = appState.voiceEnabled ? '#6ee7b7' : '#94a3b8';
+    if (tb) tb.classList.toggle('ring-2', !!appState.isSimulationActive);
+    if (tb) tb.classList.toggle('ring-white', !!appState.isSimulationActive);
+  }
     if (typeof XLSX === 'undefined') { showBanner('Biblioteca indisponível.', 'error'); return; }
     const r = new FileReader();
     r.onload = (ev) => {
