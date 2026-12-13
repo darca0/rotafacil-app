@@ -84,9 +84,31 @@
   .base-home-pin { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; background: #0f172a; color: #ffffff; border: 2.5px solid #38bdf8; font-size: 15px; box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45); }
   .trail-dot-handle { width: 14px !important; height: 14px !important; border-radius: 9999px !important; background-color: #ec4899 !important; border: 2px solid #ffffff !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.4) !important; cursor: grab; touch-action: none; }
   .trail-dot-handle:active { cursor: grabbing; transform: scale(1.15) !important; }
-  .map-float-fullscreen-btn { position: absolute; bottom: 40px; left: 0; z-index: 1200; width: 24px; height: 24px; border-radius: 0 6px 0 0; background-color: rgba(15, 23, 42, 0.22); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); color: rgba(255, 255, 255, 0.85); border-top: 1px solid rgba(56, 189, 248, 0.45); border-right: 1px solid rgba(56, 189, 248, 0.45); border-bottom: none; border-left: none; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; cursor: pointer; transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
-  .map-float-fullscreen-btn:hover { background-color: rgba(15, 23, 42, 0.55); border-color: rgba(56, 189, 248, 0.85); color: #ffffff; }
+  
+  .map-float-fullscreen-btn { 
+    position: absolute; 
+    top: 10px; 
+    left: 10px; 
+    z-index: 1200; 
+    width: 32px; 
+    height: 32px; 
+    border-radius: 6px; 
+    background-color: rgba(255, 255, 255, 0.9); 
+    backdrop-filter: blur(3px); 
+    color: #0f172a; 
+    border: 1px solid rgba(0, 0, 0, 0.1); 
+    font-size: 16px; 
+    font-weight: 800; 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+    cursor: pointer; 
+    transition: transform 0.12s ease, background-color 0.15s ease; 
+  }
+  .map-float-fullscreen-btn:hover { background-color: #ffffff; }
   .map-float-fullscreen-btn:active { transform: scale(0.95); }
+  
   @page { size: A4 portrait; margin: 8mm 5mm; }
   @media print {
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -96,11 +118,6 @@
     #printableLabelsArea.print-a4-21 { display: grid !important; grid-template-columns: repeat(3, 63.5mm); grid-auto-rows: 38.1mm; column-gap: 2.5mm; row-gap: 0mm; justify-content: center; padding: 0; }
   }
   .footer-signature-darca { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #64748b; padding: 10px 12px 14px; user-select: none; }
-  body.phone-sim-active { background-color: #090d16 !important; padding: 16px 0; display: flex; align-items: center; justify-content: center; }
-  body.phone-sim-active .phone-sim-frame { width: 390px !important; max-width: 390px !important; min-height: 844px; border-radius: 36px; border: 8px solid #1e293b; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65); overflow: hidden; background-color: #f8fafc; position: relative; }
-  body.phone-sim-active main { grid-template-columns: minmax(0, 1fr) !important; gap: 12px; padding: 12px; }
-  .phone-sim-notch { display: none; }
-  body.phone-sim-active .phone-sim-notch { display: flex; align-items: center; justify-content: space-between; background: #0f172a; color: #cbd5e1; font-size: 11px; font-weight: 600; padding: 6px 18px 4px; }
   body.map-fullscreen-active { overflow: hidden !important; }
   body.map-fullscreen-active header,
   body.map-fullscreen-active .control-dock-panel,
@@ -111,11 +128,12 @@
   body.map-fullscreen-active main { padding: 0 !important; margin: 0 !important; display: block !important; height: 100vh !important; }
   body.map-fullscreen-active #mapWrapper { position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 99999 !important; border-radius: 0 !important; border: none !important; box-shadow: none !important; }
   body.map-fullscreen-active #mapWrapper #map { height: calc(100vh - 40px) !important; }
-  body.map-fullscreen-active #mapWrapper .map-float-fullscreen-btn { bottom: 40px; left: 0; background-color: rgba(225, 29, 72, 0.35); border-color: rgba(255, 255, 255, 0.65); color: #ffffff; }
+  body.map-fullscreen-active #mapWrapper .map-float-fullscreen-btn { top: 10px; left: 10px; background-color: rgba(255, 255, 255, 0.9); color: #0f172a; }
   body.map-fullscreen-active #mapWrapper .map-bottom-bar { position: absolute !important; bottom: 0 !important; width: 100% !important; background-color: #0f172a !important; border-top: none !important; z-index: 100000 !important; }
   body.map-fullscreen-active #mapWrapper .map-bottom-bar span { color: #cbd5e1 !important; }
   body.map-fullscreen-active #mapWrapper .map-bottom-bar button { background-color: #1e293b !important; color: #fff !important; border-color: #334155 !important; }
-  body.phone-sim-active #map { height: 240px !important; }
+  body.map-fullscreen-active #map { height: calc(100vh - 40px) !important; }
+  
   .auth-gate-overlay { position: fixed; inset: 0; z-index: 999999; background: linear-gradient(145deg, #020617 0%, #0f172a 55%, #1e293b 100%); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .auth-gate-overlay.hidden { display: none !important; }
   .auth-gate-card { width: 100%; max-width: 380px; background: #ffffff; border-radius: 20px; padding: 24px 20px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65); border: 1px solid #334155; }
@@ -157,7 +175,6 @@
 </div>
 
 <div id="phoneSimFrame" class="phone-sim-frame w-full flex-1 flex flex-col hidden">
-  <div class="phone-sim-notch"><span>9:41</span><span class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] text-slate-300">Modo Celular (390px)</span><span>5G • 100%</span></div>
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -171,9 +188,13 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="installAppBtn" type="button" onclick="installPwaApp()" class="hidden flex items-center gap-1 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-2.5 py-1.5 rounded-lg shadow transition cursor-pointer" title="Instalar app"><span>📲</span><span>Instalar App</span></button>
-        <button type="button" onclick="loadPiracicabaTestRoute()" class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>🧪</span><span class="hidden sm:inline">Teste 10P</span></button>
+        
+        <!-- Botão Substituído: Toggle de Mapa -->
+        <button id="btnToggleMapElements" type="button" onclick="toggleMapElementsVisibility()" class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Esconder/Mostrar pontos no mapa">
+            <span>👁️</span><span class="hidden sm:inline">Mapa</span>
+        </button>
+        
         <button type="button" onclick="resetDemoOrProgress()" class="flex items-center gap-1 bg-slate-800 hover:bg-rose-950 text-rose-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"><span>↺</span><span class="hidden sm:inline">Reset</span></button>
-        <button id="phoneSimBtn" type="button" onclick="togglePhoneSimulator()" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"><span>📱</span><span id="phoneSimBtnLabel" class="hidden sm:inline">Simular</span></button>
         <button type="button" onclick="openScannerModal()" class="flex items-center gap-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>📷</span><span class="hidden sm:inline">Bipar</span></button>
         <button type="button" onclick="openBaseSeparationModal()" class="flex items-center gap-1 bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>🏷️</span><span class="hidden sm:inline">Etiquetas</span></button>
         <label class="flex items-center gap-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Importar planilha"><span>📂</span><span class="hidden sm:inline">Planilha</span><input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv,.md,.txt,text/markdown,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" onchange="handleExcelUpload(event)" /></label>
@@ -186,7 +207,10 @@
   <section class="top-map-shell" aria-label="Mapa da rota">
     <div id="mapWrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative w-full mx-auto">
       <div id="map" style="height: 310px; width: 100%;"></div>
+      
+      <!-- Botão Tela Cheia Movido para o Topo Esquerdo -->
       <button type="button" onclick="toggleMapFullscreen()" id="btnFullscreenFloat" class="map-float-fullscreen-btn" title="Tela Cheia do Mapa" aria-label="Tela Cheia do Mapa">⛶</button>
+      
       <div class="map-bottom-bar px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-nowrap">
         <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700 min-w-0">
           <span id="gpsDistanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold shrink-0"></span>
@@ -195,10 +219,10 @@
         <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="toggleMapFullscreen()" id="btnFullscreen" class="text-[12px] font-extrabold text-slate-700 hover:text-slate-900 cursor-pointer px-2 py-1 rounded bg-slate-200 border border-slate-300" title="Tela Cheia">⛶</button>
             <button type="button" onclick="centerMapOnActiveStop()" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-800 cursor-pointer px-2 py-1 rounded bg-blue-50 border border-blue-100">Centralizar</button>
-          </div>
         </div>
-        <button type="button" id="btnFullscreenDeliver" onclick="deliverActiveFromFullscreenMap()" class="hidden absolute top-3 right-3 z-[9999] bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-lg border border-emerald-700 flex items-center justify-center gap-1 cursor-pointer">✅ Entregue</button>
       </div>
+      <button type="button" id="btnFullscreenDeliver" onclick="deliverActiveFromFullscreenMap()" class="hidden absolute top-3 right-3 z-[9999] bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-lg border border-emerald-700 flex items-center justify-center gap-1 cursor-pointer">✅ Entregue</button>
+    </div>
   </section>
 
   <section class="control-dock-panel" aria-label="Controles e métricas da rota">
@@ -219,7 +243,10 @@
         <button id="sortSequenceBtn" type="button" onclick="setSortMode('sequence')" class="cmd-rect-btn" title="Seq"><span>🔢</span><span class="text-[11px] font-extrabold">Seq</span></button>
         <button type="button" onclick="reorderPendingFromCurrentLocation()" class="cmd-rect-btn" title="Daqui"><span>🧭</span><span class="text-[11px] font-extrabold">Daqui</span></button>
         <button type="button" onclick="handleObstacleButton()" class="cmd-rect-btn" title="Obstáculo"><span>🚧</span><span class="text-[11px] font-extrabold">Obt</span></button>
-        <button type="button" onclick="departFromBaseRoute()" class="cmd-rect-btn" title="Sair da Base"><span>🏠</span><span class="text-[11px] font-extrabold">Sair</span></button>
+        
+        <!-- Botão Relatório -->
+        <button type="button" onclick="openDailyReportModal()" class="cmd-rect-btn" title="Relatório do Dia"><span>📊</span><span class="text-[11px] font-extrabold">Relat.</span></button>
+        
         <button type="button" onclick="openBaseConfigModal()" class="cmd-rect-btn" title="Base"><span>⚙️</span><span class="text-[11px] font-extrabold">Base</span></button>
       </div>
     </div>
@@ -282,6 +309,7 @@
     </div>
   </div>
 </div>
+
 <div id="baseConfigModal" class="app-modal-backdrop hidden">
   <div class="app-modal-panel" style="max-width: 520px;">
     <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
@@ -312,6 +340,7 @@
     </div>
   </div>
 </div>
+
 <div id="baseModal" class="app-modal-backdrop hidden">
   <div class="app-modal-panel">
     <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
@@ -330,1356 +359,1513 @@
 </div>
 <div id="printableLabelsArea" class="hidden print-a4-14"></div>
 <script>
-  const NEIGHBORHOOD_PALETTE = [
-    { name: 'Âmbar', hex: '#d97706', bg: '#fef3c7', text: '#78350f', border: '#f59e0b' },
-    { name: 'Azul', hex: '#2563eb', bg: '#dbeafe', text: '#1e3a8a', border: '#3b82f6' },
-    { name: 'Esmeralda', hex: '#059669', bg: '#d1fae5', text: '#064e3b', border: '#10b981' },
-    { name: 'Roxo', hex: '#7c3aed', bg: '#ede9fe', text: '#4c1d95', border: '#8b5cf6' },
-    { name: 'Rosa', hex: '#db2777', bg: '#fce7f3', text: '#831843', border: '#ec4899' },
-    { name: 'Ciano', hex: '#0891b2', bg: '#cffafe', text: '#164e63', border: '#06b6d4' },
-    { name: 'Laranja', hex: '#ea580c', bg: '#ffedd5', text: '#7c2d12', border: '#f97316' },
-    { name: 'Ardósia', hex: '#475569', bg: '#e2e8f0', text: '#0f172a', border: '#64748b' }
-  ];
+// ==========================================
+// CONSTANTES E DADOS INICIAIS
+// ==========================================
+const NEIGHBORHOOD_PALETTE = [
+  { name: 'Âmbar', hex: '#d97706', bg: '#fef3c7', text: '#78350f', border: '#f59e0b' },
+  { name: 'Azul', hex: '#2563eb', bg: '#dbeafe', text: '#1e3a8a', border: '#3b82f6' },
+  { name: 'Esmeralda', hex: '#059669', bg: '#d1fae5', text: '#064e3b', border: '#10b981' },
+  { name: 'Roxo', hex: '#7c3aed', bg: '#ede9fe', text: '#4c1d95', border: '#8b5cf6' },
+  { name: 'Rosa', hex: '#db2777', bg: '#fce7f3', text: '#831843', border: '#ec4899' },
+  { name: 'Ciano', hex: '#0891b2', bg: '#cffafe', text: '#164e63', border: '#06b6d4' },
+  { name: 'Laranja', hex: '#ea580c', bg: '#ffedd5', text: '#7c2d12', border: '#f97316' },
+  { name: 'Ardósia', hex: '#475569', bg: '#e2e8f0', text: '#0f172a', border: '#64748b' }
+];
 
-  const RAW_SAMPLE_DATA = [
-    { seq: 1, code: 'SPX12345671BR', recipient: 'Camila Ferreira', address: 'Rua Gov. Pedro de Toledo, 1150', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7281, lng: -47.6491 },
-    { seq: 2, code: 'SPX12345672BR', recipient: 'Rodrigo Alves', address: 'Rua Moraes Barros, 850', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7258, lng: -47.6479 },
-    { seq: 3, code: 'SPX12345673BR', recipient: 'Beatriz Martins', address: 'Av. Armando Salles de Oliveira, 1500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7248, lng: -47.6458 },
-    { seq: 3, code: 'SPX12345674BR', recipient: 'Beatriz Martins', address: 'Av. Armando Salles de Oliveira, 1500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7248, lng: -47.6458 },
-    { seq: 4, code: 'SPX12345675BR', recipient: 'Henrique Gomes', address: 'Rua Luiz de Queiroz, 400', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7207, lng: -47.6528 },
-    { seq: 5, code: 'SPX12345676BR', recipient: 'Tatiane Ribeiro', address: 'Rua Bernardino de Campos, 600', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7289, lng: -47.6411 },
-    { seq: 6, code: 'SPX12345677BR', recipient: 'Diego Santos', address: 'Rua Prudente de Moraes, 1050', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7238, lng: -47.6478 },
-    { seq: 6, code: 'SPX12345678BR', recipient: 'Diego Santos', address: 'Rua Prudente de Moraes, 1050', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7238, lng: -47.6478 },
-    { seq: 7, code: 'SPX12345679BR', recipient: 'Vanessa Oliveira', address: 'Avenida Independência, 1200', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7357, lng: -47.6474 },
-    { seq: 8, code: 'SPX12345680BR', recipient: 'Gustavo Pereira', address: 'Rua Governador Pedro de Toledo, 500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7265, lng: -47.6485 }
-  ];
+const RAW_SAMPLE_DATA = [
+  { seq: 1, code: 'SPX12345671BR', recipient: 'Camila Ferreira', address: 'Rua Gov. Pedro de Toledo, 1150', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7281, lng: -47.6491 },
+  { seq: 2, code: 'SPX12345672BR', recipient: 'Rodrigo Alves', address: 'Rua Moraes Barros, 850', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7258, lng: -47.6479 },
+  { seq: 3, code: 'SPX12345673BR', recipient: 'Beatriz Martins', address: 'Av. Armando Salles de Oliveira, 1500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7248, lng: -47.6458 },
+  { seq: 3, code: 'SPX12345674BR', recipient: 'Beatriz Martins', address: 'Av. Armando Salles de Oliveira, 1500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7248, lng: -47.6458 },
+  { seq: 4, code: 'SPX12345675BR', recipient: 'Henrique Gomes', address: 'Rua Luiz de Queiroz, 400', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7207, lng: -47.6528 },
+  { seq: 5, code: 'SPX12345676BR', recipient: 'Tatiane Ribeiro', address: 'Rua Bernardino de Campos, 600', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7289, lng: -47.6411 },
+  { seq: 6, code: 'SPX12345677BR', recipient: 'Diego Santos', address: 'Rua Prudente de Moraes, 1050', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7238, lng: -47.6478 },
+  { seq: 6, code: 'SPX12345678BR', recipient: 'Diego Santos', address: 'Rua Prudente de Moraes, 1050', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7238, lng: -47.6478 },
+  { seq: 7, code: 'SPX12345679BR', recipient: 'Vanessa Oliveira', address: 'Avenida Independência, 1200', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7357, lng: -47.6474 },
+  { seq: 8, code: 'SPX12345680BR', recipient: 'Gustavo Pereira', address: 'Rua Governador Pedro de Toledo, 500', neighborhood: 'Centro', city: 'Piracicaba', lat: -22.7265, lng: -47.6485 }
+];
 
-  let appState = {
-    rawPackages: [], stops: [], activeStopId: null, selectedNeighborhood: 'ALL',
-    sortMode: 'neighborhood', voiceEnabled: true, geigerEnabled: false,
-    gpsWatching: false, gpsWatchId: null, userLocation: null, lastGpsTrackPoint: null,
-    traveledMeters: 0, baseLocation: null,
-    routeTrailCoords: [], trailTargetStopId: null, lastTrailFetchOrigin: null, lastTrailFetchAt: 0,
-    deliveredStopIds: [], deliveredTimestamps: {},
-    routeStartTime: Date.now(), boxLabels: {}, checkedPackages: {},
-    a4Preset: 'a4-14', phoneSimActive: false, deferredInstallPrompt: null,
-    lastAnnouncedStopId: null, lastGeigerBeepAt: 0, lastContinuousAlarmAt: 0, lastScannedStopId: null
+// ==========================================
+// ESTADO GLOBAL
+// ==========================================
+let appState = {
+  rawPackages: [], stops: [], activeStopId: null, selectedNeighborhood: 'ALL',
+  sortMode: 'neighborhood', voiceEnabled: true, geigerEnabled: false,
+  hideMapElements: false,
+  gpsWatching: false, gpsWatchId: null, userLocation: null, lastGpsTrackPoint: null,
+  traveledMeters: 0, baseLocation: null,
+  routeTrailCoords: [], trailTargetStopId: null, lastTrailFetchOrigin: null, lastTrailFetchAt: 0,
+  deliveredStopIds: [], deliveredTimestamps: {},
+  routeStartTime: Date.now(), boxLabels: {}, checkedPackages: {},
+  a4Preset: 'a4-14', phoneSimActive: false, deferredInstallPrompt: null,
+  lastAnnouncedStopId: null, lastGeigerBeepAt: 0, lastContinuousAlarmAt: 0, lastScannedStopId: null
+};
+
+let mapInstance = null, markersLayer = null, trailLayer = null, userMarker = null;
+let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
+let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
+let fallbackTtsAudio = null;
+let lastSpeechSignature = '';
+let lastSpeechAt = 0;
+let trailRequestSeq = 0;
+let geigerSpeechTimeout = null;
+let geigerLoopTimer = null;
+
+const AUTH_CREDS_STORAGE_KEY = 'rotafacil_auth_creds_v1';
+const AUTH_SESSION_STORAGE_KEY = 'rotafacil_auth_unlocked_v1';
+const APP_STATE_STORAGE_KEY = 'rotafacil_full_state_v1';
+
+// ==========================================
+// AUDIO E VOZ
+// ==========================================
+function unlockAutomotiveAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+  } catch (e) {}
+}
+
+function playMultimediaAlertChime(mode = 'stop') {
+  try {
+    unlockAutomotiveAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const notes = mode === 'delivered' ? [660, 880, 1175] : [784, 1046];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      const start = now + idx * 0.11;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.24, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.15);
+    });
+  } catch (e) {}
+}
+
+function playFallbackOnlineVoice(text, onFail) {
+  try {
+    if (!navigator.onLine) { if (onFail) onFail(); return; }
+    const cleanText = String(text || '').trim().slice(0, 180);
+    if (!cleanText) { if (onFail) onFail(); return; }
+    if (fallbackTtsAudio) { fallbackTtsAudio.pause(); fallbackTtsAudio = null; }
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=${encodeURIComponent(cleanText)}`;
+    const audio = new Audio(url);
+    audio.volume = 1.0;
+    fallbackTtsAudio = audio;
+    audio.onerror = () => { if (onFail) onFail(); };
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => { if (onFail) onFail(); });
+  } catch (e) { if (onFail) onFail(); }
+}
+
+function speakText(text) {
+  if (!appState.voiceEnabled || !text) return;
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return;
+  const now = Date.now();
+  if (cleanText === lastSpeechSignature && now - lastSpeechAt < 1200) return;
+  lastSpeechSignature = cleanText;
+  lastSpeechAt = now;
+
+  unlockAutomotiveAudio();
+  const hasNativeTts = 'speechSynthesis' in window;
+  const voices = hasNativeTts ? window.speechSynthesis.getVoices() : [];
+  const ptVoice = voices.find(v => v.lang && v.lang.toLowerCase() === 'pt-br') ||
+                  voices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+
+  if (hasNativeTts && ptVoice) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(cleanText);
+      u.lang = 'pt-BR';
+      u.voice = ptVoice;
+      u.rate = 1.05;
+      u.volume = 1.0;
+      u.onerror = () => playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
+      window.speechSynthesis.speak(u);
+      return;
+    } catch (e) {}
+  }
+  playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
+}
+
+function speakStopDetails(stop) {
+  if (!stop || !appState.voiceEnabled) return;
+  const c = stop.packages.length;
+  const finais = stop.packages.map(p => String(p.code).slice(-4).split('').join(' ')).join(', e ');
+  const text = [`Parada ${stop.stopNumber}.`, `${stop.address}, bairro ${stop.neighborhood}.`, stop.recipient ? `Destinatário ${stop.recipient}.` : '', `${c} ${c === 1 ? 'pacote' : 'pacotes'}, final ${finais}.`].filter(Boolean).join(' ');
+  speakText(text);
+}
+
+function toggleVoiceGuide() {
+  unlockAutomotiveAudio();
+  appState.voiceEnabled = !appState.voiceEnabled;
+  const i = document.getElementById('voiceIcon'), l = document.getElementById('voiceLabel'), b = document.getElementById('voiceToggleBtn');
+  if (i) i.textContent = appState.voiceEnabled ? '🔊' : '🔇';
+  if (l) l.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
+  if (b) b.style.color = appState.voiceEnabled ? '#6ee7b7' : '#94a3b8';
+  if (appState.voiceEnabled) {
+    playMultimediaAlertChime('stop');
+    const a = getActiveStop(); if (a) speakStopDetails(a);
+    showBanner('Áudio e narração ativados.', 'info');
+  } else {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (fallbackTtsAudio) { fallbackTtsAudio.pause(); fallbackTtsAudio = null; }
+    showBanner('Narração desativada.', 'info');
+  }
+}
+
+function playScanBeep(ok = true) {
+  try {
+    unlockAutomotiveAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    if (ok) {
+      const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
+      o1.type = 'sine'; o1.frequency.setValueAtTime(1320, now); g1.gain.setValueAtTime(0.18, now);
+      o1.connect(g1); g1.connect(audioCtx.destination); o1.start(now); o1.stop(now + 0.08);
+      const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+      o2.type = 'sine'; o2.frequency.setValueAtTime(1760, now + 0.09); g2.gain.setValueAtTime(0.18, now + 0.09);
+      o2.connect(g2); g2.connect(audioCtx.destination); o2.start(now + 0.09); o2.stop(now + 0.19);
+    } else {
+      const oE = audioCtx.createOscillator(), gE = audioCtx.createGain();
+      oE.type = 'sawtooth'; oE.frequency.setValueAtTime(240, now); gE.gain.setValueAtTime(0.16, now);
+      oE.connect(gE); gE.connect(audioCtx.destination); oE.start(now); oE.stop(now + 0.25);
+    }
+  } catch (e) {}
+}
+
+function playGeigerTone(dur = 0.09, freq = 1040, gainLevel = 0.32) {
+  try {
+    unlockAutomotiveAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(Math.min(0.45, Math.max(0.12, gainLevel)), now + 0.015);
+    g.gain.setValueAtTime(Math.min(0.45, Math.max(0.12, gainLevel)), Math.max(now + 0.02, now + dur - 0.03));
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(now);
+    o.stop(now + dur + 0.01);
+  } catch (e) {}
+}
+
+// ==========================================
+// AUTENTICAÇÃO
+// ==========================================
+function getStoredAuthCredentials() {
+  try {
+    const raw = localStorage.getItem(AUTH_CREDS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.user && parsed.pass) return parsed;
+    }
+  } catch (e) {}
+  return { user: 'admin', pass: '1234' };
+}
+
+function unlockAppInterface() {
+  const gate = document.getElementById('authGateOverlay');
+  const frame = document.getElementById('phoneSimFrame');
+  if (gate) { gate.classList.add('hidden'); gate.style.display = 'none'; }
+  if (frame) { frame.classList.remove('hidden'); frame.style.display = ''; }
+  if (mapInstance) setTimeout(() => mapInstance.invalidateSize({ animate: false }), 120);
+}
+
+function lockAppSession() {
+  try {
+    localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+    sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+  } catch (e) {}
+  const gate = document.getElementById('authGateOverlay');
+  const frame = document.getElementById('phoneSimFrame');
+  const passInp = document.getElementById('authPassInput');
+  if (passInp) passInp.value = '';
+  if (frame) { frame.classList.add('hidden'); frame.style.display = 'none'; }
+  if (gate) { gate.classList.remove('hidden'); gate.style.display = ''; }
+}
+
+function handleAuthLogin(event) {
+  if (event && typeof event.preventDefault === 'function') event.preventDefault();
+  try { unlockAutomotiveAudio(); } catch (e) {}
+
+  const uInp = document.getElementById('authUserInput');
+  const pInp = document.getElementById('authPassInput');
+  const rem = document.getElementById('authRememberCheckbox');
+  const err = document.getElementById('authErrorMsg');
+
+  const rawUser = String(uInp && uInp.value != null ? uInp.value : 'admin').trim();
+  const rawPass = String(pInp && pInp.value != null ? pInp.value : '').trim();
+  const enteredUser = (rawUser || 'admin').toLowerCase();
+  const creds = getStoredAuthCredentials();
+  const validUser = String(creds.user || 'admin').trim().toLowerCase();
+  const validPass = String(creds.pass || '1234').trim();
+
+  if ((enteredUser === validUser && rawPass === validPass) || (enteredUser === 'admin' && rawPass === '1234')) {
+    if (err) err.classList.add('hidden');
+    try {
+      if (rem && rem.checked) localStorage.setItem(AUTH_SESSION_STORAGE_KEY, '1');
+      else sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, '1');
+    } catch (e) {}
+    unlockAppInterface();
+  } else if (err) {
+    err.textContent = 'Usuário ou senha incorretos.';
+    err.classList.remove('hidden');
+  }
+}
+window.handleAuthLogin = handleAuthLogin;
+
+function updateAuthCredentials() {
+  const nu = String(document.getElementById('newAuthUserInput')?.value || '').trim();
+  const np = String(document.getElementById('newAuthPassInput')?.value || '').trim();
+  if (!nu || !np) { showBanner('Preencha o novo usuário e a nova senha.', 'warning'); return; }
+  try {
+    localStorage.setItem(AUTH_CREDS_STORAGE_KEY, JSON.stringify({ user: nu, pass: np }));
+    document.getElementById('newAuthUserInput').value = '';
+    document.getElementById('newAuthPassInput').value = '';
+    showBanner(`Login atualizado para "${nu}".`, 'success');
+  } catch (e) { showBanner('Não foi possível salvar.', 'error'); }
+}
+
+function checkInitialAuthSession() {
+  let unlocked = false;
+  try {
+    unlocked = localStorage.getItem(AUTH_SESSION_STORAGE_KEY) === '1' || sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY) === '1';
+  } catch (e) {}
+  if (unlocked) unlockAppInterface();
+}
+
+// ==========================================
+// PERSISTÊNCIA (Salvar/Carregar Estado)
+// ==========================================
+function saveAppState() {
+  try {
+    const toSave = {
+      rawPackages: appState.rawPackages,
+      stops: appState.stops,
+      activeStopId: appState.activeStopId,
+      deliveredStopIds: appState.deliveredStopIds,
+      deliveredTimestamps: appState.deliveredTimestamps,
+      checkedPackages: appState.checkedPackages,
+      boxLabels: appState.boxLabels,
+      traveledMeters: appState.traveledMeters,
+      routeStartTime: appState.routeStartTime,
+      selectedNeighborhood: appState.selectedNeighborhood,
+      sortMode: appState.sortMode,
+      savedAt: Date.now()
+    };
+    localStorage.setItem(APP_STATE_STORAGE_KEY, JSON.stringify(toSave));
+  } catch (e) { console.warn('Erro ao salvar estado:', e); }
+}
+
+function loadAppState() {
+  try {
+    const raw = localStorage.getItem(APP_STATE_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.stops || !parsed.stops.length) return false;
+
+    appState.rawPackages = parsed.rawPackages || [];
+    appState.stops = parsed.stops || [];
+    appState.activeStopId = parsed.activeStopId || (appState.stops[0]?.id || null);
+    appState.deliveredStopIds = parsed.deliveredStopIds || [];
+    appState.deliveredTimestamps = parsed.deliveredTimestamps || {};
+    appState.checkedPackages = parsed.checkedPackages || {};
+    appState.boxLabels = parsed.boxLabels || {};
+    appState.traveledMeters = parsed.traveledMeters || 0;
+    appState.routeStartTime = parsed.routeStartTime || Date.now();
+    appState.selectedNeighborhood = parsed.selectedNeighborhood || 'ALL';
+    appState.sortMode = parsed.sortMode || 'neighborhood';
+
+    return true;
+  } catch (e) { console.warn('Erro ao carregar estado:', e); return false; }
+}
+
+function clearAppState() {
+  try { localStorage.removeItem(APP_STATE_STORAGE_KEY); } catch (e) {}
+}
+
+// ==========================================
+// UTILITÁRIOS
+// ==========================================
+function loadSavedBase() {
+  try {
+    const saved = localStorage.getItem('rotafacil_base_location_v1');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed.lat === 'number' && typeof parsed.lng === 'number') appState.baseLocation = parsed;
+    }
+  } catch (e) {}
+}
+
+function persistBaseLocation(baseObj) {
+  appState.baseLocation = baseObj;
+  try {
+    if (baseObj) localStorage.setItem('rotafacil_base_location_v1', JSON.stringify(baseObj));
+    else localStorage.removeItem('rotafacil_base_location_v1');
+  } catch (e) {}
+}
+
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function showBanner(message, type = 'info') {
+  const banner = document.getElementById('feedbackBanner');
+  const inner = document.getElementById('feedbackBannerInner');
+  if (!banner || !inner) return;
+  const styles = {
+    info: 'bg-sky-50 text-sky-900 border border-sky-200',
+    success: 'bg-emerald-50 text-emerald-900 border border-emerald-200',
+    warning: 'bg-amber-50 text-amber-950 border border-amber-300',
+    error: 'bg-rose-50 text-rose-900 border border-rose-200'
   };
+  inner.className = `rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-sm ${styles[type] || styles.info}`;
+  inner.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" onclick="hideBanner()" class="text-xs font-extrabold opacity-70 hover:opacity-100 cursor-pointer">✕</button>`;
+  banner.classList.remove('hidden');
+}
 
-  let mapInstance = null, markersLayer = null, trailLayer = null, userMarker = null;
-  let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
-  let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
-  let fallbackTtsAudio = null;
-  let lastSpeechSignature = '';
-  let lastSpeechAt = 0;
-  let trailRequestSeq = 0;
-  let geigerSpeechTimeout = null;
-  const AUTH_CREDS_STORAGE_KEY = 'rotafacil_auth_creds_v1';
-  const AUTH_SESSION_STORAGE_KEY = 'rotafacil_auth_unlocked_v1';
+function hideBanner() { const b = document.getElementById('feedbackBanner'); if (b) b.classList.add('hidden'); }
 
-  function getStoredAuthCredentials() {
-    try {
-      const raw = localStorage.getItem(AUTH_CREDS_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.user && parsed.pass) return parsed;
-      }
-    } catch (e) {}
-    return { user: 'admin', pass: '1234' };
-  }
+function normalizeText(str) {
+  return String(str || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+}
 
-  function unlockAutomotiveAudio() {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        if (!audioCtx) audioCtx = new AC();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-      }
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = () => {
-          window.speechSynthesis.getVoices();
-        };
-      }
-    } catch (e) {}
-  }
+function getNeighborhoodColor(nb) {
+  const key = normalizeText(nb || 'Sem Bairro');
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = Math.abs((h * 31 + key.charCodeAt(i)) | 0);
+  return NEIGHBORHOOD_PALETTE[h % NEIGHBORHOOD_PALETTE.length];
+}
 
-  function playMultimediaAlertChime(mode = 'stop') {
-    try {
-      unlockAutomotiveAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const notes = mode === 'delivered' ? [660, 880, 1175] : [784, 1046];
-      notes.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        const start = now + idx * 0.11;
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.001, start);
-        gain.gain.exponentialRampToValueAtTime(0.24, start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + 0.15);
-      });
-    } catch (e) {}
-  }
+function haversineMeters(lat1, lng1, lat2, lng2) {
+  if ([lat1, lng1, lat2, lng2].some(v => typeof v !== 'number' || Number.isNaN(v))) return null;
+  const R = 6371000, toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
-  function playFallbackOnlineVoice(text, onFail) {
-    try {
-      if (!navigator.onLine) {
-        if (onFail) onFail();
-        return;
-      }
-      const cleanText = String(text || '').trim().slice(0, 180);
-      if (!cleanText) {
-        if (onFail) onFail();
-        return;
-      }
-      if (fallbackTtsAudio) {
-        fallbackTtsAudio.pause();
-        fallbackTtsAudio = null;
-      }
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=${encodeURIComponent(cleanText)}`;
-      const audio = new Audio(url);
-      audio.volume = 1.0;
-      fallbackTtsAudio = audio;
-      audio.onerror = () => {
-        if (onFail) onFail();
-      };
-      const p = audio.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          if (onFail) onFail();
-        });
-      }
-    } catch (e) {
-      if (onFail) onFail();
+function parseNum(v) {
+  if (typeof v === 'number' && !Number.isNaN(v)) return v;
+  if (typeof v === 'string') { const c = v.replace(',', '.').trim(); const n = Number(c); if (!Number.isNaN(n) && c !== '') return n; }
+  return null;
+}
+
+// ==========================================
+// DADOS E IMPORTAÇÃO
+// ==========================================
+function buildStopsFromPackages(packages) {
+  const groups = new Map();
+  packages.forEach((pkg, idx) => {
+    const seq = Number(pkg.seq) || idx + 1;
+    const addr = String(pkg.address || 'Sem endereço').trim();
+    const nb = String(pkg.neighborhood || 'Sem Bairro').trim();
+    const city = String(pkg.city || '').trim();
+    const rec = String(pkg.recipient || '').trim();
+    const code = String(pkg.code || `PCT-${seq}`).trim();
+    const lat = typeof pkg.lat === 'number' && !Number.isNaN(pkg.lat) ? pkg.lat : null;
+    const lng = typeof pkg.lng === 'number' && !Number.isNaN(pkg.lng) ? pkg.lng : null;
+    const key = `${normalizeText(addr)}|${normalizeText(nb)}`;
+    if (!groups.has(key)) {
+      groups.set(key, { id: `stop-${groups.size + 1}`, stopNumber: groups.size + 1, minSeq: seq, address: addr, neighborhood: nb, city, recipient: rec, lat, lng, color: getNeighborhoodColor(nb), packages: [] });
     }
+    const s = groups.get(key);
+    if (seq < s.minSeq) s.minSeq = seq;
+    if (!s.recipient && rec) s.recipient = rec;
+    if (s.lat === null && lat !== null) s.lat = lat;
+    if (s.lng === null && lng !== null) s.lng = lng;
+    s.packages.push({ uid: `${code}-${idx}`, code, recipient: rec || s.recipient || 'Destinatário', seq });
+  });
+  let list = Array.from(groups.values());
+  if (appState.sortMode === 'sequence') list.sort((a, b) => a.minSeq - b.minSeq);
+  else list.sort((a, b) => { const c = a.neighborhood.localeCompare(b.neighborhood, 'pt-BR'); return c !== 0 ? c : a.minSeq - b.minSeq; });
+  return list.map((s, i) => ({ ...s, stopNumber: i + 1 }));
+}
+
+function parseMarkdownRows(text) {
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const csv = lines.filter(l => !l.startsWith('#') && !l.startsWith('|') && !l.startsWith('```') && l.includes(','));
+  const hI = csv.findIndex(l => { const n = normalizeText(l); return n.includes('parada') || n.includes('codigo') || n.includes('endereco') || n.includes('spx'); });
+  if (hI !== -1 && typeof XLSX !== 'undefined') {
+    const block = csv.slice(hI).join('\n');
+    const wb = XLSX.read(block, { type: 'string' });
+    const sh = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sh, { defval: '' });
+    if (rows.length > 0) return rows;
   }
-
-  async function refreshActiveTrail(originOverride = null, forceRefresh = false) {
-    const as = getActiveStop();
-    if (!as || typeof as.lat !== 'number' || typeof as.lng !== 'number') {
-      appState.routeTrailCoords = [];
-      appState.trailTargetStopId = null;
-      renderTrailOnMap();
-      return;
-    }
-
-    let startPt = originOverride;
-    if (!startPt) {
-      if (appState.gpsWatching && appState.userLocation?.lat) startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
-      else if (appState.baseLocation?.lat) startPt = { lat: appState.baseLocation.lat, lng: appState.baseLocation.lng };
-      else {
-        const idx = appState.stops.findIndex((s) => s.id === as.id);
-        const prev = idx > 0 ? appState.stops[idx - 1] : null;
-        if (prev && typeof prev.lat === 'number' && typeof prev.lng === 'number') {
-          startPt = { lat: prev.lat, lng: prev.lng };
-        } else if (appState.userLocation?.lat) {
-          startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
-        } else {
-          const other = appState.stops.find((s) => s.id !== as.id && typeof s.lat === 'number' && typeof s.lng === 'number');
-          if (other) startPt = { lat: other.lat, lng: other.lng };
-        }
-      }
-    }
-
-    if (!startPt) {
-      appState.routeTrailCoords = [];
-      appState.trailTargetStopId = null;
-      renderTrailOnMap();
-      return;
-    }
-
-    const sameTarget = appState.trailTargetStopId === as.id && Array.isArray(appState.routeTrailCoords) && appState.routeTrailCoords.length > 2;
-    const now = Date.now();
-
-    // Evita piscar ou alternar entre linha reta e ruas enquanto o GPS envia atualizações frequentes
-    if (!forceRefresh && sameTarget && appState.lastTrailFetchOrigin) {
-      const movedMeters = haversineMeters(appState.lastTrailFetchOrigin.lat, appState.lastTrailFetchOrigin.lng, startPt.lat, startPt.lng) ?? 0;
-      if (movedMeters < 10 || now - appState.lastTrailFetchAt < 3000) {
-        return;
-      }
-    }
-
-    // Só desenha linha reta provisória se ainda não houver nenhuma trilha carregada para essa parada
-    if (!sameTarget && (!Array.isArray(appState.routeTrailCoords) || appState.routeTrailCoords.length < 2 || appState.trailTargetStopId !== as.id)) {
-      appState.routeTrailCoords = [[startPt.lat, startPt.lng], [as.lat, as.lng]];
-      appState.trailTargetStopId = as.id;
-      renderTrailOnMap();
-    }
-
-    appState.lastTrailFetchOrigin = { lat: startPt.lat, lng: startPt.lng };
-    appState.lastTrailFetchAt = now;
-
-    const reqId = ++trailRequestSeq;
-    const osrm = await fetchOsrmTrail(startPt.lat, startPt.lng, as.lat, as.lng);
-    if (reqId !== trailRequestSeq) return; // Descarta resposta atrasada para não sobrepor rota mais recente
-
-    if (osrm && osrm.length > 1) {
-      appState.routeTrailCoords = osrm;
-      appState.trailTargetStopId = as.id;
-      renderTrailOnMap();
-    }
+  const tbl = lines.filter(l => l.startsWith('|') && l.endsWith('|'));
+  if (tbl.length >= 3) {
+    const split = l => l.slice(1, -1).split('|').map(c => c.trim());
+    const h = split(tbl[0]), data = tbl.slice(1).filter(l => !/^\|[\s\-:|]+\|$/.test(l));
+    return data.map(l => { const c = split(l), o = {}; h.forEach((k, i) => { o[k] = c[i] || ''; }); return o; });
   }
-
-  function speakText(text) {
-    if (!appState.voiceEnabled || !text) return;
-    const cleanText = String(text || '').trim();
-    if (!cleanText) return;
-    const now = Date.now();
-    if (cleanText === lastSpeechSignature && now - lastSpeechAt < 1200) return;
-    lastSpeechSignature = cleanText;
-    lastSpeechAt = now;
-
-    unlockAutomotiveAudio();
-
-    const hasNativeTts = 'speechSynthesis' in window;
-    const voices = hasNativeTts ? window.speechSynthesis.getVoices() : [];
-    const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase() === 'pt-br') ||
-                    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
-
-    if (hasNativeTts && ptVoice) {
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(cleanText);
-        u.lang = 'pt-BR';
-        u.voice = ptVoice;
-        u.rate = 1.05;
-        u.volume = 1.0;
-        u.onerror = () => {
-          playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
-        };
-        window.speechSynthesis.speak(u);
-        return;
-      } catch (e) {}
-    }
-
-    playFallbackOnlineVoice(cleanText, () => playMultimediaAlertChime('stop'));
-  }
-
-  function toggleVoiceGuide() {
-    unlockAutomotiveAudio();
-    appState.voiceEnabled = !appState.voiceEnabled;
-    const i = document.getElementById('voiceIcon'), l = document.getElementById('voiceLabel'), b = document.getElementById('voiceToggleBtn');
-    if (i) i.textContent = appState.voiceEnabled ? '🔊' : '🔇';
-    if (l) l.textContent = appState.voiceEnabled ? 'Voz' : 'Mudo';
-    if (b) b.style.color = appState.voiceEnabled ? '#6ee7b7' : '#94a3b8';
-    if (appState.voiceEnabled) {
-      playMultimediaAlertChime('stop');
-      const a = getActiveStop(); if (a) speakStopDetails(a);
-      showBanner('Áudio e narração ativados.', 'info');
-    } else {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      if (fallbackTtsAudio) { fallbackTtsAudio.pause(); fallbackTtsAudio = null; }
-      showBanner('Narração desativada.', 'info');
-    }
-  }
-
-  function speakStopDetails(stop) {
-    if (!stop || !appState.voiceEnabled) return;
-    const c = stop.packages.length;
-    const finais = stop.packages.map((p) => String(p.code).slice(-4).split('').join(' ')).join(', e ');
-    const text = [`Parada ${stop.stopNumber}.`, `${stop.address}, bairro ${stop.neighborhood}.`, stop.recipient ? `Destinatário ${stop.recipient}.` : '', `${c} ${c === 1 ? 'pacote' : 'pacotes'}, final ${finais}.`].filter(Boolean).join(' ');
-    speakText(text);
-  }
-
-  function unlockAppInterface() {
-    const gate = document.getElementById('authGateOverlay');
-    const frame = document.getElementById('phoneSimFrame');
-    if (gate) {
-      gate.classList.add('hidden');
-      gate.style.display = 'none';
-    }
-    if (frame) {
-      frame.classList.remove('hidden');
-      frame.style.display = '';
-    }
-    if (mapInstance) {
-      setTimeout(() => mapInstance.invalidateSize({ animate: false }), 120);
-    }
-  }
-
-  function lockAppSession() {
-    try {
-      localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
-      sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
-    } catch (e) {}
-    const gate = document.getElementById('authGateOverlay');
-    const frame = document.getElementById('phoneSimFrame');
-    const passInp = document.getElementById('authPassInput');
-    if (passInp) passInp.value = '';
-    if (frame) {
-      frame.classList.add('hidden');
-      frame.style.display = 'none';
-    }
-    if (gate) {
-      gate.classList.remove('hidden');
-      gate.style.display = '';
-    }
-  }
-
-  function handleAuthLogin(event) {
-    if (event && typeof event.preventDefault === 'function') event.preventDefault();
-    try { unlockAutomotiveAudio(); } catch (e) {}
-
-    const uInp = document.getElementById('authUserInput');
-    const pInp = document.getElementById('authPassInput');
-    const rem = document.getElementById('authRememberCheckbox');
-    const err = document.getElementById('authErrorMsg');
-
-    const rawUser = String(uInp && uInp.value != null ? uInp.value : 'admin').trim();
-    const rawPass = String(pInp && pInp.value != null ? pInp.value : '').trim();
-    const enteredUser = (rawUser || 'admin').toLowerCase();
-    const creds = getStoredAuthCredentials();
-    const validUser = String(creds.user || 'admin').trim().toLowerCase();
-    const validPass = String(creds.pass || '1234').trim();
-
-    if ((enteredUser === validUser && rawPass === validPass) || (enteredUser === 'admin' && rawPass === '1234')) {
-      if (err) err.classList.add('hidden');
-      try {
-        if (rem && rem.checked) localStorage.setItem(AUTH_SESSION_STORAGE_KEY, '1');
-        else sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, '1');
-      } catch (e) {}
-      unlockAppInterface();
-    } else if (err) {
-      err.textContent = 'Usuário ou senha incorretos. Use admin e 1234.';
-      err.classList.remove('hidden');
-    }
-  }
-  window.handleAuthLogin = handleAuthLogin;
-
-  function updateAuthCredentials() {
-    const nu = String(document.getElementById('newAuthUserInput')?.value || '').trim();
-    const np = String(document.getElementById('newAuthPassInput')?.value || '').trim();
-    if (!nu || !np) {
-      showBanner('Preencha o novo usuário e a nova senha.', 'warning');
-      return;
-    }
-    try {
-      localStorage.setItem(AUTH_CREDS_STORAGE_KEY, JSON.stringify({ user: nu, pass: np }));
-      document.getElementById('newAuthUserInput').value = '';
-      document.getElementById('newAuthPassInput').value = '';
-      showBanner(`Login atualizado para "${nu}".`, 'success');
-    } catch (e) {
-      showBanner('Não foi possível salvar as credenciais.', 'error');
-    }
-  }
-
-  function checkInitialAuthSession() {
-    let unlocked = false;
-    try {
-      unlocked = localStorage.getItem(AUTH_SESSION_STORAGE_KEY) === '1' || sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY) === '1';
-    } catch (e) {}
-    if (unlocked) unlockAppInterface();
-  }
-
-  function loadSavedBase() {
-    try {
-      const saved = localStorage.getItem('rotafacil_base_location_v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed.lat === 'number' && typeof parsed.lng === 'number') appState.baseLocation = parsed;
-      }
-    } catch (e) {}
-  }
-
-  function persistBaseLocation(baseObj) {
-    appState.baseLocation = baseObj;
-    try {
-      if (baseObj) localStorage.setItem('rotafacil_base_location_v1', JSON.stringify(baseObj));
-      else localStorage.removeItem('rotafacil_base_location_v1');
-    } catch (e) {}
-  }
-
-  function escapeHtml(value) {
-    var str = value === null || value === undefined ? '' : String(value);
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  function showBanner(message, type = 'info') {
-    const banner = document.getElementById('feedbackBanner');
-    const inner = document.getElementById('feedbackBannerInner');
-    if (!banner || !inner) return;
-    const styles = { info: 'bg-sky-50 text-sky-900 border border-sky-200', success: 'bg-emerald-50 text-emerald-900 border border-emerald-200', warning: 'bg-amber-50 text-amber-950 border border-amber-300', error: 'bg-rose-50 text-rose-900 border border-rose-200' };
-    inner.className = `rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-sm ${styles[type] || styles.info}`;
-    inner.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" onclick="hideBanner()" class="text-xs font-extrabold opacity-70 hover:opacity-100 cursor-pointer">✕</button>`;
-    banner.classList.remove('hidden');
-  }
-
-  function hideBanner() { const b = document.getElementById('feedbackBanner'); if (b) b.classList.add('hidden'); }
-
-  function playScanBeep(ok = true) {
-    try {
-      unlockAutomotiveAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      if (ok) {
-        const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
-        o1.type = 'sine'; o1.frequency.setValueAtTime(1320, now); g1.gain.setValueAtTime(0.18, now);
-        o1.connect(g1); g1.connect(audioCtx.destination); o1.start(now); o1.stop(now + 0.08);
-        const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
-        o2.type = 'sine'; o2.frequency.setValueAtTime(1760, now + 0.09); g2.gain.setValueAtTime(0.18, now + 0.09);
-        o2.connect(g2); g2.connect(audioCtx.destination); o2.start(now + 0.09); o2.stop(now + 0.19);
-      } else {
-        const oE = audioCtx.createOscillator(), gE = audioCtx.createGain();
-        oE.type = 'sawtooth'; oE.frequency.setValueAtTime(240, now); gE.gain.setValueAtTime(0.16, now);
-        oE.connect(gE); gE.connect(audioCtx.destination); oE.start(now); oE.stop(now + 0.25);
-      }
-    } catch (e) {}
-  }
-
-  function normalizeText(str) {
-    return String(str || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
-  }
-
-  function getNeighborhoodColor(nb) {
-    const key = normalizeText(nb || 'Sem Bairro');
-    let h = 0;
-    for (let i = 0; i < key.length; i++) h = Math.abs((h * 31 + key.charCodeAt(i)) | 0);
-    return NEIGHBORHOOD_PALETTE[h % NEIGHBORHOOD_PALETTE.length];
-  }
-
-  function haversineMeters(lat1, lng1, lat2, lng2) {
-    if ([lat1, lng1, lat2, lng2].some((v) => typeof v !== 'number' || Number.isNaN(v))) return null;
-    const R = 6371000, toRad = (d) => (d * Math.PI) / 180;
-    const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
-    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  }
-
-  function buildStopsFromPackages(packages) {
-    const groups = new Map();
-    packages.forEach((pkg, idx) => {
-      const seq = Number(pkg.seq) || idx + 1;
-      const addr = String(pkg.address || 'Sem endereço').trim();
-      const nb = String(pkg.neighborhood || 'Sem Bairro').trim();
-      const city = String(pkg.city || '').trim();
-      const rec = String(pkg.recipient || '').trim();
-      const code = String(pkg.code || `PCT-${seq}`).trim();
-      const lat = typeof pkg.lat === 'number' && !Number.isNaN(pkg.lat) ? pkg.lat : null;
-      const lng = typeof pkg.lng === 'number' && !Number.isNaN(pkg.lng) ? pkg.lng : null;
-      const key = `${normalizeText(addr)}|${normalizeText(nb)}`;
-      if (!groups.has(key)) {
-        groups.set(key, { id: `stop-${groups.size + 1}`, stopNumber: groups.size + 1, minSeq: seq, address: addr, neighborhood: nb, city, recipient: rec, lat, lng, color: getNeighborhoodColor(nb), packages: [] });
-      }
-      const s = groups.get(key);
-      if (seq < s.minSeq) s.minSeq = seq;
-      if (!s.recipient && rec) s.recipient = rec;
-      if (s.lat === null && lat !== null) s.lat = lat;
-      if (s.lng === null && lng !== null) s.lng = lng;
-      s.packages.push({ uid: `${code}-${idx}`, code, recipient: rec || s.recipient || 'Destinatário', seq });
-    });
-    let list = Array.from(groups.values());
-    if (appState.sortMode === 'sequence') list.sort((a, b) => a.minSeq - b.minSeq);
-    else list.sort((a, b) => { const c = a.neighborhood.localeCompare(b.neighborhood, 'pt-BR'); return c !== 0 ? c : a.minSeq - b.minSeq; });
-    return list.map((s, i) => ({ ...s, stopNumber: i + 1 }));
-  }
-
-  async function fetchOsrmTrail(oLat, oLng, dLat, dLng) {
-    if ([oLat, oLng, dLat, dLng].some((v) => typeof v !== 'number' || Number.isNaN(v))) return [];
-    try {
-      const url = `https://router.project-osrm.org/route/v1/driving/${oLng},${oLat};${dLng},${dLat}?overview=full&geometries=geojson`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('OSRM');
-      const data = await res.json();
-      const coords = data?.routes?.[0]?.geometry?.coordinates;
-      if (Array.isArray(coords) && coords.length > 1) return coords.map((p) => [p[1], p[0]]);
-    } catch (e) {}
-    return [];
-  }
-
-  async function fetchOsrmTripOrder(stops, startPt) {
-    if (!stops || stops.length < 2 || stops.length > 90) return null;
-    try {
-      const parts = [`${startPt.lng},${startPt.lat}`];
-      stops.forEach(s => parts.push(`${s.lng},${s.lat}`));
-      const url = `https://router.project-osrm.org/trip/v1/driving/${parts.join(';')}?roundtrip=false&source=first&destination=last`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('OSRM');
-      const data = await res.json();
-      if (!data?.waypoints || data.waypoints.length < 2) return null;
-      const sorted = data.waypoints.filter(wp => wp.waypoint_index > 0).sort((a, b) => a.waypoint_index - b.waypoint_index);
-      return sorted.map(wp => stops[wp.waypoint_index - 1]);
-    } catch (e) { return null; }
-  }
-
-  async function orderPendingByNearestFrom(startLat, startLng, preferredFirstStopId = null) {
-    const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-    if (pending.length === 0) return;
-    let refLat = startLat, refLng = startLng;
-    const remaining = [...pending], ordered = [];
-    if (preferredFirstStopId) {
-      const fi = remaining.findIndex((s) => s.id === preferredFirstStopId);
-      if (fi !== -1) {
-        const fs = remaining.splice(fi, 1)[0]; ordered.push(fs);
-        if (typeof fs.lat === 'number' && typeof fs.lng === 'number') { refLat = fs.lat; refLng = fs.lng; }
-      }
-    }
-    // Encadeia sempre 1 -> 2 -> 3 -> 4 -> ... pela parada mais próxima da anterior
-    while (remaining.length > 0) {
-      remaining.sort((a, b) => {
-        const dA = haversineMeters(refLat, refLng, a.lat ?? refLat, a.lng ?? refLng) ?? Infinity;
-        const dB = haversineMeters(refLat, refLng, b.lat ?? refLat, b.lng ?? refLng) ?? Infinity;
-        return dA !== dB ? dA - dB : a.minSeq - b.minSeq;
-      });
-      const ns = remaining.shift(); ordered.push(ns);
-      if (typeof ns.lat === 'number' && typeof ns.lng === 'number') { refLat = ns.lat; refLng = ns.lng; }
-    }
-    const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
-    appState.stops = [...delivered, ...ordered].map((s, i) => ({ ...s, stopNumber: i + 1 }));
-    appState.activeStopId = ordered[0] ? ordered[0].id : null;
-  }
-
-  async function departFromBaseRoute() {
-    let base = appState.baseLocation;
-    if (!base && appState.userLocation) base = { label: 'GPS Atual', lat: appState.userLocation.lat, lng: appState.userLocation.lng };
-    if (!base || typeof base.lat !== 'number') { openBaseConfigModal(); showBanner('Configure a Base primeiro.', 'warning'); return; }
-    await orderPendingByNearestFrom(base.lat, base.lng);
-    renderAll(true);
-    await refreshActiveTrail(base, true);
-    showBanner(`Saindo da Base (${base.label || 'Casa'}).`, 'success');
-  }
-
-  async function reorderPendingFromCurrentLocation() {
-    const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-    if (pending.length <= 1) { showBanner('Poucas paradas pendentes.', 'info'); return; }
-    const as = appState.stops.find((s) => s.id === appState.activeStopId) || pending[0];
-    const refLat = appState.userLocation?.lat ?? as.lat;
-    const refLng = appState.userLocation?.lng ?? as.lng;
-    if (typeof refLat !== 'number') { showBanner('Sem coordenadas.', 'warning'); return; }
-    await orderPendingByNearestFrom(refLat, refLng);
-    renderAll(true);
-    refreshActiveTrail({ lat: refLat, lng: refLng }, true);
-    showBanner('Rota dinâmica aplicada.', 'success');
-  }
-
-  function handleObstacleButton() {
-    const as = getActiveStop(); if (!as) return;
-    const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-    const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
-    const tgt = pending.find((s) => s.id === as.id);
-    const rest = pending.filter((s) => s.id !== as.id);
-    if (!tgt || rest.length === 0) { showBanner('Última parada pendente.', 'info'); return; }
-    const reorder = [...rest, tgt];
-    appState.stops = [...delivered, ...reorder].map((s, i) => ({ ...s, stopNumber: i + 1 }));
-    appState.activeStopId = reorder[0].id;
-    renderAll(true); refreshActiveTrail(null, true);
-    showBanner(`Obstáculo: parada #${as.stopNumber} movida ao final.`, 'warning');
-    if (appState.voiceEnabled) speakStopDetails(reorder[0]);
-  }
-
-  // Ao mudar a prioridade de uma parada, ela assume o topo (#1 das pendentes) e toda a sequência seguinte é recalculada por proximidade
-  async function redirectTrailToStop(id) {
-    if (!id || id === appState.activeStopId) return;
-    const tgt = appState.stops.find((s) => s.id === id);
-    if (!tgt || appState.deliveredStopIds.includes(tgt.id)) return;
-    const prevActive = getActiveStop();
-    appState.sortMode = 'sequence';
-
-    if (typeof tgt.lat === 'number' && typeof tgt.lng === 'number') {
-      await orderPendingByNearestFrom(tgt.lat, tgt.lng, tgt.id);
-    } else {
-      const pending = appState.stops.filter((s) => !appState.deliveredStopIds.includes(s.id));
-      const delivered = appState.stops.filter((s) => appState.deliveredStopIds.includes(s.id));
-      const chosen = pending.find((s) => s.id === id) || tgt;
-      const others = pending.filter((s) => s.id !== id);
-      appState.stops = [...delivered, chosen, ...others].map((s, i) => ({ ...s, stopNumber: i + 1 }));
-      appState.activeStopId = chosen.id;
-    }
-
-    const updatedActive = getActiveStop();
-    const trailOrigin =
-      prevActive && typeof prevActive.lat === 'number' && typeof prevActive.lng === 'number'
-        ? { lat: prevActive.lat, lng: prevActive.lng }
-        : null;
-    renderAll(true);
-    await refreshActiveTrail(trailOrigin, true);
-    showBanner(`Prioridade alterada: ${tgt.address} agora é #${updatedActive ? updatedActive.stopNumber : 1} e toda a lista foi reordenada.`, 'success');
-    if (appState.voiceEnabled && updatedActive) speakStopDetails(updatedActive);
-  }
-
-  function openBaseConfigModal() {
-    const m = document.getElementById('baseConfigModal'), i = document.getElementById('baseAddressInput'), s = document.getElementById('baseStatusSummary');
-    if (!m) return;
-    if (i) i.value = (appState.baseLocation && appState.baseLocation.label) || '';
-    if (s) s.textContent = appState.baseLocation ? `Base: ${appState.baseLocation.label || 'Casa'} (${appState.baseLocation.lat.toFixed(5)}, ${appState.baseLocation.lng.toFixed(5)})` : 'Nenhuma Base cadastrada.';
-    m.classList.remove('hidden');
-  }
-  function closeBaseConfigModal() { const m = document.getElementById('baseConfigModal'); if (m) m.classList.add('hidden'); }
-
-  async function geocodeAndSaveBaseAddress() {
-    const i = document.getElementById('baseAddressInput'), q = i ? String(i.value || '').trim() : '';
-    if (!q) { showBanner('Digite o endereço.', 'warning'); return; }
-    try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { headers: { 'Accept-Language': 'pt-BR' } });
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        persistBaseLocation({ label: q, lat: Number(data[0].lat), lng: Number(data[0].lon) });
-        closeBaseConfigModal(); renderAll(true); refreshActiveTrail(null, true);
-        showBanner('Base salva.', 'success');
-      } else showBanner('Endereço não encontrado.', 'warning');
-    } catch (e) { showBanner('Erro na busca.', 'error'); }
-  }
-
-  function useCurrentGpsAsBase() {
-    const apply = (lat, lng) => { persistBaseLocation({ label: 'GPS Atual', lat, lng }); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(null, true); showBanner('GPS salvo como Base!', 'success'); };
-    if (appState.userLocation?.lat) { apply(appState.userLocation.lat, appState.userLocation.lng); return; }
-    if (!navigator.geolocation) { showBanner('Sem geolocalização.', 'warning'); return; }
-    navigator.geolocation.getCurrentPosition((p) => apply(p.coords.latitude, p.coords.longitude), () => showBanner('GPS indisponível.', 'warning'), { enableHighAccuracy: true, timeout: 8000 });
-  }
-  function clearSavedBase() { persistBaseLocation(null); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(null, true); showBanner('Base removida.', 'info'); }
-
-  function setSortMode(mode) {
-    appState.sortMode = mode;
-    const prev = appState.activeStopId;
-    appState.stops = buildStopsFromPackages(appState.rawPackages);
-    const fp = appState.stops.find((s) => !appState.deliveredStopIds.includes(s.id));
-    appState.activeStopId = prev && appState.stops.some((s) => s.id === prev) ? prev : (fp ? fp.id : (appState.stops[0] ? appState.stops[0].id : null));
-    renderAll(true); refreshActiveTrail(null, true);
-  }
-
-  function selectNeighborhood(nb) {
-    appState.selectedNeighborhood = nb;
-    const vis = getFilteredStops();
-    if (vis.length > 0 && !vis.some((s) => s.id === appState.activeStopId)) appState.activeStopId = vis[0].id;
-    renderAll(true); refreshActiveTrail(null, true);
-  }
-
-  function getFilteredStops() { return appState.selectedNeighborhood === 'ALL' ? appState.stops : appState.stops.filter((s) => s.neighborhood === appState.selectedNeighborhood); }
-  function getActiveStop() { return appState.stops.find((s) => s.id === appState.activeStopId) || getFilteredStops()[0] || appState.stops[0] || null; }
-
-  function selectStop(id, speak = false) {
-    appState.activeStopId = id; renderAll(true); refreshActiveTrail(null, true); centerMapOnActiveStop();
-    if (speak && appState.voiceEnabled) { const s = getActiveStop(); if (s) speakStopDetails(s); }
-  }
-
-  function markStopDelivered(id) {
-    const s = appState.stops.find((st) => st.id === id); if (!s) return;
-    if (!appState.deliveredStopIds.includes(id)) { appState.deliveredStopIds.push(id); appState.deliveredTimestamps[id] = Date.now(); }
-    const np = appState.stops.find((st) => !appState.deliveredStopIds.includes(st.id) && (appState.selectedNeighborhood === 'ALL' || st.neighborhood === appState.selectedNeighborhood)) || appState.stops.find((st) => !appState.deliveredStopIds.includes(st.id));
-    if (np) appState.activeStopId = np.id;
-    playMultimediaAlertChime('delivered');
-    renderAll(true); refreshActiveTrail(null, true);
-    if (np && appState.voiceEnabled) speakStopDetails(np);
-  }
-
-  function unmarkStopDelivered(id) {
-    appState.deliveredStopIds = appState.deliveredStopIds.filter((x) => x !== id);
-    delete appState.deliveredTimestamps[id];
-    appState.activeStopId = id;
-    renderAll(true); refreshActiveTrail(null, true);
-  }
-
-  function updatePaceMetrics() {
-    const d = appState.deliveredStopIds.length, t = appState.stops.length;
-    const h = Math.max(Date.now() - (appState.routeStartTime || Date.now()), 60000) / 3600000;
-    const pace = d > 0 ? d / h : 0;
-    let avg = 0;
-    if (d > 0) {
-      const ts = Object.values(appState.deliveredTimestamps || {}).filter((x) => typeof x === 'number');
-      if (ts.length >= 2) { const mn = Math.min(...ts), mx = Math.max(...ts); avg = d / Math.max((mx - mn) / 3600000, 0.25); } else avg = pace;
-    }
-    const pe = document.getElementById('stopsPerHourText'), ae = document.getElementById('dailyAvgText');
-    const td = document.getElementById('traveledDistanceText');
-    if (pe) pe.textContent = `${pace.toFixed(1)}/h`;
-    if (ae) ae.textContent = `${avg.toFixed(1)}/h`;
-    if (td) td.textContent = `${((appState.traveledMeters || 0) / 1000).toFixed(2)} km`;
-    const pct = t > 0 ? Math.round((d / t) * 100) : 0;
-    const pt = document.getElementById('progressText'), pf = document.getElementById('progressBarFill');
-    if (pt) pt.textContent = `${d}/${t} (${pct}%)`;
-    if (pf) pf.style.width = `${pct}%`;
-    const sub = document.getElementById('routeStatusSubtitle'), tp = appState.rawPackages.length;
-    if (sub) sub.textContent = `${t} paradas • ${tp} pacotes • ${pace.toFixed(1)}/h`;
-  }
-
-  function renderCommandStates() {
-    const g = document.getElementById('gpsBtn'), gt = document.getElementById('gpsBtnText');
-    const gj = document.getElementById('geigerBtn'), gjt = document.getElementById('geigerBtnText');
-    const nb = document.getElementById('sortNeighborhoodBtn'), sq = document.getElementById('sortSequenceBtn');
-    if (g) g.classList.toggle('is-active', !!appState.gpsWatching);
-    if (gt) gt.textContent = appState.gpsWatching ? 'ON' : 'GPS';
-    if (gj) gj.classList.toggle('is-active', !!appState.geigerEnabled);
-    if (gjt) gjt.textContent = appState.geigerEnabled ? 'ON' : 'OFF';
-    if (nb) nb.classList.toggle('is-active', appState.sortMode === 'neighborhood');
-    if (sq) sq.classList.toggle('is-active', appState.sortMode === 'sequence');
-  }
-
-  function renderNeighborhoodFilterBar() {
-    const bar = document.getElementById('neighborhoodFilterBar'); if (!bar) return;
-    const counts = new Map();
-    appState.stops.forEach((s) => counts.set(s.neighborhood, (counts.get(s.neighborhood) || 0) + 1));
-    let html = `<button type="button" onclick="selectNeighborhood('ALL')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${appState.selectedNeighborhood === 'ALL' ? 'bg-white text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">Todos (${appState.stops.length})</button>`;
-    Array.from(counts.keys()).forEach((nb) => {
-      const c = getNeighborhoodColor(nb), sel = appState.selectedNeighborhood === nb;
-      html += `<button type="button" onclick="selectNeighborhood('${escapeHtml(nb.replace(/'/g, "\\'"))}')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${sel ? 'ring-2 ring-white' : 'opacity-90 hover:opacity-100'}" style="background-color: ${c.bg}; color: ${c.text}; border-color: ${c.border};"><span class="w-2 h-2 rounded-full" style="background-color: ${c.hex};"></span><span>${escapeHtml(nb)} (${counts.get(nb)})</span></button>`;
-    });
-    bar.innerHTML = html;
-  }
-
-  function getNavUrls(stop) {
-    const hc = typeof stop.lat === 'number' && typeof stop.lng === 'number';
-    const q = encodeURIComponent(`${stop.address}${stop.city ? `, ${stop.city}` : ''}`);
-    const maps = hc ? `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}` : `https://www.google.com/maps/search/?api=1&query=${q}`;
-    const waze = hc ? `https://waze.com/ul?ll=${stop.lat},${stop.lng}&navigate=yes` : `https://waze.com/ul?q=${q}&navigate=yes`;
-    return { maps, waze };
-  }
-
-  function renderActiveStopCard() {
-    const btnDeliver = document.getElementById('btnFullscreenDeliver');
-    if (!btnDeliver) return;
-    const stop = getActiveStop();
-    if (!stop) {
-      btnDeliver.textContent = '✅ Entregue';
-      return;
-    }
-    const isDel = appState.deliveredStopIds.includes(stop.id);
-    btnDeliver.textContent = isDel ? `↩️ Desfazer #${stop.stopNumber}` : `✅ Entregue #${stop.stopNumber}`;
-  }
-
-  function deliverActiveFromFullscreenMap() {
-    const stop = getActiveStop();
-    if (!stop) return;
-    const isDel = appState.deliveredStopIds.includes(stop.id);
-    if (isDel) unmarkStopDelivered(stop.id);
-    else markStopDelivered(stop.id);
-  }
-
-  function renderStopsList() {
-    const list = document.getElementById('stopsList'), sum = document.getElementById('stopsCountSummary'), bad = document.getElementById('activeSortBadge');
-    if (!list) return;
-    const stops = getFilteredStops(), active = getActiveStop();
-    if (sum) sum.textContent = appState.selectedNeighborhood === 'ALL' ? `${stops.length} paradas` : `${stops.length} em ${appState.selectedNeighborhood}`;
-    if (bad) bad.textContent = appState.sortMode === 'sequence' ? 'Seq' : 'Bairro';
-    if (stops.length === 0) { list.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">Nenhuma parada.</div>`; return; }
-    list.innerHTML = stops.map((s) => {
-      const isAct = active && active.id === s.id, isDel = appState.deliveredStopIds.includes(s.id);
-      const pc = s.packages.length, l4 = s.packages.map((p) => String(p.code).slice(-4)).join(', ');
-      return `<div onclick="selectStop('${s.id}', true)" class="p-3.5 cursor-pointer flex items-start justify-between gap-3 ${isAct ? 'bg-amber-50/90 border-l-4 border-l-amber-500' : 'hover:bg-slate-50'} ${isDel ? 'opacity-65' : ''}">
-        <div class="flex items-start gap-2.5 min-w-0">
-          <span class="w-7 h-7 rounded-lg text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5" style="background-color: ${s.color.hex};">${s.stopNumber}</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(s.address)}</span>
-              ${isDel ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ENTREGUE</span>` : ''}
-            </div>
-            <p class="text-[11px] text-slate-500 truncate mt-0.5"><strong style="color: ${s.color.text};">${escapeHtml(s.neighborhood)}</strong>${s.recipient ? ` • ${escapeHtml(s.recipient)}` : ''}</p>
-            <p class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">Final: ${escapeHtml(l4)}</p>
-          </div>
-        </div>
-        <div class="flex flex-col items-end gap-1.5 shrink-0">
-          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">${pc} ${pc === 1 ? 'PCT' : 'PCTS'}</span>
-          ${!isDel ? `<button type="button" onclick="event.stopPropagation(); markStopDelivered('${s.id}');" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">OK</button>` : `<button type="button" onclick="event.stopPropagation(); unmarkStopDelivered('${s.id}'); centerMapOnActiveStop();" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">↩️</button>`}
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  function renderTrailOnMap() {
-    if (!mapInstance || !trailLayer || typeof L === 'undefined') return;
-    trailLayer.clearLayers();
-    const mapC = mapInstance.getContainer();
-    if (mapC) { const old = mapC.querySelector('.floating-pink-handle'); if (old) old.remove(); }
-    const as = getActiveStop();
-    if (!as || typeof as.lat !== 'number' || typeof as.lng !== 'number') return;
-    const coords = appState.routeTrailCoords;
-    if (!coords || coords.length < 2) return;
-    L.polyline(coords, { color: '#ffffff', weight: 8, opacity: 0.92, lineCap: 'round', lineJoin: 'round' }).addTo(trailLayer);
-    const line = L.polyline(coords, { color: '#d946ef', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(trailLayer);
-    if (!mapC) return;
-    const handle = document.createElement('div');
-    handle.className = 'trail-dot-handle floating-pink-handle';
-    handle.title = 'Arraste para outra parada';
-    handle.style.position = 'absolute';
-    handle.style.width = '14px'; handle.style.height = '14px';
-    handle.style.zIndex = '1200'; handle.style.touchAction = 'none';
-    mapC.appendChild(handle);
-    const sync = () => {
-      if (isDraggingTrailDot || !mapInstance) return;
-      const pt = mapInstance.latLngToContainerPoint([as.lat, as.lng]);
-      handle.style.left = `${Math.round(pt.x + 10)}px`;
-      handle.style.top = `${Math.round(pt.y - 7)}px`;
-    };
-    sync();
-    mapInstance.off('move zoom', mapInstance._syncPink);
-    mapInstance._syncPink = sync;
-    mapInstance.on('move zoom', sync);
-    const startDrag = (cx, cy) => {
-      isDraggingTrailDot = true; userInteractingWithMap = true;
-      if (mapInstance.dragging) mapInstance.dragging.disable();
-      const sc = coords[0];
-      const move = (x, y) => {
-        const r = mapC.getBoundingClientRect();
-        const rx = x - r.left, ry = y - r.top;
-        handle.style.left = `${Math.round(rx - 7)}px`; handle.style.top = `${Math.round(ry - 7)}px`;
-        const ll = mapInstance.containerPointToLatLng([rx, ry]);
-        if (sc) line.setLatLngs([sc, [ll.lat, ll.lng]]);
-      };
-      const end = (x, y) => {
-        window.removeEventListener('mousemove', om); window.removeEventListener('mouseup', ou);
-        window.removeEventListener('touchmove', otm); window.removeEventListener('touchend', ote);
-        window.removeEventListener('touchcancel', ote);
-        isDraggingTrailDot = false; userInteractingWithMap = false; lastMapGestureEndedAt = Date.now();
-        if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
-        const r = mapC.getBoundingClientRect();
-        const dl = mapInstance.containerPointToLatLng([x - r.left, y - r.top]);
-        let cs = null, md = Infinity;
-        appState.stops.forEach((st) => {
-          if (appState.deliveredStopIds.includes(st.id)) return;
-          if (typeof st.lat !== 'number') return;
-          const d = haversineMeters(dl.lat, dl.lng, st.lat, st.lng);
-          if (typeof d === 'number' && d < md) { md = d; cs = st; }
-        });
-        if (cs && cs.id !== as.id && md <= 3000) redirectTrailToStop(cs.id);
-        else refreshActiveTrail();
-      };
-      const om = (e) => { e.preventDefault(); move(e.clientX, e.clientY); };
-      const ou = (e) => end(e.clientX, e.clientY);
-      const otm = (e) => { if (e.cancelable) e.preventDefault(); const t = e.touches[0] || e.changedTouches[0]; if (t) move(t.clientX, t.clientY); };
-      const ote = (e) => { const t = e.changedTouches[0] || e.touches[0]; if (t) end(t.clientX, t.clientY); else end(cx, cy); };
-      window.addEventListener('mousemove', om); window.addEventListener('mouseup', ou);
-      window.addEventListener('touchmove', otm, { passive: false }); window.addEventListener('touchend', ote);
-      window.addEventListener('touchcancel', ote);
-    };
-    handle.addEventListener('mousedown', (e) => { if (e.button !== 0) return; e.stopPropagation(); e.preventDefault(); startDrag(e.clientX, e.clientY); });
-    handle.addEventListener('touchstart', (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; if (t) startDrag(t.clientX, t.clientY); }, { passive: false });
-  }
-
-  function initMap() {
-    if (typeof L === 'undefined') return;
-    const mc = document.getElementById('map'); if (!mc || mapInstance) return;
-
-    mapInstance = L.map('map', { zoomControl: true, tap: false, bounceAtZoomLimits: false, maxZoom: 19 }).setView([-22.725, -47.649], 14);
-
-    const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
-      maxNativeZoom: 19,
-      attribution: 'Tiles &copy; Esri'
-    });
-    esriStreet.addTo(mapInstance);
-
-    mapInstance.on('movestart zoomstart', () => { userInteractingWithMap = true; });
-    mapInstance.on('moveend zoomend', () => { userInteractingWithMap = false; lastMapGestureEndedAt = Date.now(); });
-
-    const md = mapInstance.getContainer();
-    if (md) {
-      md.addEventListener('touchstart', (ev) => { if (ev.touches && ev.touches.length >= 2) userInteractingWithMap = true; }, { passive: true });
-      md.addEventListener('touchend', (ev) => { if (!ev.touches || ev.touches.length < 2) { userInteractingWithMap = false; lastMapGestureEndedAt = Date.now(); } }, { passive: true });
-    }
-
-    trailLayer = L.layerGroup().addTo(mapInstance);
-    markersLayer = L.layerGroup().addTo(mapInstance);
-
-    [150, 500, 1200, 2500].forEach((d) => setTimeout(() => { if (mapInstance && !userInteractingWithMap) mapInstance.invalidateSize({ animate: false }); }, d));
-    window.addEventListener('resize', () => { if (mapInstance && !userInteractingWithMap) mapInstance.invalidateSize({ animate: false }); });
-
-    if (typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(() => { if (mapInstance && !userInteractingWithMap && Date.now() - lastMapGestureEndedAt > 400) mapInstance.invalidateSize({ animate: false }); });
-      ro.observe(mc);
-    }
-  }
-
-  function centerMapOnActiveStop() {
-    const a = getActiveStop(); if (!mapInstance || !a) return;
-    if (typeof a.lat === 'number') mapInstance.setView([a.lat, a.lng], 15, { animate: true });
-  }
-
-  function scrollToStopsList() {
-    const listEl = document.getElementById('stopsList');
-    if (!listEl) return;
-    const rect = listEl.getBoundingClientRect();
-    const top = window.pageYOffset || document.documentElement.scrollTop;
-    window.scrollTo({ top: Math.max(0, rect.top + top - 76), behavior: 'smooth' });
-  }
-
-  function scrollToMap() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
-
-  function renderMapMarkers(recenter = true) {
-    if (!mapInstance || !markersLayer || typeof L === 'undefined' || isDraggingTrailDot) return;
-    markersLayer.clearLayers();
-    const stops = getFilteredStops(), active = getActiveStop(), bounds = [];
-    if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
-      const bi = L.divIcon({ className: '', html: `<div class="base-home-pin">🏠</div>`, iconSize: [32, 32], iconAnchor: [16, 16] });
-      L.marker([appState.baseLocation.lat, appState.baseLocation.lng], { icon: bi }).addTo(markersLayer);
-      bounds.push([appState.baseLocation.lat, appState.baseLocation.lng]);
-    }
-    stops.forEach((s) => {
-      if (typeof s.lat !== 'number') return;
-      const isDel = appState.deliveredStopIds.includes(s.id);
-      if (isDel) return;
-      const isAct = active && active.id === s.id, size = isAct ? 34 : 26;
-      const icon = L.divIcon({ className: '', html: `<div class="custom-pin" style="width:${size}px;height:${size}px;border-radius:9999px;background:${s.color.hex};font-size:${isAct ? 13 : 11}px;${isAct ? 'transform:scale(1.12);' : ''}">${s.stopNumber}</div>`, iconSize: [size, size], iconAnchor: [size/2, size/2] });
-      const m = L.marker([s.lat, s.lng], { icon });
-      m.on('click', () => selectStop(s.id, true));
-      m.addTo(markersLayer);
-      bounds.push([s.lat, s.lng]);
-    });
-    if (active && !(appState.gpsWatching && appState.userLocation?.lat)) {
-      const idx = appState.stops.findIndex(s => s.id === active.id);
-      if (idx > 0) {
-        const prev = appState.stops[idx - 1];
-        if (appState.deliveredStopIds.includes(prev.id) && typeof prev.lat === 'number') {
-          const car = L.divIcon({ className: '', html: `<div style="background:#0284c7;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(2,6,23,0.45);font-size:15px;">🚚</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
-          L.marker([prev.lat, prev.lng], { icon: car }).addTo(markersLayer);
-          bounds.push([prev.lat, prev.lng]);
-        }
-      }
-    }
-    if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
-      if (userMarker) mapInstance.removeLayer(userMarker);
-      userMarker = L.circleMarker([appState.userLocation.lat, appState.userLocation.lng], { radius: 8, fillColor: '#2563eb', color: '#fff', weight: 3, fillOpacity: 1 }).addTo(mapInstance);
-      bounds.push([appState.userLocation.lat, appState.userLocation.lng]);
-    }
-    const g = userInteractingWithMap || Date.now() - lastMapGestureEndedAt < 600;
-    if (!g) mapInstance.invalidateSize({ animate: false });
-    if (recenter && !g) {
-      if (active && typeof active.lat === 'number') mapInstance.setView([active.lat, active.lng], 15, { animate: false });
-      else if (bounds.length > 0) mapInstance.fitBounds(bounds, { padding: [24, 24] });
-    }
-    renderTrailOnMap();
-  }
-
-  function toggleGeigerMode() {
-    appState.geigerEnabled = !appState.geigerEnabled;
-    if (!appState.geigerEnabled && geigerSpeechTimeout) {
-      clearTimeout(geigerSpeechTimeout);
-      geigerSpeechTimeout = null;
-    }
-    renderCommandStates();
-    showBanner(appState.geigerEnabled ? 'Geiger ON (alerta progressivo de 100m até 10m).' : 'Geiger OFF.', 'info');
-  }
-
-  function playGeigerTone(dur = 0.09, freq = 1040, gainLevel = 0.32) {
-    try {
-      unlockAutomotiveAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = 'sawtooth';
-      o.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.exponentialRampToValueAtTime(Math.min(0.45, Math.max(0.12, gainLevel)), now + 0.015);
-      g.gain.setValueAtTime(Math.min(0.45, Math.max(0.12, gainLevel)), Math.max(now + 0.02, now + dur - 0.03));
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      o.connect(g);
-      g.connect(audioCtx.destination);
-      o.start(now);
-      o.stop(now + dur + 0.01);
-    } catch (e) {}
-  }
-
-  function handleProximityGeiger(dist) {
-    const as = getActiveStop(), badge = document.getElementById('gpsDistanceBadge');
-    if (badge) {
-      if (typeof dist === 'number') { badge.classList.remove('hidden'); badge.textContent = dist >= 1000 ? `${(dist/1000).toFixed(1)} km` : `${Math.round(dist)}m`; }
-      else badge.classList.add('hidden');
-    }
-    if (!appState.geigerEnabled || !as || typeof dist !== 'number') return;
-    const now = Date.now();
-
-    // A 10 metros ou menos: bip contínuo de 10 segundos e em seguida narração completa da parada
-    if (dist <= 10) {
-      if (appState.lastAnnouncedStopId !== as.id && now - appState.lastContinuousAlarmAt > 12000) {
-        appState.lastAnnouncedStopId = as.id;
-        appState.lastContinuousAlarmAt = now;
-        playGeigerTone(10.0, 1280, 0.42);
-        if (geigerSpeechTimeout) clearTimeout(geigerSpeechTimeout);
-        geigerSpeechTimeout = setTimeout(() => {
-          geigerSpeechTimeout = null;
-          const currentStop = getActiveStop();
-          if (currentStop && currentStop.id === as.id && appState.voiceEnabled) {
-            speakStopDetails(currentStop);
-          }
-        }, 10100);
-      }
-      return;
-    }
-
-    // De 100m até 10m: acelera gradualmente a frequência dos bipes e aumenta o volume conforme aproxima
-    if (dist <= 100) {
-      const ratio = Math.max(0, Math.min(1, (dist - 10) / 90)); // 1 em 100m -> 0 em 10m
-      const intervalMs = Math.round(130 + ratio * 1270); // 1400ms (100m) -> 130ms (10m)
-      const pitchHz = Math.round(1360 - ratio * 460); // 900Hz (100m) -> 1360Hz (10m)
-      const volume = 0.40 - ratio * 0.14; // 0.26 (100m) -> 0.40 (10m)
-      if (now - appState.lastGeigerBeepAt >= intervalMs) {
-        appState.lastGeigerBeepAt = now;
-        playGeigerTone(0.085, pitchHz, volume);
-      }
-    }
-  }
-
-  function toggleGpsTracking() {
-    unlockAutomotiveAudio();
-    if (!navigator.geolocation) { showBanner('Sem geolocalização.', 'error'); return; }
-    if (appState.gpsWatching) {
-      if (appState.gpsWatchId !== null) navigator.geolocation.clearWatch(appState.gpsWatchId);
-      appState.gpsWatching = false; appState.gpsWatchId = null; appState.lastGpsTrackPoint = null;
-      renderCommandStates(); showBanner('GPS pausado.', 'info'); return;
-    }
-    appState.gpsWatching = true; appState.lastGpsTrackPoint = null; renderCommandStates();
-    appState.gpsWatchId = navigator.geolocation.watchPosition(
-      (pos) => {
-        const nextPt = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        const accuracy = typeof pos.coords.accuracy === 'number' ? pos.coords.accuracy : 20;
-        if (appState.lastGpsTrackPoint && accuracy <= 50) {
-          const stepMeters = haversineMeters(appState.lastGpsTrackPoint.lat, appState.lastGpsTrackPoint.lng, nextPt.lat, nextPt.lng);
-          if (typeof stepMeters === 'number' && stepMeters >= 3 && stepMeters <= 350) {
-            appState.traveledMeters = (appState.traveledMeters || 0) + stepMeters;
-            appState.lastGpsTrackPoint = nextPt;
-            updatePaceMetrics();
-          }
-        } else {
-          appState.lastGpsTrackPoint = nextPt;
-        }
-        appState.userLocation = nextPt;
-        renderMapMarkers(false); renderActiveStopCard(); refreshActiveTrail(appState.userLocation, false);
-        const as = getActiveStop();
-        if (as && typeof as.lat === 'number') {
-          const d = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, as.lat, as.lng);
-          handleProximityGeiger(d);
-        }
-      },
-      (err) => showBanner(`GPS: ${err.message || 'verifique HTTPS'}.`, 'warning'),
-      { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
-    );
-  }
-
-  function openScannerModal() { unlockAutomotiveAudio(); const m = document.getElementById('scannerModal'); if (!m) return; updateScannerStats(); m.classList.remove('hidden'); }
-  function closeScannerModal() { stopCameraScanner(); const m = document.getElementById('scannerModal'); if (m) m.classList.add('hidden'); }
-
-  function startCameraScanner() {
-    const box = document.getElementById('qrReaderBox'); if (!box) return;
-    if (typeof Html5Qrcode === 'undefined') { box.textContent = 'Leitor indisponível.'; return; }
-    if (qrScannerInstance) return;
-    qrScannerInstance = new Html5Qrcode('qrReaderBox');
-    qrScannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 210, height: 140 } }, (txt) => processScannedPackage(txt), () => {})
-      .catch(() => { qrScannerInstance = null; box.textContent = 'Câmera negada.'; });
-  }
-
-  function stopCameraScanner() {
-    if (!qrScannerInstance) return;
-    qrScannerInstance.stop().then(() => { qrScannerInstance.clear(); qrScannerInstance = null; }).catch(() => { qrScannerInstance = null; });
-  }
-
-  function updateScannerStats() {
-    const el = document.getElementById('scannerStatsText'); if (!el) return;
-    const c = Object.values(appState.checkedPackages || {}).filter(Boolean).length;
-    el.textContent = `${c}/${appState.rawPackages.length} conferidos • LIFO`;
-  }
-
-  function processScannedPackage(raw) {
-    const clean = String(raw || '').trim(); if (!clean) return;
-    const norm = normalizeText(clean);
-    let mS = null, mP = null;
-    for (const s of appState.stops) {
-      for (const p of s.packages) {
-        const pn = normalizeText(p.code);
-        if (pn === norm || pn.includes(norm) || pn.endsWith(norm)) { mS = s; mP = p; break; }
-      }
-      if (mS) break;
-    }
-    const rc = document.getElementById('scanResultCard');
-    if (!mS || !mP) {
-      playScanBeep(false);
-      if (rc) { rc.className = 'rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900 font-bold'; rc.innerHTML = `Pacote <strong>${escapeHtml(clean)}</strong> não encontrado.`; }
-      speakText('Pacote não encontrado.'); return;
-    }
-    playScanBeep(true);
-    appState.checkedPackages[mP.uid] = true;
-    appState.lastScannedStopId = mS.id;
-    const ni = document.getElementById('scanRecipientNameInput'), nm = ni ? String(ni.value || '').trim() : '';
-    if (nm) { mP.recipient = nm; mS.recipient = nm; }
-    const sameNb = appState.stops.filter((s) => s.neighborhood === mS.neighborhood);
-    const flat = []; sameNb.forEach((s) => s.packages.forEach((p) => flat.push({ stop: s, pkg: p })));
-    const total = flat.length, idx = flat.findIndex((x) => x.pkg.uid === mP.uid), lifo = idx !== -1 ? total - idx : 1;
-    let pos = `Meio (${lifo}/${total})`;
-    if (lifo === total) pos = `FUNDO (${lifo}/${total})`;
-    else if (lifo === 1) pos = `TOPO — 1ª entrega (${lifo}/${total})`;
-    const bc = mS.color, bName = appState.boxLabels[mS.neighborhood] || `Caixa ${bc.name} • ${mS.neighborhood}`;
-    if (rc) {
-      rc.className = 'rounded-2xl border-2 p-4 text-xs bg-white space-y-2'; rc.style.borderColor = bc.hex;
-      rc.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="px-2.5 py-1 rounded-lg font-extrabold text-white" style="background:${bc.hex}">${escapeHtml(bName)}</span><span class="px-2.5 py-1 rounded-lg font-extrabold bg-slate-900 text-amber-300">${escapeHtml(pos)}</span></div><p class="font-extrabold text-sm text-slate-900">Parada #${mS.stopNumber} • ${escapeHtml(mS.address)}</p><p class="text-slate-600 font-mono">Código: <strong>${escapeHtml(mP.code)}</strong> • Destinatário: <strong>${escapeHtml(mS.recipient || 'N/I')}</strong></p>`;
-    }
-    const mi = document.getElementById('manualScanCodeInput'); if (mi) mi.value = '';
-    updateScannerStats(); renderActiveStopCard(); renderStopsList();
-    const v = lifo === total ? `${bName}, fundo, parada ${mS.stopNumber}.` : lifo === 1 ? `${bName}, topo, parada ${mS.stopNumber}.` : `${bName}, posição ${lifo} de ${total}, parada ${mS.stopNumber}.`;
-    speakText(v);
-  }
-
-  function dictateRecipientName() {
-    unlockAutomotiveAudio();
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const inp = document.getElementById('scanRecipientNameInput');
-    if (!SR) { showBanner('Ditado não suportado.', 'warning'); return; }
-    try {
-      const r = new SR(); r.lang = 'pt-BR';
-      r.onresult = (e) => { const t = e.results[0]?.[0]?.transcript; if (t && inp) inp.value = t.trim(); };
-      r.start();
-    } catch (e) { showBanner('Microfone indisponível.', 'warning'); }
-  }
-
-  function saveRecipientNameToLastMatchedStop() {
-    const inp = document.getElementById('scanRecipientNameInput'), n = inp ? String(inp.value || '').trim() : '';
-    if (!n) { showBanner('Digite um nome.', 'warning'); return; }
-    const ts = appState.stops.find((s) => s.id === appState.lastScannedStopId) || getActiveStop();
-    if (!ts) return;
-    ts.recipient = n; ts.packages.forEach((p) => { p.recipient = n; });
-    renderActiveStopCard(); renderStopsList();
-    showBanner(`Nome "${n}" gravado na Parada #${ts.stopNumber}.`, 'success');
-  }
-
-  function parseNum(v) {
-    if (typeof v === 'number' && !Number.isNaN(v)) return v;
-    if (typeof v === 'string') { const c = v.replace(',', '.').trim(); const n = Number(c); if (!Number.isNaN(n) && c !== '') return n; }
-    return null;
-  }
-
-  function parseMarkdownRows(text) {
-    const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    const csv = lines.filter((l) => !l.startsWith('#') && !l.startsWith('|') && !l.startsWith('```') && l.includes(','));
-    const hI = csv.findIndex((l) => { const n = normalizeText(l); return n.includes('parada') || n.includes('codigo') || n.includes('endereco') || n.includes('spx'); });
-    if (hI !== -1 && typeof XLSX !== 'undefined') {
-      const block = csv.slice(hI).join('\n');
-      const wb = XLSX.read(block, { type: 'string' });
-      const sh = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(sh, { defval: '' });
-      if (rows.length > 0) return rows;
-    }
-    const tbl = lines.filter((l) => l.startsWith('|') && l.endsWith('|'));
-    if (tbl.length >= 3) {
-      const split = (l) => l.slice(1, -1).split('|').map((c) => c.trim());
-      const h = split(tbl[0]), data = tbl.slice(1).filter((l) => !/^\|[\s\-:|]+\|$/.test(l));
-      return data.map((l) => { const c = split(l), o = {}; h.forEach((k, i) => { o[k] = c[i] || ''; }); return o; });
-    }
-    return [];
-  }
-
-  function applyParsedRowsToApp(rows) {
-    const mapped = rows.map((row, i) => {
-      const keys = Object.keys(row);
-      const fv = (c) => { for (const x of c) { const k = keys.find((kk) => normalizeText(kk).includes(normalizeText(x))); if (k && String(row[k]).trim() !== '') return String(row[k]).trim(); } return ''; };
-      const seq = parseNum(fv(['parada', 'seq', 'sequence', 'ordem', 'stop']));
-      const code = fv(['spx tn', 'codigo', 'pacote', 'rastreio', 'tracking', 'etiqueta', 'br', 'id']) || `PCT-${i+1}`;
-      const address = fv(['destination address', 'endereco', 'logradouro', 'rua', 'address', 'destino']) || `Endereço Linha ${i+1}`;
-      const nb = fv(['bairro', 'regiao', 'setor', 'neighborhood']) || 'Sem Bairro';
-      const rec = fv(['destinatario', 'cliente', 'nome', 'recipient']) || '';
-      const city = fv(['city', 'cidade', 'municipio']) || '';
-      const lat = parseNum(fv(['latitude', 'lat']));
-      const lng = parseNum(fv(['longitude', 'lng', 'lon']));
-      return { seq: seq || i + 1, code, recipient: rec, address, neighborhood: nb, city, lat, lng };
-    });
-    appState.rawPackages = mapped;
-    appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
-    appState.routeTrailCoords = [];
-    appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
-    appState.stops = buildStopsFromPackages(appState.rawPackages);
-    appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-    renderAll(true); refreshActiveTrail(null, true);
-    showBanner(`Rota: ${mapped.length} pacotes em ${appState.stops.length} paradas.`, 'success');
-  }
-
-  function loadPiracicabaTestRoute() {
-    appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
-    appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
-    appState.routeTrailCoords = [];
-    appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
-    appState.stops = buildStopsFromPackages(appState.rawPackages);
-    appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-    renderAll(true); refreshActiveTrail(null, true);
-    showBanner('Teste 10P (endereços reais Piracicaba).', 'success');
-  }
-
-  function handleExcelUpload(e) {
-    const f = e.target.files && e.target.files[0]; if (!f) return;
-    const fn = String(f.name || '').toLowerCase();
-    const isMd = fn.endsWith('.md') || fn.endsWith('.txt');
-    if (isMd) {
-      const r = new FileReader();
-      r.onload = (ev) => {
-        try { const rows = parseMarkdownRows(ev.target.result); if (!rows.length) { showBanner('Sem tabela/CSV.', 'warning'); return; } applyParsedRowsToApp(rows); }
-        catch (err) { showBanner('Erro .md/.txt.', 'error'); }
-        finally { e.target.value = ''; }
-      };
-      r.readAsText(f, 'UTF-8'); return;
-    }
-    if (typeof XLSX === 'undefined') { showBanner('Biblioteca indisponível.', 'error'); return; }
+  return [];
+}
+
+function applyParsedRowsToApp(rows) {
+  const mapped = rows.map((row, i) => {
+    const keys = Object.keys(row);
+    const fv = (c) => { for (const x of c) { const k = keys.find(kk => normalizeText(kk).includes(normalizeText(x))); if (k && String(row[k]).trim() !== '') return String(row[k]).trim(); } return ''; };
+    const seq = parseNum(fv(['parada', 'seq', 'sequence', 'ordem', 'stop']));
+    const code = fv(['spx tn', 'codigo', 'pacote', 'rastreio', 'tracking', 'etiqueta', 'br', 'id']) || `PCT-${i+1}`;
+    const address = fv(['destination address', 'endereco', 'logradouro', 'rua', 'address', 'destino']) || `Endereço Linha ${i+1}`;
+    const nb = fv(['bairro', 'regiao', 'setor', 'neighborhood']) || 'Sem Bairro';
+    const rec = fv(['destinatario', 'cliente', 'nome', 'recipient']) || '';
+    const city = fv(['city', 'cidade', 'municipio']) || '';
+    const lat = parseNum(fv(['latitude', 'lat']));
+    const lng = parseNum(fv(['longitude', 'lng', 'lon']));
+    return { seq: seq || i + 1, code, recipient: rec, address, neighborhood: nb, city, lat, lng };
+  });
+  appState.rawPackages = mapped;
+  appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
+  appState.routeTrailCoords = [];
+  appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
+  appState.stops = buildStopsFromPackages(appState.rawPackages);
+  appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+  saveAppState();
+  renderAll(true); refreshActiveTrail(null, true);
+  showBanner(`Rota: ${mapped.length} pacotes em ${appState.stops.length} paradas.`, 'success');
+}
+
+function loadPiracicabaTestRoute() {
+  appState.rawPackages = RAW_SAMPLE_DATA.map(d => ({ ...d }));
+  appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
+  appState.routeTrailCoords = [];
+  appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
+  appState.stops = buildStopsFromPackages(appState.rawPackages);
+  appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+  saveAppState();
+  renderAll(true); refreshActiveTrail(null, true);
+  showBanner('Teste 10P (Piracicaba).', 'success');
+}
+
+function handleExcelUpload(e) {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const fn = String(f.name || '').toLowerCase();
+  const isMd = fn.endsWith('.md') || fn.endsWith('.txt');
+  if (isMd) {
     const r = new FileReader();
     r.onload = (ev) => {
-      try {
-        const data = new Uint8Array(ev.target.result);
-        const wb = XLSX.read(data, { type: 'array' });
-        const sh = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sh, { defval: '' });
-        if (!rows.length) { showBanner('Planilha vazia.', 'warning'); return; }
-        applyParsedRowsToApp(rows);
-      } catch (err) { showBanner('Erro na planilha.', 'error'); }
+      try { const rows = parseMarkdownRows(ev.target.result); if (!rows.length) { showBanner('Sem tabela/CSV.', 'warning'); return; } applyParsedRowsToApp(rows); }
+      catch (err) { showBanner('Erro .md/.txt.', 'error'); }
       finally { e.target.value = ''; }
     };
-    r.readAsArrayBuffer(f);
+    r.readAsText(f, 'UTF-8'); return;
   }
-
-  function setA4LabelPreset(p) { appState.a4Preset = p === 'a4-21' ? 'a4-21' : 'a4-14'; openBaseSeparationModal(); }
-
-  function openBaseSeparationModal() {
-    const modal = document.getElementById('baseModal'), content = document.getElementById('baseModalContent'), printA = document.getElementById('printableLabelsArea'), sel = document.getElementById('a4LabelPresetSelect');
-    if (!modal || !content) return;
-    if (sel) sel.value = appState.a4Preset;
-    const is21 = appState.a4Preset === 'a4-21';
-    if (printA) printA.className = is21 ? 'hidden print-a4-21' : 'hidden print-a4-14';
-    const byNb = new Map();
-    appState.stops.forEach((s) => { if (!byNb.has(s.neighborhood)) byNb.set(s.neighborhood, []); byNb.get(s.neighborhood).push(s); });
-    let cards = '', printHtml = '';
-    byNb.forEach((stopsNb, nb) => {
-      const c = getNeighborhoodColor(nb), box = appState.boxLabels[nb] || `Caixa ${c.name} • ${nb}`;
-      const tot = stopsNb.reduce((a, s) => a + s.packages.length, 0);
-      let items = '';
-      stopsNb.forEach((s) => {
-        s.packages.forEach((p) => {
-          const ck = !!appState.checkedPackages[p.uid], l4 = String(p.code).slice(-4);
-          items += `<label class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg hover:bg-slate-50 text-xs cursor-pointer"><div class="flex items-center gap-2 min-w-0"><input type="checkbox" ${ck ? 'checked' : ''} onchange="togglePackageChecked('${p.uid.replace(/'/g, "\\'")}')" class="rounded border-slate-300 text-emerald-600" /><span class="font-bold text-slate-700">#${s.stopNumber}</span><span class="truncate text-slate-800">${escapeHtml(s.address)}</span></div><span class="font-mono font-bold text-slate-900 shrink-0">${escapeHtml(p.code)} (<b>${escapeHtml(l4)}</b>)</span></label>`;
-          printHtml += is21
-            ? `<div style="width:63.5mm;height:38.1mm;border:1.5px solid ${c.hex};border-left:6px solid ${c.hex};border-radius:4px;overflow:hidden;font-family:Inter,sans-serif;page-break-inside:avoid;background:#fff;display:flex;flex-direction:column;justify-content:space-between;"><div style="background:${c.hex};color:#fff;padding:2px 5px;display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;"><span>#${s.stopNumber}</span><span style="max-width:42mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(nb.toUpperCase())}</span></div><div style="padding:3px 5px;flex:1;display:flex;flex-direction:column;justify-content:center;"><div style="font-size:9.5px;font-weight:800;color:#0f172a;line-height:1.15;max-height:22px;overflow:hidden;">${escapeHtml(s.address)}</div><div style="font-size:9px;color:#1e293b;margin-top:2px;display:flex;justify-content:space-between;"><span>Qtd: <strong>${s.packages.length}</strong></span><span>Final: <strong>#${escapeHtml(l4)}</strong></span></div><div style="font-size:7.5px;font-family:monospace;color:#475569;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.code)}</div></div></div>`
-            : `<div style="width:99mm;height:38.1mm;border:1.5px solid ${c.hex};border-left:8px solid ${c.hex};border-radius:5px;overflow:hidden;font-family:Inter,sans-serif;page-break-inside:avoid;background:#fff;display:flex;flex-direction:column;justify-content:space-between;"><div style="background:${c.hex};color:#fff;padding:3px 7px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;"><span>PARADA #${s.stopNumber}</span><span>${escapeHtml(nb.toUpperCase())}</span></div><div style="padding:4px 7px;flex:1;display:flex;flex-direction:column;justify-content:center;"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:2px;"><span style="display:inline-block;background:${c.bg};color:${c.text};border:1px solid ${c.border};border-radius:3px;padding:0 5px;font-size:8.5px;font-weight:800;max-width:66mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(box)}</span><span style="font-size:9.5px;font-weight:800;color:#0f172a;">Final #${escapeHtml(l4)}</span></div><div style="font-size:10.5px;font-weight:800;color:#0f172a;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.address)}</div><div style="font-size:8.5px;color:#334155;margin-top:2px;display:flex;justify-content:space-between;"><span>Qtd: <strong>${s.packages.length}</strong></span><span style="font-family:monospace;">${escapeHtml(p.code)}</span></div></div></div>`;
-        });
-      });
-      cards += `<div class="border rounded-xl overflow-hidden" style="border-color:${c.border};"><div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2" style="background:${c.bg};color:${c.text};"><div class="flex items-center gap-2 flex-1 min-w-[200px]"><span class="w-3 h-3 rounded-full shrink-0" style="background:${c.hex};"></span><input type="text" value="${escapeHtml(box)}" onchange="updateBoxLabel('${escapeHtml(nb.replace(/'/g, "\\'"))}', this.value)" class="bg-white/80 text-slate-900 text-xs font-extrabold px-2 py-1 rounded border border-black/10 w-full max-w-xs" /></div><span class="text-xs font-extrabold">${stopsNb.length} paradas • ${tot} pcts</span></div><div class="p-2 bg-white divide-y divide-slate-100">${items}</div></div>`;
-    });
-    content.innerHTML = cards;
-    if (printA) printA.innerHTML = printHtml;
-    modal.classList.remove('hidden');
-  }
-
-  function closeBaseSeparationModal() { const m = document.getElementById('baseModal'); if (m) m.classList.add('hidden'); }
-  function updateBoxLabel(nb, v) { appState.boxLabels[nb] = v; }
-  function togglePackageChecked(uid) { appState.checkedPackages[uid] = !appState.checkedPackages[uid]; }
-
-  function togglePhoneSimulator() {
-    appState.phoneSimActive = !appState.phoneSimActive;
-    document.body.classList.toggle('phone-sim-active', appState.phoneSimActive);
-    const l = document.getElementById('phoneSimBtnLabel');
-    if (l) l.textContent = appState.phoneSimActive ? 'Tela Cheia' : 'Simular';
-    if (mapInstance) setTimeout(() => mapInstance.invalidateSize(), 200);
-  }
-
-  function toggleMapFullscreen() {
-    unlockAutomotiveAudio();
-    const btnDeliver = document.getElementById('btnFullscreenDeliver');
-    const btnFull = document.getElementById('btnFullscreen');
-    const isFull = document.body.classList.toggle('map-fullscreen-active');
-    if (isFull) {
-      if (btnDeliver) btnDeliver.classList.remove('hidden');
-      if (btnFull) btnFull.textContent = '✖';
-      renderActiveStopCard();
-    } else {
-      if (btnDeliver) btnDeliver.classList.add('hidden');
-      if (btnFull) btnFull.textContent = '⛶';
-    }
-    setTimeout(() => {
-      if (mapInstance) {
-        mapInstance.invalidateSize();
-        if (!isFull) centerMapOnActiveStop();
-      }
-    }, 400);
-  }
-
-  function installPwaApp() {
-    unlockAutomotiveAudio();
-    if (appState.deferredInstallPrompt) {
-      appState.deferredInstallPrompt.prompt();
-      appState.deferredInstallPrompt.userChoice.then((ch) => {
-        if (ch && ch.outcome === 'accepted') { const b = document.getElementById('installAppBtn'); if (b) b.classList.add('hidden'); showBanner('Instalado!', 'success'); }
-        appState.deferredInstallPrompt = null;
-      });
-    } else showBanner('Menu ⋮ do Chrome → "Instalar app".', 'info');
-  }
-
-  function setupWebApkSupport() {
+  if (typeof XLSX === 'undefined') { showBanner('Biblioteca indisponível.', 'error'); return; }
+  const r = new FileReader();
+  r.onload = (ev) => {
     try {
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
-      }
-    } catch (e) {}
-  }
+      const data = new Uint8Array(ev.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const sh = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sh, { defval: '' });
+      if (!rows.length) { showBanner('Planilha vazia.', 'warning'); return; }
+      applyParsedRowsToApp(rows);
+    } catch (err) { showBanner('Erro na planilha.', 'error'); }
+    finally { e.target.value = ''; }
+  };
+  r.readAsArrayBuffer(f);
+}
 
-  function resetDemoOrProgress() {
-    appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
+// ==========================================
+// OSRM E ROTAS
+// ==========================================
+async function fetchOsrmTrail(oLat, oLng, dLat, dLng) {
+  if ([oLat, oLng, dLat, dLng].some(v => typeof v !== 'number' || Number.isNaN(v))) return [];
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${oLng},${oLat};${dLng},${dLat}?overview=full&geometries=geojson`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('OSRM');
+    const data = await res.json();
+    const coords = data?.routes?.[0]?.geometry?.coordinates;
+    if (Array.isArray(coords) && coords.length > 1) return coords.map(p => [p[1], p[0]]);
+  } catch (e) {}
+  return [];
+}
+
+async function fetchOsrmTripOrder(stops, startPt) {
+  if (!stops || stops.length < 2 || stops.length > 90) return null;
+  try {
+    const parts = [`${startPt.lng},${startPt.lat}`];
+    stops.forEach(s => parts.push(`${s.lng},${s.lat}`));
+    const url = `https://router.project-osrm.org/trip/v1/driving/${parts.join(';')}?roundtrip=false&source=first&destination=last`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('OSRM');
+    const data = await res.json();
+    if (!data?.waypoints || data.waypoints.length < 2) return null;
+    const sorted = data.waypoints.filter(wp => wp.waypoint_index > 0).sort((a, b) => a.waypoint_index - b.waypoint_index);
+    return sorted.map(wp => stops[wp.waypoint_index - 1]);
+  } catch (e) { return null; }
+}
+
+async function refreshActiveTrail(originOverride = null, forceRefresh = false) {
+  const as = getActiveStop();
+  if (!as || typeof as.lat !== 'number' || typeof as.lng !== 'number') {
     appState.routeTrailCoords = []; appState.trailTargetStopId = null;
-    appState.traveledMeters = 0; appState.lastGpsTrackPoint = null; appState.lastAnnouncedStopId = null;
-    appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
-    appState.stops = buildStopsFromPackages(appState.rawPackages);
-    appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-    renderAll(true); refreshActiveTrail(null, true);
-    showBanner('Progresso resetado.', 'info');
+    renderTrailOnMap(); return;
   }
-
-  function renderAll(shouldUpdateMap = true) {
-    updatePaceMetrics(); renderCommandStates(); renderNeighborhoodFilterBar();
-    renderActiveStopCard(); renderStopsList();
-    if (shouldUpdateMap) renderMapMarkers(shouldUpdateMap);
+  let startPt = originOverride;
+  if (!startPt) {
+    if (appState.gpsWatching && appState.userLocation?.lat) startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
+    else if (appState.baseLocation?.lat) startPt = { lat: appState.baseLocation.lat, lng: appState.baseLocation.lng };
+    else {
+      const idx = appState.stops.findIndex(s => s.id === as.id);
+      const prev = idx > 0 ? appState.stops[idx - 1] : null;
+      if (prev && typeof prev.lat === 'number' && typeof prev.lng === 'number') startPt = { lat: prev.lat, lng: prev.lng };
+      else if (appState.userLocation?.lat) startPt = { lat: appState.userLocation.lat, lng: appState.userLocation.lng };
+      else {
+        const other = appState.stops.find(s => s.id !== as.id && typeof s.lat === 'number' && typeof s.lng === 'number');
+        if (other) startPt = { lat: other.lat, lng: other.lng };
+      }
+    }
   }
+  if (!startPt) { appState.routeTrailCoords = []; appState.trailTargetStopId = null; renderTrailOnMap(); return; }
 
-  function setupCopyProtection() {
-    document.addEventListener('contextmenu', (e) => {
-      const t = e.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-      e.preventDefault();
-    }, { capture: true });
-    ['copy', 'cut', 'dragstart'].forEach((ev) => {
-      document.addEventListener(ev, (e) => {
-        const t = e.target;
-        const ok = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || (t.closest && (t.closest('.trail-dot-handle') || t.closest('.leaflet-marker-icon') || t.closest('#map'))));
-        if (!ok) e.preventDefault();
-      }, { capture: true });
+  const sameTarget = appState.trailTargetStopId === as.id && Array.isArray(appState.routeTrailCoords) && appState.routeTrailCoords.length > 2;
+  const now = Date.now();
+  if (!forceRefresh && sameTarget && appState.lastTrailFetchOrigin) {
+    const movedMeters = haversineMeters(appState.lastTrailFetchOrigin.lat, appState.lastTrailFetchOrigin.lng, startPt.lat, startPt.lng) ?? 0;
+    if (movedMeters < 10 || now - appState.lastTrailFetchAt < 3000) return;
+  }
+  if (!sameTarget && (!Array.isArray(appState.routeTrailCoords) || appState.routeTrailCoords.length < 2 || appState.trailTargetStopId !== as.id)) {
+    appState.routeTrailCoords = [[startPt.lat, startPt.lng], [as.lat, as.lng]];
+    appState.trailTargetStopId = as.id;
+    renderTrailOnMap();
+  }
+  appState.lastTrailFetchOrigin = { lat: startPt.lat, lng: startPt.lng };
+  appState.lastTrailFetchAt = now;
+
+  const reqId = ++trailRequestSeq;
+  const osrm = await fetchOsrmTrail(startPt.lat, startPt.lng, as.lat, as.lng);
+  if (reqId !== trailRequestSeq) return;
+  if (osrm && osrm.length > 1) {
+    appState.routeTrailCoords = osrm;
+    appState.trailTargetStopId = as.id;
+    renderTrailOnMap();
+  }
+}
+
+async function orderPendingByNearestFrom(startLat, startLng, preferredFirstStopId = null) {
+  const pending = appState.stops.filter(s => !appState.deliveredStopIds.includes(s.id));
+  if (pending.length === 0) return;
+  let refLat = startLat, refLng = startLng;
+  const remaining = [...pending], ordered = [];
+  if (preferredFirstStopId) {
+    const fi = remaining.findIndex(s => s.id === preferredFirstStopId);
+    if (fi !== -1) {
+      const fs = remaining.splice(fi, 1)[0]; ordered.push(fs);
+      if (typeof fs.lat === 'number' && typeof fs.lng === 'number') { refLat = fs.lat; refLng = fs.lng; }
+    }
+  }
+  while (remaining.length > 0) {
+    remaining.sort((a, b) => {
+      const dA = haversineMeters(refLat, refLng, a.lat ?? refLat, a.lng ?? refLng) ?? Infinity;
+      const dB = haversineMeters(refLat, refLng, b.lat ?? refLat, b.lng ?? refLng) ?? Infinity;
+      return dA !== dB ? dA - dB : a.minSeq - b.minSeq;
     });
-    document.addEventListener('keydown', (e) => {
-      const t = e.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-      const k = String(e.key || '').toLowerCase(), cm = e.ctrlKey || e.metaKey;
-      const block = (cm && ['c','x','u','s','a','p'].includes(k)) || (cm && e.shiftKey && ['i','j','c'].includes(k)) || e.key === 'F12';
-      if (block) e.preventDefault();
-    }, { capture: true });
+    const ns = remaining.shift(); ordered.push(ns);
+    if (typeof ns.lat === 'number' && typeof ns.lng === 'number') { refLat = ns.lat; refLng = ns.lng; }
+  }
+  const delivered = appState.stops.filter(s => appState.deliveredStopIds.includes(s.id));
+  appState.stops = [...delivered, ...ordered].map((s, i) => ({ ...s, stopNumber: i + 1 }));
+  appState.activeStopId = ordered[0] ? ordered[0].id : null;
+}
+
+async function departFromBaseRoute() {
+  let base = appState.baseLocation;
+  if (!base && appState.userLocation) base = { label: 'GPS Atual', lat: appState.userLocation.lat, lng: appState.userLocation.lng };
+  if (!base || typeof base.lat !== 'number') { openBaseConfigModal(); showBanner('Configure a Base primeiro.', 'warning'); return; }
+  await orderPendingByNearestFrom(base.lat, base.lng);
+  saveAppState();
+  renderAll(true);
+  await refreshActiveTrail(base, true);
+  showBanner(`Saindo da Base (${base.label || 'Casa'}).`, 'success');
+}
+
+async function reorderPendingFromCurrentLocation() {
+  const pending = appState.stops.filter(s => !appState.deliveredStopIds.includes(s.id));
+  if (pending.length <= 1) { showBanner('Poucas paradas pendentes.', 'info'); return; }
+  const as = appState.stops.find(s => s.id === appState.activeStopId) || pending[0];
+  const refLat = appState.userLocation?.lat ?? as.lat;
+  const refLng = appState.userLocation?.lng ?? as.lng;
+  if (typeof refLat !== 'number') { showBanner('Sem coordenadas.', 'warning'); return; }
+  await orderPendingByNearestFrom(refLat, refLng);
+  saveAppState();
+  renderAll(true);
+  refreshActiveTrail({ lat: refLat, lng: refLng }, true);
+  showBanner('Rota dinâmica aplicada.', 'success');
+}
+
+function handleObstacleButton() {
+  const as = getActiveStop(); if (!as) return;
+  const pending = appState.stops.filter(s => !appState.deliveredStopIds.includes(s.id));
+  const delivered = appState.stops.filter(s => appState.deliveredStopIds.includes(s.id));
+  const tgt = pending.find(s => s.id === as.id);
+  const rest = pending.filter(s => s.id !== as.id);
+  if (!tgt || rest.length === 0) { showBanner('Última parada pendente.', 'info'); return; }
+  const reorder = [...rest, tgt];
+  appState.stops = [...delivered, ...reorder].map((s, i) => ({ ...s, stopNumber: i + 1 }));
+  appState.activeStopId = reorder[0].id;
+  saveAppState();
+  renderAll(true); refreshActiveTrail(null, true);
+  showBanner(`Obstáculo: parada #${as.stopNumber} ao final.`, 'warning');
+  if (appState.voiceEnabled) speakStopDetails(reorder[0]);
+}
+
+async function redirectTrailToStop(id) {
+  if (!id || id === appState.activeStopId) return;
+  const tgt = appState.stops.find(s => s.id === id);
+  if (!tgt || appState.deliveredStopIds.includes(tgt.id)) return;
+  const prevActive = getActiveStop();
+  appState.sortMode = 'sequence';
+  if (typeof tgt.lat === 'number' && typeof tgt.lng === 'number') {
+    await orderPendingByNearestFrom(tgt.lat, tgt.lng, tgt.id);
+  } else {
+    const pending = appState.stops.filter(s => !appState.deliveredStopIds.includes(s.id));
+    const delivered = appState.stops.filter(s => appState.deliveredStopIds.includes(s.id));
+    const chosen = pending.find(s => s.id === id) || tgt;
+    const others = pending.filter(s => s.id !== id);
+    appState.stops = [...delivered, chosen, ...others].map((s, i) => ({ ...s, stopNumber: i + 1 }));
+    appState.activeStopId = chosen.id;
+  }
+  const updatedActive = getActiveStop();
+  const trailOrigin = prevActive && typeof prevActive.lat === 'number' ? { lat: prevActive.lat, lng: prevActive.lng } : null;
+  saveAppState();
+  renderAll(true);
+  await refreshActiveTrail(trailOrigin, true);
+  showBanner(`Prioridade: ${tgt.address} agora é #${updatedActive ? updatedActive.stopNumber : 1}.`, 'success');
+  if (appState.voiceEnabled && updatedActive) speakStopDetails(updatedActive);
+}
+
+// ==========================================
+// BASE / FILTROS / SELEÇÃO
+// ==========================================
+function openBaseConfigModal() {
+  const m = document.getElementById('baseConfigModal'), i = document.getElementById('baseAddressInput'), s = document.getElementById('baseStatusSummary');
+  if (!m) return;
+  if (i) i.value = (appState.baseLocation && appState.baseLocation.label) || '';
+  if (s) s.textContent = appState.baseLocation ? `Base: ${appState.baseLocation.label || 'Casa'} (${appState.baseLocation.lat.toFixed(5)}, ${appState.baseLocation.lng.toFixed(5)})` : 'Nenhuma Base cadastrada.';
+  m.classList.remove('hidden');
+}
+function closeBaseConfigModal() { const m = document.getElementById('baseConfigModal'); if (m) m.classList.add('hidden'); }
+
+async function geocodeAndSaveBaseAddress() {
+  const i = document.getElementById('baseAddressInput'), q = i ? String(i.value || '').trim() : '';
+  if (!q) { showBanner('Digite o endereço.', 'warning'); return; }
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { headers: { 'Accept-Language': 'pt-BR' } });
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) {
+      persistBaseLocation({ label: q, lat: Number(data[0].lat), lng: Number(data[0].lon) });
+      closeBaseConfigModal(); renderAll(true); refreshActiveTrail(null, true);
+      showBanner('Base salva.', 'success');
+    } else showBanner('Endereço não encontrado.', 'warning');
+  } catch (e) { showBanner('Erro na busca.', 'error'); }
+}
+
+function useCurrentGpsAsBase() {
+  const apply = (lat, lng) => { persistBaseLocation({ label: 'GPS Atual', lat, lng }); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(null, true); showBanner('GPS salvo como Base!', 'success'); };
+  if (appState.userLocation?.lat) { apply(appState.userLocation.lat, appState.userLocation.lng); return; }
+  if (!navigator.geolocation) { showBanner('Sem geolocalização.', 'warning'); return; }
+  navigator.geolocation.getCurrentPosition(p => apply(p.coords.latitude, p.coords.longitude), () => showBanner('GPS indisponível.', 'warning'), { enableHighAccuracy: true, timeout: 8000 });
+}
+function clearSavedBase() { persistBaseLocation(null); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(null, true); showBanner('Base removida.', 'info'); }
+
+function setSortMode(mode) {
+  appState.sortMode = mode;
+  const prev = appState.activeStopId;
+  appState.stops = buildStopsFromPackages(appState.rawPackages);
+  const fp = appState.stops.find(s => !appState.deliveredStopIds.includes(s.id));
+  appState.activeStopId = prev && appState.stops.some(s => s.id === prev) ? prev : (fp ? fp.id : (appState.stops[0] ? appState.stops[0].id : null));
+  saveAppState();
+  renderAll(true); refreshActiveTrail(null, true);
+}
+
+function selectNeighborhood(nb) {
+  appState.selectedNeighborhood = nb;
+  const vis = getFilteredStops();
+  if (vis.length > 0 && !vis.some(s => s.id === appState.activeStopId)) appState.activeStopId = vis[0].id;
+  saveAppState();
+  renderAll(true); refreshActiveTrail(null, true);
+}
+
+function getFilteredStops() { return appState.selectedNeighborhood === 'ALL' ? appState.stops : appState.stops.filter(s => s.neighborhood === appState.selectedNeighborhood); }
+function getActiveStop() { return appState.stops.find(s => s.id === appState.activeStopId) || getFilteredStops()[0] || appState.stops[0] || null; }
+
+function selectStop(id, speak = false) {
+  appState.activeStopId = id;
+  saveAppState();
+  renderAll(true); refreshActiveTrail(null, true); centerMapOnActiveStop();
+  if (speak && appState.voiceEnabled) { const s = getActiveStop(); if (s) speakStopDetails(s); }
+}
+
+// ==========================================
+// ENTREGAS
+// ==========================================
+function markStopDelivered(id) {
+  const s = appState.stops.find(st => st.id === id); if (!s) return;
+  if (!appState.deliveredStopIds.includes(id)) {
+    appState.deliveredStopIds.push(id);
+    appState.deliveredTimestamps[id] = Date.now();
+  }
+  const np = appState.stops.find(st => !appState.deliveredStopIds.includes(st.id) && (appState.selectedNeighborhood === 'ALL' || st.neighborhood === appState.selectedNeighborhood)) || appState.stops.find(st => !appState.deliveredStopIds.includes(st.id));
+  if (np) appState.activeStopId = np.id;
+  playMultimediaAlertChime('delivered');
+  saveAppState();
+  renderAll(true); refreshActiveTrail(null, true);
+  if (np && appState.voiceEnabled) speakStopDetails(np);
+}
+
+function unmarkStopDelivered(id) {
+  appState.deliveredStopIds = appState.deliveredStopIds.filter(x => x !== id);
+  delete appState.deliveredTimestamps[id];
+  appState.activeStopId = id;
+  saveAppState();
+  renderAll(true); refreshActiveTrail(null, true);
+}
+
+// ==========================================
+// MÉTRICAS E COMANDOS
+// ==========================================
+function updatePaceMetrics() {
+  const d = appState.deliveredStopIds.length, t = appState.stops.length;
+  const h = Math.max(Date.now() - (appState.routeStartTime || Date.now()), 60000) / 3600000;
+  const pace = d > 0 ? d / h : 0;
+  let avg = 0;
+  if (d > 0) {
+    const ts = Object.values(appState.deliveredTimestamps || {}).filter(x => typeof x === 'number');
+    if (ts.length >= 2) { const mn = Math.min(...ts), mx = Math.max(...ts); avg = d / Math.max((mx - mn) / 3600000, 0.25); } else avg = pace;
+  }
+  const pe = document.getElementById('stopsPerHourText'), ae = document.getElementById('dailyAvgText'), td = document.getElementById('traveledDistanceText');
+  if (pe) pe.textContent = `${pace.toFixed(1)}/h`;
+  if (ae) ae.textContent = `${avg.toFixed(1)}/h`;
+  if (td) td.textContent = `${((appState.traveledMeters || 0) / 1000).toFixed(2)} km`;
+  const pct = t > 0 ? Math.round((d / t) * 100) : 0;
+  const pt = document.getElementById('progressText'), pf = document.getElementById('progressBarFill');
+  if (pt) pt.textContent = `${d}/${t} (${pct}%)`;
+  if (pf) pf.style.width = `${pct}%`;
+  const sub = document.getElementById('routeStatusSubtitle'), tp = appState.rawPackages.length;
+  if (sub) sub.textContent = `${t} paradas • ${tp} pacotes • ${pace.toFixed(1)}/h`;
+}
+
+function renderCommandStates() {
+  const g = document.getElementById('gpsBtn'), gt = document.getElementById('gpsBtnText');
+  const gj = document.getElementById('geigerBtn'), gjt = document.getElementById('geigerBtnText');
+  const nb = document.getElementById('sortNeighborhoodBtn'), sq = document.getElementById('sortSequenceBtn');
+  const toggleBtn = document.getElementById('btnToggleMapElements');
+  if (g) g.classList.toggle('is-active', !!appState.gpsWatching);
+  if (gt) gt.textContent = appState.gpsWatching ? 'ON' : 'GPS';
+  if (gj) gj.classList.toggle('is-active', !!appState.geigerEnabled);
+  if (gjt) gjt.textContent = appState.geigerEnabled ? 'ON' : 'OFF';
+  if (nb) nb.classList.toggle('is-active', appState.sortMode === 'neighborhood');
+  if (sq) sq.classList.toggle('is-active', appState.sortMode === 'sequence');
+  if (toggleBtn) toggleBtn.innerHTML = appState.hideMapElements ? '<span>🙈</span><span class="hidden sm:inline">Oculto</span>' : '<span>👁️</span><span class="hidden sm:inline">Mapa</span>';
+}
+
+function renderNeighborhoodFilterBar() {
+  const bar = document.getElementById('neighborhoodFilterBar'); if (!bar) return;
+  const counts = new Map();
+  appState.stops.forEach(s => counts.set(s.neighborhood, (counts.get(s.neighborhood) || 0) + 1));
+  let html = `<button type="button" onclick="selectNeighborhood('ALL')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${appState.selectedNeighborhood === 'ALL' ? 'bg-white text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">Todos (${appState.stops.length})</button>`;
+  Array.from(counts.keys()).forEach(nb => {
+    const c = getNeighborhoodColor(nb), sel = appState.selectedNeighborhood === nb;
+    html += `<button type="button" onclick="selectNeighborhood('${escapeHtml(nb.replace(/'/g, "\\'"))}')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${sel ? 'ring-2 ring-white' : 'opacity-90 hover:opacity-100'}" style="background-color: ${c.bg}; color: ${c.text}; border-color: ${c.border};"><span class="w-2 h-2 rounded-full" style="background-color: ${c.hex};"></span><span>${escapeHtml(nb)} (${counts.get(nb)})</span></button>`;
+  });
+  bar.innerHTML = html;
+}
+
+function getNavUrls(stop) {
+  const hc = typeof stop.lat === 'number' && typeof stop.lng === 'number';
+  const q = encodeURIComponent(`${stop.address}${stop.city ? `, ${stop.city}` : ''}`);
+  const maps = hc ? `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}` : `https://www.google.com/maps/search/?api=1&query=${q}`;
+  const waze = hc ? `https://waze.com/ul?ll=${stop.lat},${stop.lng}&navigate=yes` : `https://waze.com/ul?q=${q}&navigate=yes`;
+  return { maps, waze };
+}
+
+// ==========================================
+// RENDERIZAÇÃO DA UI
+// ==========================================
+function renderActiveStopCard() {
+  const btnDeliver = document.getElementById('btnFullscreenDeliver');
+  if (!btnDeliver) return;
+  const stop = getActiveStop();
+  if (!stop) { btnDeliver.textContent = '✅ Entregue'; return; }
+  const isDel = appState.deliveredStopIds.includes(stop.id);
+  btnDeliver.textContent = isDel ? `↩️ Desfazer #${stop.stopNumber}` : `✅ Entregue #${stop.stopNumber}`;
+}
+
+function deliverActiveFromFullscreenMap() {
+  const stop = getActiveStop();
+  if (!stop) return;
+  const isDel = appState.deliveredStopIds.includes(stop.id);
+  if (isDel) unmarkStopDelivered(stop.id);
+  else markStopDelivered(stop.id);
+}
+
+function renderStopsList() {
+  const list = document.getElementById('stopsList'), sum = document.getElementById('stopsCountSummary'), bad = document.getElementById('activeSortBadge');
+  if (!list) return;
+  const stops = getFilteredStops(), active = getActiveStop();
+  if (sum) sum.textContent = appState.selectedNeighborhood === 'ALL' ? `${stops.length} paradas` : `${stops.length} em ${appState.selectedNeighborhood}`;
+  if (bad) bad.textContent = appState.sortMode === 'sequence' ? 'Seq' : 'Bairro';
+  if (stops.length === 0) { list.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">Nenhuma parada.</div>`; return; }
+  list.innerHTML = stops.map(s => {
+    const isAct = active && active.id === s.id, isDel = appState.deliveredStopIds.includes(s.id);
+    const pc = s.packages.length, l4 = s.packages.map(p => String(p.code).slice(-4)).join(', ');
+    return `<div onclick="selectStop('${s.id}', true)" class="p-3.5 cursor-pointer flex items-start justify-between gap-3 ${isAct ? 'bg-amber-50/90 border-l-4 border-l-amber-500' : 'hover:bg-slate-50'} ${isDel ? 'opacity-65' : ''}">
+      <div class="flex items-start gap-2.5 min-w-0">
+        <span class="w-7 h-7 rounded-lg text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5" style="background-color: ${s.color.hex};">${s.stopNumber}</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(s.address)}</span>
+            ${isDel ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ENTREGUE</span>` : ''}
+          </div>
+          <p class="text-[11px] text-slate-500 truncate mt-0.5"><strong style="color: ${s.color.text};">${escapeHtml(s.neighborhood)}</strong>${s.recipient ? ` • ${escapeHtml(s.recipient)}` : ''}</p>
+          <p class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">Final: ${escapeHtml(l4)}</p>
+        </div>
+      </div>
+      <div class="flex flex-col items-end gap-1.5 shrink-0">
+        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">${pc} ${pc === 1 ? 'PCT' : 'PCTS'}</span>
+        ${!isDel ? `<button type="button" onclick="event.stopPropagation(); markStopDelivered('${s.id}');" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">OK</button>` : `<button type="button" onclick="event.stopPropagation(); unmarkStopDelivered('${s.id}'); centerMapOnActiveStop();" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">↩️</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ==========================================
+// MAPA
+// ==========================================
+function initMap() {
+  if (typeof L === 'undefined') return;
+  const mc = document.getElementById('map'); if (!mc || mapInstance) return;
+  mapInstance = L.map('map', { zoomControl: false, tap: false, bounceAtZoomLimits: false, maxZoom: 19 }).setView([-22.725, -47.649], 14);
+L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
+  const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 19, attribution: 'Tiles © Esri' });
+  esriStreet.addTo(mapInstance);
+  mapInstance.on('movestart zoomstart', () => { userInteractingWithMap = true; });
+  mapInstance.on('moveend zoomend', () => { userInteractingWithMap = false; lastMapGestureEndedAt = Date.now(); });
+  const md = mapInstance.getContainer();
+  if (md) {
+    md.addEventListener('touchstart', ev => { if (ev.touches && ev.touches.length >= 2) userInteractingWithMap = true; }, { passive: true });
+    md.addEventListener('touchend', ev => { if (!ev.touches || ev.touches.length < 2) { userInteractingWithMap = false; lastMapGestureEndedAt = Date.now(); } }, { passive: true });
+  }
+  trailLayer = L.layerGroup().addTo(mapInstance);
+  markersLayer = L.layerGroup().addTo(mapInstance);
+  [150, 500, 1200, 2500].forEach(d => setTimeout(() => { if (mapInstance && !userInteractingWithMap) mapInstance.invalidateSize({ animate: false }); }, d));
+  window.addEventListener('resize', () => { if (mapInstance && !userInteractingWithMap) mapInstance.invalidateSize({ animate: false }); });
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => { if (mapInstance && !userInteractingWithMap && Date.now() - lastMapGestureEndedAt > 400) mapInstance.invalidateSize({ animate: false }); });
+    ro.observe(mc);
+  }
+}
+
+function centerMapOnActiveStop() {
+  const a = getActiveStop(); if (!mapInstance || !a) return;
+  if (typeof a.lat === 'number') mapInstance.setView([a.lat, a.lng], 15, { animate: true });
+}
+
+function scrollToStopsList() {
+  const listEl = document.getElementById('stopsList'); if (!listEl) return;
+  const rect = listEl.getBoundingClientRect();
+  const top = window.pageYOffset || document.documentElement.scrollTop;
+  window.scrollTo({ top: Math.max(0, rect.top + top - 76), behavior: 'smooth' });
+}
+
+function scrollToMap() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function renderTrailOnMap() {
+  if (!mapInstance || !trailLayer || typeof L === 'undefined') return;
+  trailLayer.clearLayers();
+  const mapC = mapInstance.getContainer();
+  if (mapC) { const old = mapC.querySelector('.floating-pink-handle'); if (old) old.remove(); }
+  if (appState.hideMapElements) return;
+  const as = getActiveStop();
+  if (!as || typeof as.lat !== 'number' || typeof as.lng !== 'number') return;
+  const coords = appState.routeTrailCoords;
+  if (!coords || coords.length < 2) return;
+  L.polyline(coords, { color: '#ffffff', weight: 8, opacity: 0.92, lineCap: 'round', lineJoin: 'round' }).addTo(trailLayer);
+  const line = L.polyline(coords, { color: '#d946ef', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(trailLayer);
+  if (!mapC) return;
+  const handle = document.createElement('div');
+  handle.className = 'trail-dot-handle floating-pink-handle';
+  handle.title = 'Arraste para outra parada';
+  handle.style.position = 'absolute';
+  handle.style.width = '14px'; handle.style.height = '14px';
+  handle.style.zIndex = '1200'; handle.style.touchAction = 'none';
+  mapC.appendChild(handle);
+  const sync = () => {
+    if (isDraggingTrailDot || !mapInstance) return;
+    const pt = mapInstance.latLngToContainerPoint([as.lat, as.lng]);
+    handle.style.left = `${Math.round(pt.x + 10)}px`;
+    handle.style.top = `${Math.round(pt.y - 7)}px`;
+  };
+  sync();
+  mapInstance.off('move zoom', mapInstance._syncPink);
+  mapInstance._syncPink = sync;
+  mapInstance.on('move zoom', sync);
+  const startDrag = (cx, cy) => {
+    isDraggingTrailDot = true; userInteractingWithMap = true;
+    if (mapInstance.dragging) mapInstance.dragging.disable();
+    const sc = coords[0];
+    const move = (x, y) => {
+      const r = mapC.getBoundingClientRect();
+      const rx = x - r.left, ry = y - r.top;
+      handle.style.left = `${Math.round(rx - 7)}px`; handle.style.top = `${Math.round(ry - 7)}px`;
+      const ll = mapInstance.containerPointToLatLng([rx, ry]);
+      if (sc) line.setLatLngs([sc, [ll.lat, ll.lng]]);
+    };
+    const end = (x, y) => {
+      window.removeEventListener('mousemove', om); window.removeEventListener('mouseup', ou);
+      window.removeEventListener('touchmove', otm); window.removeEventListener('touchend', ote);
+      window.removeEventListener('touchcancel', ote);
+      isDraggingTrailDot = false; userInteractingWithMap = false; lastMapGestureEndedAt = Date.now();
+      if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
+      const r = mapC.getBoundingClientRect();
+      const dl = mapInstance.containerPointToLatLng([x - r.left, y - r.top]);
+      let cs = null, md = Infinity;
+      appState.stops.forEach(st => {
+        if (appState.deliveredStopIds.includes(st.id)) return;
+        if (typeof st.lat !== 'number') return;
+        const d = haversineMeters(dl.lat, dl.lng, st.lat, st.lng);
+        if (typeof d === 'number' && d < md) { md = d; cs = st; }
+      });
+      if (cs && cs.id !== as.id && md <= 3000) redirectTrailToStop(cs.id);
+      else refreshActiveTrail();
+    };
+    const om = e => { e.preventDefault(); move(e.clientX, e.clientY); };
+    const ou = e => end(e.clientX, e.clientY);
+    const otm = e => { if (e.cancelable) e.preventDefault(); const t = e.touches[0] || e.changedTouches[0]; if (t) move(t.clientX, t.clientY); };
+    const ote = e => { const t = e.changedTouches[0] || e.touches[0]; if (t) end(t.clientX, t.clientY); else end(cx, cy); };
+    window.addEventListener('mousemove', om); window.addEventListener('mouseup', ou);
+    window.addEventListener('touchmove', otm, { passive: false }); window.addEventListener('touchend', ote);
+    window.addEventListener('touchcancel', ote);
+  };
+  handle.addEventListener('mousedown', e => { if (e.button !== 0) return; e.stopPropagation(); e.preventDefault(); startDrag(e.clientX, e.clientY); });
+  handle.addEventListener('touchstart', e => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; if (t) startDrag(t.clientX, t.clientY); }, { passive: false });
+}
+
+function renderMapMarkers(recenter = true) {
+  if (!mapInstance || !markersLayer || typeof L === 'undefined' || isDraggingTrailDot) return;
+  markersLayer.clearLayers();
+  if (appState.hideMapElements) { renderTrailOnMap(); return; }
+  const stops = getFilteredStops(), active = getActiveStop(), bounds = [];
+  if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
+    const bi = L.divIcon({ className: '', html: `<div class="base-home-pin">🏠</div>`, iconSize: [32, 32], iconAnchor: [16, 16] });
+    L.marker([appState.baseLocation.lat, appState.baseLocation.lng], { icon: bi }).addTo(markersLayer);
+    bounds.push([appState.baseLocation.lat, appState.baseLocation.lng]);
+  }
+  stops.forEach(s => {
+    if (typeof s.lat !== 'number') return;
+    const isDel = appState.deliveredStopIds.includes(s.id);
+    if (isDel) return;
+    const isAct = active && active.id === s.id, size = isAct ? 34 : 26;
+    const icon = L.divIcon({ className: '', html: `<div class="custom-pin" style="width:${size}px;height:${size}px;border-radius:9999px;background:${s.color.hex};font-size:${isAct ? 13 : 11}px;${isAct ? 'transform:scale(1.12);' : ''}">${s.stopNumber}</div>`, iconSize: [size, size], iconAnchor: [size/2, size/2] });
+    const m = L.marker([s.lat, s.lng], { icon });
+    m.on('click', () => selectStop(s.id, true));
+    m.addTo(markersLayer);
+    bounds.push([s.lat, s.lng]);
+  });
+  if (active && !(appState.gpsWatching && appState.userLocation?.lat)) {
+    const idx = appState.stops.findIndex(s => s.id === active.id);
+    if (idx > 0) {
+      const prev = appState.stops[idx - 1];
+      if (appState.deliveredStopIds.includes(prev.id) && typeof prev.lat === 'number') {
+        const car = L.divIcon({ className: '', html: `<div style="background:#0284c7;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(2,6,23,0.45);font-size:15px;">🚚</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+        L.marker([prev.lat, prev.lng], { icon: car }).addTo(markersLayer);
+        bounds.push([prev.lat, prev.lng]);
+      }
+    }
+  }
+  if (appState.userLocation && typeof appState.userLocation.lat === 'number') {
+    if (userMarker) mapInstance.removeLayer(userMarker);
+    userMarker = L.circleMarker([appState.userLocation.lat, appState.userLocation.lng], { radius: 8, fillColor: '#2563eb', color: '#fff', weight: 3, fillOpacity: 1 }).addTo(mapInstance);
+    bounds.push([appState.userLocation.lat, appState.userLocation.lng]);
+  }
+  const g = userInteractingWithMap || Date.now() - lastMapGestureEndedAt < 600;
+  if (!g) mapInstance.invalidateSize({ animate: false });
+  if (recenter && !g) {
+    if (active && typeof active.lat === 'number') mapInstance.setView([active.lat, active.lng], 15, { animate: false });
+    else if (bounds.length > 0) mapInstance.fitBounds(bounds, { padding: [24, 24] });
+  }
+  renderTrailOnMap();
+}
+
+function toggleMapElementsVisibility() {
+  appState.hideMapElements = !appState.hideMapElements;
+  renderCommandStates();
+  renderMapMarkers(false);
+  renderTrailOnMap();
+  showBanner(appState.hideMapElements ? 'Elementos do mapa ocultados.' : 'Elementos do mapa visíveis.', 'info');
+}
+
+// ==========================================
+// GEIGER (5s contínuo + progressivo)
+// ==========================================
+function toggleGeigerMode() {
+  appState.geigerEnabled = !appState.geigerEnabled;
+  if (appState.geigerEnabled) {
+    startGeigerLoop();
+  } else {
+    if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
+    if (geigerSpeechTimeout) clearTimeout(geigerSpeechTimeout);
+    if (audioCtx) { try { audioCtx.close(); audioCtx = null; } catch (e) {} }
+  }
+  renderCommandStates();
+  showBanner(appState.geigerEnabled ? 'Geiger ON (5s contínuo a 10m).' : 'Geiger OFF.', 'info');
+}
+
+function startGeigerLoop() {
+  if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
+  if (!appState.geigerEnabled) return;
+  const as = getActiveStop();
+  if (!as || !appState.userLocation || typeof as.lat !== 'number') {
+    geigerLoopTimer = setTimeout(startGeigerLoop, 1000);
+    return;
+  }
+  const dist = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, as.lat, as.lng);
+  if (typeof dist !== 'number') { geigerLoopTimer = setTimeout(startGeigerLoop, 1000); return; }
+  if (dist > 100) { geigerLoopTimer = setTimeout(startGeigerLoop, 800); return; }
+
+  if (dist <= 10) {
+    if (appState.lastAnnouncedStopId !== as.id) {
+      appState.lastAnnouncedStopId = as.id;
+      playGeigerTone(5.0, 1280, 0.42);
+      if (geigerSpeechTimeout) clearTimeout(geigerSpeechTimeout);
+      geigerSpeechTimeout = setTimeout(() => {
+        geigerSpeechTimeout = null;
+        const cur = getActiveStop();
+        if (cur && cur.id === as.id && appState.voiceEnabled) speakStopDetails(cur);
+      }, 5100);
+    }
+    geigerLoopTimer = setTimeout(startGeigerLoop, 2000);
+    return;
   }
 
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    appState.deferredInstallPrompt = e;
-    const b = document.getElementById('installAppBtn'); if (b) b.classList.remove('hidden');
-  });
+  const ratio = (dist - 10) / 90;
+  const intervalMs = 130 + ratio * 1270;
+  const pitchHz = 1360 - ratio * 460;
+  const volume = 0.40 - ratio * 0.14;
+  playGeigerTone(0.085, pitchHz, volume);
+  geigerLoopTimer = setTimeout(startGeigerLoop, intervalMs);
+}
 
-  document.addEventListener('click', function unlockOnce() {
-    unlockAutomotiveAudio();
-    document.removeEventListener('click', unlockOnce);
-  }, { once: true });
+function handleProximityGeiger(dist) {
+  const badge = document.getElementById('gpsDistanceBadge');
+  if (badge) {
+    if (typeof dist === 'number') {
+      badge.classList.remove('hidden');
+      badge.textContent = dist >= 1000 ? `${(dist/1000).toFixed(1)} km` : `${Math.round(dist)}m`;
+    } else badge.classList.add('hidden');
+  }
+}
 
-  window.addEventListener('DOMContentLoaded', function () {
-    const authBtn = document.getElementById('authSubmitBtn');
-    const authPass = document.getElementById('authPassInput');
-    if (authBtn) {
-      authBtn.addEventListener('click', handleAuthLogin);
+// ==========================================
+// GPS
+// ==========================================
+function toggleGpsTracking() {
+  unlockAutomotiveAudio();
+  if (!navigator.geolocation) { showBanner('Sem geolocalização.', 'error'); return; }
+  if (appState.gpsWatching) {
+    if (appState.gpsWatchId !== null) navigator.geolocation.clearWatch(appState.gpsWatchId);
+    appState.gpsWatching = false; appState.gpsWatchId = null; appState.lastGpsTrackPoint = null;
+    if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
+    renderCommandStates(); showBanner('GPS pausado.', 'info'); return;
+  }
+  appState.gpsWatching = true; appState.lastGpsTrackPoint = null; renderCommandStates();
+  appState.gpsWatchId = navigator.geolocation.watchPosition(
+    pos => {
+      const nextPt = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      const accuracy = typeof pos.coords.accuracy === 'number' ? pos.coords.accuracy : 20;
+      if (appState.lastGpsTrackPoint && accuracy <= 50) {
+        const stepMeters = haversineMeters(appState.lastGpsTrackPoint.lat, appState.lastGpsTrackPoint.lng, nextPt.lat, nextPt.lng);
+        if (typeof stepMeters === 'number' && stepMeters >= 3 && stepMeters <= 350) {
+          appState.traveledMeters = (appState.traveledMeters || 0) + stepMeters;
+          appState.lastGpsTrackPoint = nextPt;
+          updatePaceMetrics();
+        }
+      } else appState.lastGpsTrackPoint = nextPt;
+      appState.userLocation = nextPt;
+      renderMapMarkers(false); renderActiveStopCard(); refreshActiveTrail(appState.userLocation, false);
+      const as = getActiveStop();
+      if (as && typeof as.lat === 'number') {
+        const d = haversineMeters(nextPt.lat, nextPt.lng, as.lat, as.lng);
+        handleProximityGeiger(d);
+        if (appState.geigerEnabled && !geigerLoopTimer) startGeigerLoop();
+      }
+    },
+    err => showBanner(`GPS: ${err.message || 'verifique HTTPS'}.`, 'warning'),
+    { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+  );
+}
+
+// ==========================================
+// SCANNER
+// ==========================================
+function openScannerModal() { unlockAutomotiveAudio(); const m = document.getElementById('scannerModal'); if (!m) return; updateScannerStats(); m.classList.remove('hidden'); }
+function closeScannerModal() { stopCameraScanner(); const m = document.getElementById('scannerModal'); if (m) m.classList.add('hidden'); }
+
+function startCameraScanner() {
+  const box = document.getElementById('qrReaderBox'); if (!box) return;
+  if (typeof Html5Qrcode === 'undefined') { box.textContent = 'Leitor indisponível.'; return; }
+  if (qrScannerInstance) return;
+  qrScannerInstance = new Html5Qrcode('qrReaderBox');
+  qrScannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 210, height: 140 } }, txt => processScannedPackage(txt), () => {})
+    .catch(() => { qrScannerInstance = null; box.textContent = 'Câmera negada.'; });
+}
+
+function stopCameraScanner() {
+  if (!qrScannerInstance) return;
+  qrScannerInstance.stop().then(() => { qrScannerInstance.clear(); qrScannerInstance = null; }).catch(() => { qrScannerInstance = null; });
+}
+
+function updateScannerStats() {
+  const el = document.getElementById('scannerStatsText'); if (!el) return;
+  const c = Object.values(appState.checkedPackages || {}).filter(Boolean).length;
+  el.textContent = `${c}/${appState.rawPackages.length} conferidos • LIFO`;
+}
+
+function processScannedPackage(raw) {
+  const clean = String(raw || '').trim(); if (!clean) return;
+  const norm = normalizeText(clean);
+  let mS = null, mP = null;
+  for (const s of appState.stops) {
+    for (const p of s.packages) {
+      const pn = normalizeText(p.code);
+      if (pn === norm || pn.includes(norm) || pn.endsWith(norm)) { mS = s; mP = p; break; }
     }
-    if (authPass) {
-      authPass.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter') handleAuthLogin(ev);
+    if (mS) break;
+  }
+  const rc = document.getElementById('scanResultCard');
+  if (!mS || !mP) {
+    playScanBeep(false);
+    if (rc) { rc.className = 'rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900 font-bold'; rc.innerHTML = `Pacote <strong>${escapeHtml(clean)}</strong> não encontrado.`; }
+    speakText('Pacote não encontrado.'); return;
+  }
+  playScanBeep(true);
+  appState.checkedPackages[mP.uid] = true;
+  appState.lastScannedStopId = mS.id;
+  const ni = document.getElementById('scanRecipientNameInput'), nm = ni ? String(ni.value || '').trim() : '';
+  if (nm) { mP.recipient = nm; mS.recipient = nm; }
+  const sameNb = appState.stops.filter(s => s.neighborhood === mS.neighborhood);
+  const flat = []; sameNb.forEach(s => s.packages.forEach(p => flat.push({ stop: s, pkg: p })));
+  const total = flat.length, idx = flat.findIndex(x => x.pkg.uid === mP.uid), lifo = idx !== -1 ? total - idx : 1;
+  let pos = `Meio (${lifo}/${total})`;
+  if (lifo === total) pos = `FUNDO (${lifo}/${total})`;
+  else if (lifo === 1) pos = `TOPO — 1ª entrega (${lifo}/${total})`;
+  const bc = mS.color, bName = appState.boxLabels[mS.neighborhood] || `Caixa ${bc.name} • ${mS.neighborhood}`;
+  if (rc) {
+    rc.className = 'rounded-2xl border-2 p-4 text-xs bg-white space-y-2'; rc.style.borderColor = bc.hex;
+    rc.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="px-2.5 py-1 rounded-lg font-extrabold text-white" style="background:${bc.hex}">${escapeHtml(bName)}</span><span class="px-2.5 py-1 rounded-lg font-extrabold bg-slate-900 text-amber-300">${escapeHtml(pos)}</span></div><p class="font-extrabold text-sm text-slate-900">Parada #${mS.stopNumber} • ${escapeHtml(mS.address)}</p><p class="text-slate-600 font-mono">Código: <strong>${escapeHtml(mP.code)}</strong> • Destinatário: <strong>${escapeHtml(mS.recipient || 'N/I')}</strong></p>`;
+  }
+  const mi = document.getElementById('manualScanCodeInput'); if (mi) mi.value = '';
+  saveAppState();
+  updateScannerStats(); renderActiveStopCard(); renderStopsList();
+  const v = lifo === total ? `${bName}, fundo, parada ${mS.stopNumber}.` : lifo === 1 ? `${bName}, topo, parada ${mS.stopNumber}.` : `${bName}, posição ${lifo} de ${total}, parada ${mS.stopNumber}.`;
+  speakText(v);
+}
+
+function dictateRecipientName() {
+  unlockAutomotiveAudio();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const inp = document.getElementById('scanRecipientNameInput');
+  if (!SR) { showBanner('Ditado não suportado.', 'warning'); return; }
+  try {
+    const r = new SR(); r.lang = 'pt-BR';
+    r.onresult = e => { const t = e.results[0]?.[0]?.transcript; if (t && inp) inp.value = t.trim(); };
+    r.start();
+  } catch (e) { showBanner('Microfone indisponível.', 'warning'); }
+}
+
+function saveRecipientNameToLastMatchedStop() {
+  const inp = document.getElementById('scanRecipientNameInput'), n = inp ? String(inp.value || '').trim() : '';
+  if (!n) { showBanner('Digite um nome.', 'warning'); return; }
+  const ts = appState.stops.find(s => s.id === appState.lastScannedStopId) || getActiveStop();
+  if (!ts) return;
+  ts.recipient = n; ts.packages.forEach(p => { p.recipient = n; });
+  saveAppState();
+  renderActiveStopCard(); renderStopsList();
+  showBanner(`Nome "${n}" gravado na Parada #${ts.stopNumber}.`, 'success');
+}
+
+// ==========================================
+// ETIQUETAS (A4)
+// ==========================================
+function setA4LabelPreset(p) { appState.a4Preset = p === 'a4-21' ? 'a4-21' : 'a4-14'; openBaseSeparationModal(); }
+
+function openBaseSeparationModal() {
+  const modal = document.getElementById('baseModal'), content = document.getElementById('baseModalContent'), printA = document.getElementById('printableLabelsArea'), sel = document.getElementById('a4LabelPresetSelect');
+  if (!modal || !content) return;
+  if (sel) sel.value = appState.a4Preset;
+  const is21 = appState.a4Preset === 'a4-21';
+  if (printA) printA.className = is21 ? 'hidden print-a4-21' : 'hidden print-a4-14';
+  const byNb = new Map();
+  appState.stops.forEach(s => { if (!byNb.has(s.neighborhood)) byNb.set(s.neighborhood, []); byNb.get(s.neighborhood).push(s); });
+  let cards = '', printHtml = '';
+  byNb.forEach((stopsNb, nb) => {
+    const c = getNeighborhoodColor(nb), box = appState.boxLabels[nb] || `Caixa ${c.name} • ${nb}`;
+    const tot = stopsNb.reduce((a, s) => a + s.packages.length, 0);
+    let items = '';
+    stopsNb.forEach(s => {
+      s.packages.forEach(p => {
+        const ck = !!appState.checkedPackages[p.uid], l4 = String(p.code).slice(-4);
+        items += `<label class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg hover:bg-slate-50 text-xs cursor-pointer"><div class="flex items-center gap-2 min-w-0"><input type="checkbox" ${ck ? 'checked' : ''} onchange="togglePackageChecked('${p.uid.replace(/'/g, "\\'")}')" class="rounded border-slate-300 text-emerald-600" /><span class="font-bold text-slate-700">#${s.stopNumber}</span><span class="truncate text-slate-800">${escapeHtml(s.address)}</span></div><span class="font-mono font-bold text-slate-900 shrink-0">${escapeHtml(p.code)} (<b>${escapeHtml(l4)}</b>)</span></label>`;
+        printHtml += is21
+          ? `<div style="width:63.5mm;height:38.1mm;border:1.5px solid ${c.hex};border-left:6px solid ${c.hex};border-radius:4px;overflow:hidden;font-family:Inter,sans-serif;page-break-inside:avoid;background:#fff;display:flex;flex-direction:column;justify-content:space-between;"><div style="background:${c.hex};color:#fff;padding:2px 5px;display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;"><span>#${s.stopNumber}</span><span style="max-width:42mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(nb.toUpperCase())}</span></div><div style="padding:3px 5px;flex:1;display:flex;flex-direction:column;justify-content:center;"><div style="font-size:9.5px;font-weight:800;color:#0f172a;line-height:1.15;max-height:22px;overflow:hidden;">${escapeHtml(s.address)}</div><div style="font-size:9px;color:#1e293b;margin-top:2px;display:flex;justify-content:space-between;"><span>Qtd: <strong>${s.packages.length}</strong></span><span>Final: <strong>#${escapeHtml(l4)}</strong></span></div><div style="font-size:7.5px;font-family:monospace;color:#475569;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.code)}</div></div></div>`
+          : `<div style="width:99mm;height:38.1mm;border:1.5px solid ${c.hex};border-left:8px solid ${c.hex};border-radius:5px;overflow:hidden;font-family:Inter,sans-serif;page-break-inside:avoid;background:#fff;display:flex;flex-direction:column;justify-content:space-between;"><div style="background:${c.hex};color:#fff;padding:3px 7px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;"><span>PARADA #${s.stopNumber}</span><span>${escapeHtml(nb.toUpperCase())}</span></div><div style="padding:4px 7px;flex:1;display:flex;flex-direction:column;justify-content:center;"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:2px;"><span style="display:inline-block;background:${c.bg};color:${c.text};border:1px solid ${c.border};border-radius:3px;padding:0 5px;font-size:8.5px;font-weight:800;max-width:66mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(box)}</span><span style="font-size:9.5px;font-weight:800;color:#0f172a;">Final #${escapeHtml(l4)}</span></div><div style="font-size:10.5px;font-weight:800;color:#0f172a;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.address)}</div><div style="font-size:8.5px;color:#334155;margin-top:2px;display:flex;justify-content:space-between;"><span>Qtd: <strong>${s.packages.length}</strong></span><span style="font-family:monospace;">${escapeHtml(p.code)}</span></div></div></div>`;
       });
+    });
+    cards += `<div class="border rounded-xl overflow-hidden" style="border-color:${c.border};"><div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2" style="background:${c.bg};color:${c.text};"><div class="flex items-center gap-2 flex-1 min-w-[200px]"><span class="w-3 h-3 rounded-full shrink-0" style="background:${c.hex};"></span><input type="text" value="${escapeHtml(box)}" onchange="updateBoxLabel('${escapeHtml(nb.replace(/'/g, "\\'"))}', this.value)" class="bg-white/80 text-slate-900 text-xs font-extrabold px-2 py-1 rounded border border-black/10 w-full max-w-xs" /></div><span class="text-xs font-extrabold">${stopsNb.length} paradas • ${tot} pcts</span></div><div class="p-2 bg-white divide-y divide-slate-100">${items}</div></div>`;
+  });
+  content.innerHTML = cards;
+  if (printA) printA.innerHTML = printHtml;
+  modal.classList.remove('hidden');
+}
+
+function closeBaseSeparationModal() { const m = document.getElementById('baseModal'); if (m) m.classList.add('hidden'); }
+function updateBoxLabel(nb, v) { appState.boxLabels[nb] = v; saveAppState(); }
+function togglePackageChecked(uid) { appState.checkedPackages[uid] = !appState.checkedPackages[uid]; saveAppState(); }
+
+// ==========================================
+// TELA CHEIA
+// ==========================================
+function toggleMapFullscreen() {
+  unlockAutomotiveAudio();
+  const btnDeliver = document.getElementById('btnFullscreenDeliver');
+  const btnFull = document.getElementById('btnFullscreen');
+  const isFull = document.body.classList.toggle('map-fullscreen-active');
+  if (isFull) {
+    if (btnDeliver) btnDeliver.classList.remove('hidden');
+    if (btnFull) btnFull.textContent = '✖';
+    renderActiveStopCard();
+  } else {
+    if (btnDeliver) btnDeliver.classList.add('hidden');
+    if (btnFull) btnFull.textContent = '⛶';
+  }
+  setTimeout(() => {
+    if (mapInstance) {
+      mapInstance.invalidateSize();
+      if (!isFull) centerMapOnActiveStop();
     }
+  }, 400);
+}
 
-    loadSavedBase();
-    setupWebApkSupport();
-    setupCopyProtection();
+// ==========================================
+// PWA
+// ==========================================
+function installPwaApp() {
+  unlockAutomotiveAudio();
+  if (appState.deferredInstallPrompt) {
+    appState.deferredInstallPrompt.prompt();
+    appState.deferredInstallPrompt.userChoice.then(ch => {
+      if (ch && ch.outcome === 'accepted') { const b = document.getElementById('installAppBtn'); if (b) b.classList.add('hidden'); showBanner('Instalado!', 'success'); }
+      appState.deferredInstallPrompt = null;
+    });
+  } else showBanner('Menu ⋮ do Chrome → "Instalar app".', 'info');
+}
 
-    appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
+function setupWebApkSupport() {
+  try {
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+// ==========================================
+// RESET
+// ==========================================
+function resetDemoOrProgress() {
+  clearAppState();
+  appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
+  appState.routeTrailCoords = []; appState.trailTargetStopId = null;
+  appState.traveledMeters = 0; appState.lastGpsTrackPoint = null; appState.lastAnnouncedStopId = null;
+  appState.hideMapElements = false;
+  appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
+  appState.stops = buildStopsFromPackages(appState.rawPackages);
+  appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+  if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
+  saveAppState();
+  renderAll(true); refreshActiveTrail(null, true);
+  showBanner('Progresso e memória zerados.', 'info');
+}
+
+// ==========================================
+// RELATÓRIO DO DIA (nova aba)
+// ==========================================
+function openDailyReportModal() {
+  const totalStops = appState.stops.length;
+  const doneStops = appState.deliveredStopIds.length;
+  const pendingStops = totalStops - doneStops;
+  let totalPkgs = 0, donePkgs = 0;
+  appState.stops.forEach(s => {
+    totalPkgs += s.packages.length;
+    if (appState.deliveredStopIds.includes(s.id)) donePkgs += s.packages.length;
+  });
+  const pendingPkgs = totalPkgs - donePkgs;
+  const elapsedHrs = Math.max(Date.now() - (appState.routeStartTime || Date.now()), 60000) / 3600000;
+  const pace = doneStops > 0 ? (doneStops / elapsedHrs).toFixed(1) : '0.0';
+  const km = ((appState.traveledMeters || 0) / 1000).toFixed(2);
+
+  const pendingList = appState.stops.filter(s => !appState.deliveredStopIds.includes(s.id));
+  let pendingHtml = '';
+  if (pendingList.length === 0) {
+    pendingHtml = `<p style="color:#059669;font-weight:bold;text-align:center;padding:20px;background:#ecfdf5;border-radius:8px">🎉 Todas as entregas foram concluídas!</p>`;
+  } else {
+    pendingHtml = `<table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="background:#f1f5f9;text-align:left">
+        <th style="padding:8px;border:1px solid #e2e8f0">Parada</th>
+        <th style="padding:8px;border:1px solid #e2e8f0">Endereço</th>
+        <th style="padding:8px;border:1px solid #e2e8f0">Bairro</th>
+        <th style="padding:8px;border:1px solid #e2e8f0;text-align:center">Pcts</th>
+      </tr></thead>
+      <tbody>${pendingList.map(s => `<tr>
+        <td style="padding:8px;border:1px solid #e2e8f0;font-weight:bold;color:${s.color.hex}">${s.stopNumber}</td>
+        <td style="padding:8px;border:1px solid #e2e8f0">${escapeHtml(s.address)}</td>
+        <td style="padding:8px;border:1px solid #e2e8f0">${escapeHtml(s.neighborhood)}</td>
+        <td style="padding:8px;border:1px solid #e2e8f0;text-align:center">${s.packages.length}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  }
+
+  const reportHtml = `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório RotaFácil - ${new Date().toLocaleDateString('pt-BR')}</title>
+<style>
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #f8fafc; color: #0f172a; padding: 20px; margin: 0; }
+  .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  h1 { color: #0f172a; margin: 0 0 5px; font-size: 22px; }
+  .subtitle { color: #64748b; font-size: 13px; margin-bottom: 25px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 25px; }
+  .metric { background: #f1f5f9; padding: 15px; border-radius: 8px; text-align: center; }
+  .metric .label { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; margin-bottom: 5px; }
+  .metric .value { font-size: 24px; font-weight: 800; color: #0f172a; }
+  .metric .unit { font-size: 13px; color: #94a3b8; font-weight: 400; }
+  .highlight { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .highlight .value { color: #059669; }
+  .section-title { font-size: 15px; font-weight: 800; color: #0f172a; margin: 25px 0 10px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+  @media print { body { background: #fff; padding: 0; } .container { box-shadow: none; padding: 0; } .print-btn { display: none; } }
+  .print-btn { background: #2563eb; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; margin-bottom: 20px; }
+  .print-btn:hover { background: #1d4ed8; }
+</style></head>
+<body>
+<div class="container">
+  <button class="print-btn" onclick="window.print()">🖨️ Imprimir / Salvar em PDF</button>
+  <h1>📊 Relatório de Entregas</h1>
+  <div class="subtitle">${new Date().toLocaleString('pt-BR', { dateStyle: 'full', timeStyle: 'short' })}</div>
+  <div class="metrics">
+    <div class="metric highlight"><div class="label">Entregues</div><div class="value">${doneStops}<span class="unit">/${totalStops}</span></div></div>
+    <div class="metric"><div class="label">Pacotes</div><div class="value">${donePkgs}<span class="unit">/${totalPkgs}</span></div></div>
+    <div class="metric"><div class="label">Distância</div><div class="value">${km}<span class="unit"> km</span></div></div>
+    <div class="metric"><div class="label">Ritmo</div><div class="value">${pace}<span class="unit">/h</span></div></div>
+  </div>
+  <div class="section-title">⚠️ Pendentes (${pendingStops} paradas • ${pendingPkgs} pacotes)</div>
+  ${pendingHtml}
+  <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:30px">RotaFácil SPX & ML • by darca</div>
+</div>
+</body></html>`;
+
+  const newTab = window.open('', '_blank');
+  if (newTab) { newTab.document.write(reportHtml); newTab.document.close(); }
+  else showBanner('Bloqueador de pop-ups ativo. Permita pop-ups para o relatório.', 'warning');
+}
+
+// ==========================================
+// RENDERIZAÇÃO GERAL
+// ==========================================
+function renderAll(shouldUpdateMap = true) {
+  updatePaceMetrics(); renderCommandStates(); renderNeighborhoodFilterBar();
+  renderActiveStopCard(); renderStopsList();
+  if (shouldUpdateMap) renderMapMarkers(shouldUpdateMap);
+}
+
+// ==========================================
+// PROTEÇÃO E EVENTOS
+// ==========================================
+function setupCopyProtection() {
+  document.addEventListener('contextmenu', e => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    e.preventDefault();
+  }, { capture: true });
+  ['copy', 'cut', 'dragstart'].forEach(ev => {
+    document.addEventListener(ev, e => {
+      const t = e.target;
+      const ok = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || (t.closest && (t.closest('.trail-dot-handle') || t.closest('.leaflet-marker-icon') || t.closest('#map'))));
+      if (!ok) e.preventDefault();
+    }, { capture: true });
+  });
+  document.addEventListener('keydown', e => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    const k = String(e.key || '').toLowerCase(), cm = e.ctrlKey || e.metaKey;
+    const block = (cm && ['c','x','u','s','a','p'].includes(k)) || (cm && e.shiftKey && ['i','j','c'].includes(k)) || e.key === 'F12';
+    if (block) e.preventDefault();
+  }, { capture: true });
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  appState.deferredInstallPrompt = e;
+  const b = document.getElementById('installAppBtn'); if (b) b.classList.remove('hidden');
+});
+
+document.addEventListener('click', function unlockOnce() {
+  unlockAutomotiveAudio();
+  document.removeEventListener('click', unlockOnce);
+}, { once: true });
+
+// Salva o estado periodicamente (a cada 30s)
+setInterval(() => { if (appState.stops.length > 0) saveAppState(); }, 30000);
+
+// ==========================================
+// INICIALIZAÇÃO
+// ==========================================
+window.addEventListener('DOMContentLoaded', function () {
+  const authBtn = document.getElementById('authSubmitBtn');
+  const authPass = document.getElementById('authPassInput');
+  if (authBtn) authBtn.addEventListener('click', handleAuthLogin);
+  if (authPass) authPass.addEventListener('keydown', ev => { if (ev.key === 'Enter') handleAuthLogin(ev); });
+
+  loadSavedBase();
+  setupWebApkSupport();
+  setupCopyProtection();
+
+  const hasSavedState = loadAppState();
+  if (!hasSavedState) {
+    appState.rawPackages = RAW_SAMPLE_DATA.map(d => ({ ...d }));
     appState.stops = buildStopsFromPackages(appState.rawPackages);
     appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+  } else {
+    showBanner('Retomando do ponto onde parou.', 'info');
+  }
 
-    initMap();
-    renderAll(true);
-    refreshActiveTrail();
+  initMap();
+  renderAll(true);
+  refreshActiveTrail();
 
-    checkInitialAuthSession();
-  });
+  checkInitialAuthSession();
+});
 </script>
 </body>
 </html>
