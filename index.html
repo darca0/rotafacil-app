@@ -1637,21 +1637,6 @@
     if (tb) tb.classList.toggle('ring-2', !!appState.isSimulationActive);
     if (tb) tb.classList.toggle('ring-white', !!appState.isSimulationActive);
   }
-    if (typeof XLSX === 'undefined') { showBanner('Biblioteca indisponível.', 'error'); return; }
-    const r = new FileReader();
-    r.onload = (ev) => {
-      try {
-        const data = new Uint8Array(ev.target.result);
-        const wb = XLSX.read(data, { type: 'array' });
-        const sh = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sh, { defval: '' });
-        if (!rows.length) { showBanner('Planilha vazia.', 'warning'); return; }
-        applyParsedRowsToApp(rows);
-      } catch (err) { showBanner('Erro na planilha.', 'error'); }
-      finally { e.target.value = ''; }
-    };
-    r.readAsArrayBuffer(f);
-  }
 
   function setA4LabelPreset(p) { appState.a4Preset = p === 'a4-21' ? 'a4-21' : 'a4-14'; saveRouteStateToStorage(); openBaseSeparationModal(); }
 
