@@ -84,31 +84,14 @@
   .base-home-pin { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; background: #0f172a; color: #ffffff; border: 2.5px solid #38bdf8; font-size: 15px; box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45); }
   .trail-dot-handle { width: 14px !important; height: 14px !important; border-radius: 9999px !important; background-color: #ec4899 !important; border: 2px solid #ffffff !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.4) !important; cursor: grab; touch-action: none; }
   .trail-dot-handle:active { cursor: grabbing; transform: scale(1.15) !important; }
-  
-  .map-float-fullscreen-btn { 
-    position: absolute; 
-    top: 10px; 
-    left: 10px; 
-    z-index: 1200; 
-    width: 32px; 
-    height: 32px; 
-    border-radius: 6px; 
-    background-color: rgba(255, 255, 255, 0.9); 
-    backdrop-filter: blur(3px); 
-    color: #0f172a; 
-    border: 1px solid rgba(0, 0, 0, 0.1); 
-    font-size: 16px; 
-    font-weight: 800; 
-    display: inline-flex; 
-    align-items: center; 
-    justify-content: center; 
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
-    cursor: pointer; 
-    transition: transform 0.12s ease, background-color 0.15s ease; 
-  }
+  .map-float-fullscreen-btn { position: absolute; top: 10px; left: 10px; z-index: 1200; width: 32px; height: 32px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.9); backdrop-filter: blur(3px); color: #0f172a; border: 1px solid rgba(0, 0, 0, 0.1); font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.12s ease, background-color 0.15s ease; }
   .map-float-fullscreen-btn:hover { background-color: #ffffff; }
   .map-float-fullscreen-btn:active { transform: scale(0.95); }
   
+  /* Ajuste de posição do Zoom (inferior direito) */
+  .leaflet-bottom.leaflet-right { margin-bottom: 45px !important; }
+  .leaflet-control-zoom a { background-color: #fff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+
   @page { size: A4 portrait; margin: 8mm 5mm; }
   @media print {
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -189,7 +172,6 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="installAppBtn" type="button" onclick="installPwaApp()" class="hidden flex items-center gap-1 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-2.5 py-1.5 rounded-lg shadow transition cursor-pointer" title="Instalar app"><span>📲</span><span>Instalar App</span></button>
         
-        <!-- Botão Substituído: Toggle de Mapa -->
         <button id="btnToggleMapElements" type="button" onclick="toggleMapElementsVisibility()" class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Esconder/Mostrar pontos no mapa">
             <span>👁️</span><span class="hidden sm:inline">Mapa</span>
         </button>
@@ -207,8 +189,6 @@
   <section class="top-map-shell" aria-label="Mapa da rota">
     <div id="mapWrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative w-full mx-auto">
       <div id="map" style="height: 310px; width: 100%;"></div>
-      
-      <!-- Botão Tela Cheia Movido para o Topo Esquerdo -->
       <button type="button" onclick="toggleMapFullscreen()" id="btnFullscreenFloat" class="map-float-fullscreen-btn" title="Tela Cheia do Mapa" aria-label="Tela Cheia do Mapa">⛶</button>
       
       <div class="map-bottom-bar px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-nowrap">
@@ -243,10 +223,7 @@
         <button id="sortSequenceBtn" type="button" onclick="setSortMode('sequence')" class="cmd-rect-btn" title="Seq"><span>🔢</span><span class="text-[11px] font-extrabold">Seq</span></button>
         <button type="button" onclick="reorderPendingFromCurrentLocation()" class="cmd-rect-btn" title="Daqui"><span>🧭</span><span class="text-[11px] font-extrabold">Daqui</span></button>
         <button type="button" onclick="handleObstacleButton()" class="cmd-rect-btn" title="Obstáculo"><span>🚧</span><span class="text-[11px] font-extrabold">Obt</span></button>
-        
-        <!-- Botão Relatório -->
         <button type="button" onclick="openDailyReportModal()" class="cmd-rect-btn" title="Relatório do Dia"><span>📊</span><span class="text-[11px] font-extrabold">Relat.</span></button>
-        
         <button type="button" onclick="openBaseConfigModal()" class="cmd-rect-btn" title="Base"><span>⚙️</span><span class="text-[11px] font-extrabold">Base</span></button>
       </div>
     </div>
@@ -309,7 +286,6 @@
     </div>
   </div>
 </div>
-
 <div id="baseConfigModal" class="app-modal-backdrop hidden">
   <div class="app-modal-panel" style="max-width: 520px;">
     <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
@@ -340,7 +316,6 @@
     </div>
   </div>
 </div>
-
 <div id="baseModal" class="app-modal-backdrop hidden">
   <div class="app-modal-panel">
     <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
@@ -398,7 +373,7 @@ let appState = {
   routeTrailCoords: [], trailTargetStopId: null, lastTrailFetchOrigin: null, lastTrailFetchAt: 0,
   deliveredStopIds: [], deliveredTimestamps: {},
   routeStartTime: Date.now(), boxLabels: {}, checkedPackages: {},
-  a4Preset: 'a4-14', phoneSimActive: false, deferredInstallPrompt: null,
+  a4Preset: 'a4-14', deferredInstallPrompt: null,
   lastAnnouncedStopId: null, lastGeigerBeepAt: 0, lastContinuousAlarmAt: 0, lastScannedStopId: null
 };
 
@@ -417,7 +392,7 @@ const AUTH_SESSION_STORAGE_KEY = 'rotafacil_auth_unlocked_v1';
 const APP_STATE_STORAGE_KEY = 'rotafacil_full_state_v1';
 
 // ==========================================
-// AUDIO E VOZ
+// ÁUDIO E VOZ
 // ==========================================
 function unlockAutomotiveAudio() {
   try {
@@ -549,6 +524,9 @@ function playScanBeep(ok = true) {
   } catch (e) {}
 }
 
+// ==========================================
+// GEIGER (Efeito Motor Acelerando)
+// ==========================================
 function playGeigerTone(dur = 0.09, freq = 1040, gainLevel = 0.32) {
   try {
     unlockAutomotiveAudio();
@@ -556,16 +534,96 @@ function playGeigerTone(dur = 0.09, freq = 1040, gainLevel = 0.32) {
     const now = audioCtx.currentTime;
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = 'sawtooth';
-    o.frequency.setValueAtTime(freq, now);
+    o.frequency.setValueAtTime(freq * 0.65, now);
+    o.frequency.exponentialRampToValueAtTime(freq, now + dur * 0.5);
     g.gain.setValueAtTime(0.001, now);
-    g.gain.exponentialRampToValueAtTime(Math.min(0.45, Math.max(0.12, gainLevel)), now + 0.015);
-    g.gain.setValueAtTime(Math.min(0.45, Math.max(0.12, gainLevel)), Math.max(now + 0.02, now + dur - 0.03));
+    g.gain.exponentialRampToValueAtTime(Math.min(0.45, gainLevel), now + 0.015);
+    g.gain.setValueAtTime(Math.min(0.45, gainLevel), now + dur * 0.8);
     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
     o.connect(g);
     g.connect(audioCtx.destination);
     o.start(now);
-    o.stop(now + dur + 0.01);
+    o.stop(now + dur + 0.02);
   } catch (e) {}
+}
+
+function playRevvingContinuousTone(durationSec) {
+  try {
+    unlockAutomotiveAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(700, now);
+    o.frequency.exponentialRampToValueAtTime(2200, now + durationSec * 0.7);
+    o.frequency.setValueAtTime(2200, now + durationSec * 0.7);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(0.42, now + 0.08);
+    g.gain.setValueAtTime(0.42, now + durationSec - 0.25);
+    g.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(now);
+    o.stop(now + durationSec + 0.1);
+  } catch (e) {}
+}
+
+function toggleGeigerMode() {
+  appState.geigerEnabled = !appState.geigerEnabled;
+  if (appState.geigerEnabled) {
+    startGeigerLoop();
+  } else {
+    if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
+    if (geigerSpeechTimeout) clearTimeout(geigerSpeechTimeout);
+  }
+  renderCommandStates();
+  showBanner(appState.geigerEnabled ? 'Geiger ON (motor acelerando).' : 'Geiger OFF.', 'info');
+}
+
+function startGeigerLoop() {
+  if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
+  if (!appState.geigerEnabled) return;
+  const as = getActiveStop();
+  if (!as || !appState.userLocation || typeof as.lat !== 'number') {
+    geigerLoopTimer = setTimeout(startGeigerLoop, 1000);
+    return;
+  }
+  const dist = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, as.lat, as.lng);
+  if (typeof dist !== 'number') { geigerLoopTimer = setTimeout(startGeigerLoop, 1000); return; }
+  if (dist > 100) { geigerLoopTimer = setTimeout(startGeigerLoop, 800); return; }
+
+  if (dist <= 10) {
+    if (appState.lastAnnouncedStopId !== as.id) {
+      appState.lastAnnouncedStopId = as.id;
+      playRevvingContinuousTone(5.0);
+      if (geigerSpeechTimeout) clearTimeout(geigerSpeechTimeout);
+      geigerSpeechTimeout = setTimeout(() => {
+        geigerSpeechTimeout = null;
+        const cur = getActiveStop();
+        if (cur && cur.id === as.id && appState.voiceEnabled) speakStopDetails(cur);
+      }, 5100);
+    }
+    geigerLoopTimer = setTimeout(startGeigerLoop, 2000);
+    return;
+  }
+
+  const ratio = (dist - 10) / 90;
+  const pitchHz = 450 + (1 - ratio) * 1150;
+  const duration = 0.12 + (1 - ratio) * 0.48;
+  const intervalMs = 250 + ratio * 850;
+
+  playGeigerTone(duration, pitchHz, 0.38);
+  geigerLoopTimer = setTimeout(startGeigerLoop, intervalMs);
+}
+
+function handleProximityGeiger(dist) {
+  const badge = document.getElementById('gpsDistanceBadge');
+  if (badge) {
+    if (typeof dist === 'number') {
+      badge.classList.remove('hidden');
+      badge.textContent = dist >= 1000 ? `${(dist/1000).toFixed(1)} km` : `${Math.round(dist)}m`;
+    } else badge.classList.add('hidden');
+  }
 }
 
 // ==========================================
@@ -694,7 +752,6 @@ function loadAppState() {
     appState.routeStartTime = parsed.routeStartTime || Date.now();
     appState.selectedNeighborhood = parsed.selectedNeighborhood || 'ALL';
     appState.sortMode = parsed.sortMode || 'neighborhood';
-
     return true;
   } catch (e) { console.warn('Erro ao carregar estado:', e); return false; }
 }
@@ -1261,7 +1318,7 @@ function initMap() {
   if (typeof L === 'undefined') return;
   const mc = document.getElementById('map'); if (!mc || mapInstance) return;
   mapInstance = L.map('map', { zoomControl: false, tap: false, bounceAtZoomLimits: false, maxZoom: 19 }).setView([-22.725, -47.649], 14);
-L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
+  L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
   const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 19, attribution: 'Tiles © Esri' });
   esriStreet.addTo(mapInstance);
   mapInstance.on('movestart zoomstart', () => { userInteractingWithMap = true; });
@@ -1418,67 +1475,6 @@ function toggleMapElementsVisibility() {
   renderMapMarkers(false);
   renderTrailOnMap();
   showBanner(appState.hideMapElements ? 'Elementos do mapa ocultados.' : 'Elementos do mapa visíveis.', 'info');
-}
-
-// ==========================================
-// GEIGER (5s contínuo + progressivo)
-// ==========================================
-function toggleGeigerMode() {
-  appState.geigerEnabled = !appState.geigerEnabled;
-  if (appState.geigerEnabled) {
-    startGeigerLoop();
-  } else {
-    if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
-    if (geigerSpeechTimeout) clearTimeout(geigerSpeechTimeout);
-    if (audioCtx) { try { audioCtx.close(); audioCtx = null; } catch (e) {} }
-  }
-  renderCommandStates();
-  showBanner(appState.geigerEnabled ? 'Geiger ON (5s contínuo a 10m).' : 'Geiger OFF.', 'info');
-}
-
-function startGeigerLoop() {
-  if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
-  if (!appState.geigerEnabled) return;
-  const as = getActiveStop();
-  if (!as || !appState.userLocation || typeof as.lat !== 'number') {
-    geigerLoopTimer = setTimeout(startGeigerLoop, 1000);
-    return;
-  }
-  const dist = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, as.lat, as.lng);
-  if (typeof dist !== 'number') { geigerLoopTimer = setTimeout(startGeigerLoop, 1000); return; }
-  if (dist > 100) { geigerLoopTimer = setTimeout(startGeigerLoop, 800); return; }
-
-  if (dist <= 10) {
-    if (appState.lastAnnouncedStopId !== as.id) {
-      appState.lastAnnouncedStopId = as.id;
-      playGeigerTone(5.0, 1280, 0.42);
-      if (geigerSpeechTimeout) clearTimeout(geigerSpeechTimeout);
-      geigerSpeechTimeout = setTimeout(() => {
-        geigerSpeechTimeout = null;
-        const cur = getActiveStop();
-        if (cur && cur.id === as.id && appState.voiceEnabled) speakStopDetails(cur);
-      }, 5100);
-    }
-    geigerLoopTimer = setTimeout(startGeigerLoop, 2000);
-    return;
-  }
-
-  const ratio = (dist - 10) / 90;
-  const intervalMs = 130 + ratio * 1270;
-  const pitchHz = 1360 - ratio * 460;
-  const volume = 0.40 - ratio * 0.14;
-  playGeigerTone(0.085, pitchHz, volume);
-  geigerLoopTimer = setTimeout(startGeigerLoop, intervalMs);
-}
-
-function handleProximityGeiger(dist) {
-  const badge = document.getElementById('gpsDistanceBadge');
-  if (badge) {
-    if (typeof dist === 'number') {
-      badge.classList.remove('hidden');
-      badge.textContent = dist >= 1000 ? `${(dist/1000).toFixed(1)} km` : `${Math.round(dist)}m`;
-    } else badge.classList.add('hidden');
-  }
 }
 
 // ==========================================
