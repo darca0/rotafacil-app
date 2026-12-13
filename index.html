@@ -1589,6 +1589,36 @@
     renderAll(true); refreshActiveTrail(null, true);
     showBanner('Teste 10P ativado (endereços reais Piracicaba).', 'success');
   }
+
+  function handleExcelUpload(e) {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const fn = String(f.name || '').toLowerCase();
+    const isMd = fn.endsWith('.md') || fn.endsWith('.txt');
+    if (isMd) {
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try { const rows = parseMarkdownRows(ev.target.result); if (!rows.length) { showBanner('Sem tabela/CSV.', 'warning'); return; } applyParsedRowsToApp(rows); }
+        catch (err) { showBanner('Erro .md/.txt.', 'error'); }
+        finally { e.target.value = ''; }
+      };
+      r.readAsText(f, 'UTF-8'); return;
+    }
+    if (typeof XLSX === 'undefined') { showBanner('Biblioteca indisponível.', 'error'); return; }
+    const r = new FileReader();
+    r.onload = (ev) => {
+      try {
+        const data = new Uint8Array(ev.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const sh = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sh, { defval: '' });
+        if (!rows.length) { showBanner('Planilha vazia.', 'warning'); return; }
+        applyParsedRowsToApp(rows);
+      } catch (err) { showBanner('Erro na planilha.', 'error'); }
+      finally { e.target.value = ''; }
+    };
+    r.readAsArrayBuffer(f);
+  }
+
   function renderCommandStates() {
     const g = document.getElementById('gpsBtn'), gt = document.getElementById('gpsBtnText');
     const gj = document.getElementById('geigerBtn'), gjt = document.getElementById('geigerBtnText');
