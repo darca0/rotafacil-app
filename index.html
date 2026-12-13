@@ -1741,9 +1741,9 @@
 
     const restored = loadRouteStateFromStorage();
     if (!restored) {
-      appState.rawPackages = RAW_SAMPLE_DATA.map((d) => ({ ...d }));
-      appState.stops = buildStopsFromPackages(appState.rawPackages);
-      appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
+      appState.rawPackages = [];
+      appState.stops = [];
+      appState.activeStopId = null;
     }
 
     initMap();
@@ -1756,9 +1756,3 @@
 </script>
 </body>
 </html>
-```
-
-### Resumo das melhorias aplicadas:
-1. **Geiger contínuo fluido + 5s no destino:** Entre 100m e 10m o ritmo, tom e volume dos bipes aceleram de forma contínua e progressiva (`requestAnimationFrame` com curva suave), e ao chegar a **10m** emite o bip contínuo por **5 segundos** antes de narrar a parada.
-2. **Continuidade automática ao desligar/reabrir:** Todo o progresso da rota, ordem das paradas, entregas feitas, pacotes bipados e quilometragem ficam salvos em memória (`localStorage`), retomando exatamente de onde parou; o botão **Reset** limpa tudo para começar do zero.
-3. **Topo limpo e botão de expandir visível:** Removido o botão **Simular** e movido o botão **`⛶` (expandir tela)** para o canto **superior esquerdo** do mapa, garantindo acesso em qualquer tamanho de tela ou multimídia.
