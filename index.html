@@ -87,11 +87,8 @@
   .map-float-fullscreen-btn { position: absolute; top: 10px; left: 10px; z-index: 1200; width: 32px; height: 32px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.9); backdrop-filter: blur(3px); color: #0f172a; border: 1px solid rgba(0, 0, 0, 0.1); font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.12s ease, background-color 0.15s ease; }
   .map-float-fullscreen-btn:hover { background-color: #ffffff; }
   .map-float-fullscreen-btn:active { transform: scale(0.95); }
-  
-  /* Ajuste de posição do Zoom (inferior direito) */
   .leaflet-bottom.leaflet-right { margin-bottom: 45px !important; }
   .leaflet-control-zoom a { background-color: #fff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
-
   @page { size: A4 portrait; margin: 8mm 5mm; }
   @media print {
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -116,7 +113,6 @@
   body.map-fullscreen-active #mapWrapper .map-bottom-bar span { color: #cbd5e1 !important; }
   body.map-fullscreen-active #mapWrapper .map-bottom-bar button { background-color: #1e293b !important; color: #fff !important; border-color: #334155 !important; }
   body.map-fullscreen-active #map { height: calc(100vh - 40px) !important; }
-  
   .auth-gate-overlay { position: fixed; inset: 0; z-index: 999999; background: linear-gradient(145deg, #020617 0%, #0f172a 55%, #1e293b 100%); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .auth-gate-overlay.hidden { display: none !important; }
   .auth-gate-card { width: 100%; max-width: 380px; background: #ffffff; border-radius: 20px; padding: 24px 20px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65); border: 1px solid #334155; }
@@ -171,15 +167,12 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="installAppBtn" type="button" onclick="installPwaApp()" class="hidden flex items-center gap-1 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-2.5 py-1.5 rounded-lg shadow transition cursor-pointer" title="Instalar app"><span>📲</span><span>Instalar App</span></button>
-        
-        <button id="btnToggleMapElements" type="button" onclick="toggleMapElementsVisibility()" class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Esconder/Mostrar pontos no mapa">
-            <span>👁️</span><span class="hidden sm:inline">Mapa</span>
-        </button>
-        
+        <button id="btnToggleMapElements" type="button" onclick="toggleMapElementsVisibility()" class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Esconder/Mostrar pontos no mapa"><span>👁️</span><span class="hidden sm:inline">Mapa</span></button>
         <button type="button" onclick="resetDemoOrProgress()" class="flex items-center gap-1 bg-slate-800 hover:bg-rose-950 text-rose-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"><span>↺</span><span class="hidden sm:inline">Reset</span></button>
         <button type="button" onclick="openScannerModal()" class="flex items-center gap-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>📷</span><span class="hidden sm:inline">Bipar</span></button>
         <button type="button" onclick="openBaseSeparationModal()" class="flex items-center gap-1 bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>🏷️</span><span class="hidden sm:inline">Etiquetas</span></button>
         <label class="flex items-center gap-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Importar planilha"><span>📂</span><span class="hidden sm:inline">Planilha</span><input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv,.md,.txt,text/markdown,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" onchange="handleExcelUpload(event)" /></label>
+        <button type="button" onclick="openUrlImportModal()" class="flex items-center gap-1 bg-orange-500 hover:bg-orange-400 text-white font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Importar planilha via URL"><span>🔗</span><span class="hidden sm:inline">URL</span></button>
         <button id="voiceToggleBtn" type="button" onclick="toggleVoiceGuide()" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"><span id="voiceIcon">🔊</span><span id="voiceLabel" class="hidden md:inline">Voz</span></button>
         <button type="button" onclick="lockAppSession()" class="flex items-center gap-1 bg-slate-800 hover:bg-rose-950 text-amber-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer" title="Bloquear / Sair"><span>🔒</span><span class="hidden md:inline">Sair</span></button>
       </div>
@@ -190,7 +183,6 @@
     <div id="mapWrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative w-full mx-auto">
       <div id="map" style="height: 310px; width: 100%;"></div>
       <button type="button" onclick="toggleMapFullscreen()" id="btnFullscreenFloat" class="map-float-fullscreen-btn" title="Tela Cheia do Mapa" aria-label="Tela Cheia do Mapa">⛶</button>
-      
       <div class="map-bottom-bar px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-nowrap">
         <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700 min-w-0">
           <span id="gpsDistanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold shrink-0"></span>
@@ -330,6 +322,25 @@
       </div>
     </div>
     <div id="baseModalContent" class="p-4 sm:p-5 overflow-y-auto space-y-4"></div>
+  </div>
+</div>
+<div id="urlImportModal" class="app-modal-backdrop hidden">
+  <div class="app-modal-panel" style="max-width: 520px;">
+    <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+      <div><h3 class="font-extrabold text-base">🔗 Importar Planilha via URL</h3><p class="text-xs text-slate-300">Cole o link direto do arquivo (.csv ou .xlsx)</p></div>
+      <button type="button" onclick="closeUrlImportModal()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">✕ Fechar</button>
+    </div>
+    <div class="p-4 sm:p-5 space-y-3">
+      <div>
+        <label class="block text-xs font-extrabold text-slate-700 mb-1">URL do arquivo</label>
+        <input id="urlImportInput" type="url" placeholder="https://seunome.github.io/superrota/romaneio.csv" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-900 bg-white" />
+      </div>
+      <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 leading-relaxed">
+        <p class="font-bold text-slate-800 mb-1">💡 Dica:</p>
+        <p>Suba o arquivo no seu repositório do GitHub Pages (mesma pasta do index.html) e cole o link direto aqui.</p>
+      </div>
+      <button type="button" id="urlImportBtn" onclick="importFromUrl()" class="w-full py-2.5 px-4 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-extrabold text-sm shadow transition cursor-pointer">⬇️ Baixar e Importar</button>
+    </div>
   </div>
 </div>
 <div id="printableLabelsArea" class="hidden print-a4-14"></div>
@@ -944,6 +955,87 @@ function handleExcelUpload(e) {
     finally { e.target.value = ''; }
   };
   r.readAsArrayBuffer(f);
+}
+
+function openUrlImportModal() {
+  const m = document.getElementById('urlImportModal');
+  if (m) m.classList.remove('hidden');
+}
+function closeUrlImportModal() {
+  const m = document.getElementById('urlImportModal');
+  if (m) m.classList.add('hidden');
+}
+function parseCsvRobust(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const firstLine = lines[0];
+  const semi = (firstLine.match(/;/g) || []).length;
+  const comma = (firstLine.match(/,/g) || []).length;
+  const tab = (firstLine.match(/\t/g) || []).length;
+  const delimiter = tab > semi && tab > comma ? '\t' : (semi > comma ? ';' : ',');
+  const parseLine = (line) => {
+    const out = []; let cur = ''; let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (inQ) {
+        if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else inQ = false; }
+        else cur += c;
+      } else {
+        if (c === '"') inQ = true;
+        else if (c === delimiter) { out.push(cur); cur = ''; }
+        else cur += c;
+      }
+    }
+    out.push(cur);
+    return out.map(v => v.trim());
+  };
+  const headers = parseLine(firstLine);
+  const result = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cells = parseLine(lines[i]);
+    if (cells.length === 0 || cells.every(c => !c)) continue;
+    const row = {};
+    headers.forEach((h, idx) => { row[h] = cells[idx] !== undefined ? cells[idx] : ''; });
+    result.push(row);
+  }
+  return result;
+}
+async function importFromUrl() {
+  const urlInput = document.getElementById('urlImportInput');
+  const url = String(urlInput?.value || '').trim();
+  if (!url) { showBanner('Cole o link do arquivo.', 'warning'); return; }
+  const btn = document.getElementById('urlImportBtn');
+  if (btn) { btn.textContent = '⏳ Baixando...'; btn.disabled = true; }
+  try {
+    const res = await fetch(url, { mode: 'cors' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    const urlLower = url.toLowerCase();
+    const isTextFile = urlLower.endsWith('.csv') || urlLower.endsWith('.txt') || contentType.includes('csv') || contentType.includes('text/plain');
+    let rows;
+    if (isTextFile) {
+      const text = (await res.text()).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      rows = parseCsvRobust(text);
+    } else {
+      if (typeof XLSX === 'undefined') throw new Error('Biblioteca XLSX não carregada');
+      const buf = await res.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+    }
+    if (!rows || !rows.length) throw new Error('Nenhuma linha encontrada. Verifique se o CSV tem cabeçalho na primeira linha.');
+    applyParsedRowsToApp(rows);
+    closeUrlImportModal();
+    showBanner(`✅ ${rows.length} linhas importadas da URL.`, 'success');
+  } catch (err) {
+    console.error('Erro na importação via URL:', err);
+    let msg = 'Erro ao importar. ';
+    if (err.message && err.message.includes('Failed to fetch')) msg += 'Sem internet ou CORS bloqueado.';
+    else msg += (err.message || 'verifique o link.');
+    showBanner(msg, 'error');
+  } finally {
+    if (btn) { btn.textContent = '⬇️ Baixar e Importar'; btn.disabled = false; }
+  }
 }
 
 // ==========================================
