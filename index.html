@@ -15,7 +15,6 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,11 +45,6 @@
   .cmd-rect-btn.is-active { background-color: #1e40af !important; border-color: #ffffff !important; box-shadow: inset 0 0 0 1px #ffffff; }
   .cmd-rect-btn span:nth-child(2) { font-size: 9px !important; font-weight: 800; line-height: 1.1; text-align: center; }
   @media (min-width: 640px) { .cmd-rect-btn { flex-direction: row; height: 36px; gap: 4px; font-size: 13px !important; } .cmd-rect-btn span:nth-child(2) { font-size: 11px !important; } }
-  .card-action-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9; }
-  .card-action-btn { display: inline-flex !important; align-items: center; justify-content: center; gap: 5px; min-height: 38px; padding: 6px 8px !important; border-radius: 7px !important; background-color: #2563eb !important; border: 1px solid #1d4ed8 !important; color: #ffffff !important; font-size: 12px !important; font-weight: 800 !important; line-height: 1.1; text-shadow: 0 1px 2px rgba(2, 6, 23, 0.35); text-decoration: none; cursor: pointer; transition: background-color 0.15s ease, transform 0.1s ease; }
-  .card-action-btn:hover { background-color: #1d4ed8 !important; }
-  .card-action-btn:active { transform: scale(0.97); }
-  .card-action-btn.is-delivered { background-color: #1e40af !important; border-color: #ffffff !important; }
   #neighborhoodFilterBar { max-width: 1280px; margin: 6px auto 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 4px; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
   #neighborhoodFilterBar button { border-radius: 9999px; padding: 4px 10px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
   main { max-width: 1280px; width: 100%; margin: 0 auto; padding: 14px; display: grid; grid-template-columns: 1fr; gap: 14px; flex: 1; }
@@ -72,7 +66,7 @@
   .text-\[10px\] { font-size: 10px; } .text-\[11px\] { font-size: 11px; } .text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; } .text-lg { font-size: 18px; }
   .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; } .uppercase { text-transform: uppercase; } .tracking-wider { letter-spacing: 0.05em; } .leading-snug { line-height: 1.375; } .opacity-65 { opacity: 0.65; } .text-center { text-align: center; } .cursor-pointer { cursor: pointer; }
   main section > div:first-child { padding: 10px 14px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  #baseModal.hidden, #scannerModal.hidden, #baseConfigModal.hidden, #feedbackBanner.hidden, #printableLabelsArea.hidden, .hidden { display: none !important; }
+  #baseModal.hidden, #scannerModal.hidden, #baseConfigModal.hidden, #feedbackBanner.hidden, #printableLabelsArea.hidden, #urlImportModal.hidden, .hidden { display: none !important; }
   .app-modal-backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; background: rgba(2, 6, 23, 0.75); display: flex; align-items: center; justify-content: center; padding: 14px; }
   .app-modal-panel { background: #ffffff; border-radius: 16px; max-width: 900px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
   input, textarea, select { -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text; }
@@ -82,8 +76,6 @@
   @media (min-width: 768px) { #map { height: 370px; } }
   .custom-pin { display: flex; align-items: center; justify-content: center; font-weight: 800; color: #ffffff; border: 2.5px solid #ffffff; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35); transition: transform 0.15s ease; }
   .base-home-pin { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; background: #0f172a; color: #ffffff; border: 2.5px solid #38bdf8; font-size: 15px; box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45); }
-  .trail-dot-handle { width: 14px !important; height: 14px !important; border-radius: 9999px !important; background-color: #ec4899 !important; border: 2px solid #ffffff !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.4) !important; cursor: grab; touch-action: none; }
-  .trail-dot-handle:active { cursor: grabbing; transform: scale(1.15) !important; }
   .map-float-fullscreen-btn { position: absolute; top: 10px; left: 10px; z-index: 1200; width: 32px; height: 32px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.9); backdrop-filter: blur(3px); color: #0f172a; border: 1px solid rgba(0, 0, 0, 0.1); font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.12s ease, background-color 0.15s ease; }
   .map-float-fullscreen-btn:hover { background-color: #ffffff; }
   .map-float-fullscreen-btn:active { transform: scale(0.95); }
@@ -167,7 +159,6 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="installAppBtn" type="button" onclick="installPwaApp()" class="hidden flex items-center gap-1 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-2.5 py-1.5 rounded-lg shadow transition cursor-pointer" title="Instalar app"><span>📲</span><span>Instalar App</span></button>
-        <button id="btnToggleMapElements" type="button" onclick="toggleMapElementsVisibility()" class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Esconder/Mostrar pontos no mapa"><span>👁️</span><span class="hidden sm:inline">Mapa</span></button>
         <button type="button" onclick="resetDemoOrProgress()" class="flex items-center gap-1 bg-slate-800 hover:bg-rose-950 text-rose-300 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"><span>↺</span><span class="hidden sm:inline">Reset</span></button>
         <button type="button" onclick="openScannerModal()" class="flex items-center gap-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>📷</span><span class="hidden sm:inline">Bipar</span></button>
         <button type="button" onclick="openBaseSeparationModal()" class="flex items-center gap-1 bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"><span>🏷️</span><span class="hidden sm:inline">Etiquetas</span></button>
@@ -186,14 +177,14 @@
       <div class="map-bottom-bar px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-nowrap">
         <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700 min-w-0">
           <span id="gpsDistanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold shrink-0"></span>
-          <span class="text-[10px] font-semibold text-pink-600 truncate">● Trilha magenta nas ruas • Arraste a bolinha rosa</span>
+          <span class="text-[10px] font-semibold text-pink-600 truncate">● Trilha magenta nas ruas</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="toggleMapFullscreen()" id="btnFullscreen" class="text-[12px] font-extrabold text-slate-700 hover:text-slate-900 cursor-pointer px-2 py-1 rounded bg-slate-200 border border-slate-300" title="Tela Cheia">⛶</button>
             <button type="button" onclick="centerMapOnActiveStop()" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-800 cursor-pointer px-2 py-1 rounded bg-blue-50 border border-blue-100">Centralizar</button>
         </div>
       </div>
-      <button type="button" id="btnFullscreenDeliver" onclick="deliverActiveFromFullscreenMap()" class="hidden absolute top-3 right-3 z-[9999] bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-lg border border-emerald-700 flex items-center justify-center gap-1 cursor-pointer">✅ Entregue</button>
+      <button type="button" id="btnDeliverOnMap" onclick="deliverActiveStop()" class="absolute bottom-16 right-3 z-[100001] bg-emerald-600 hover:bg-emerald-500 text-white text-base font-extrabold px-5 py-4 rounded-2xl shadow-xl border-2 border-emerald-700 flex items-center justify-center gap-2 cursor-pointer">✅ Entregue</button>
     </div>
   </section>
 
@@ -210,12 +201,8 @@
       </div>
       <div class="cmd-rect-grid" aria-label="Comandos">
         <button id="gpsBtn" type="button" onclick="toggleGpsTracking()" class="cmd-rect-btn" title="GPS"><span>📍</span><span id="gpsBtnText" class="text-[11px] font-extrabold">GPS</span></button>
-        <button id="geigerBtn" type="button" onclick="toggleGeigerMode()" class="cmd-rect-btn" title="Geiger"><span>☢️</span><span id="geigerBtnText" class="text-[11px] font-extrabold">OFF</span></button>
-        <button id="sortNeighborhoodBtn" type="button" onclick="setSortMode('neighborhood')" class="cmd-rect-btn is-active" title="Bairro"><span>🎨</span><span class="text-[11px] font-extrabold">Bairro</span></button>
-        <button id="sortSequenceBtn" type="button" onclick="setSortMode('sequence')" class="cmd-rect-btn" title="Seq"><span>🔢</span><span class="text-[11px] font-extrabold">Seq</span></button>
-        <button type="button" onclick="reorderPendingFromCurrentLocation()" class="cmd-rect-btn" title="Daqui"><span>🧭</span><span class="text-[11px] font-extrabold">Daqui</span></button>
-        <button type="button" onclick="handleObstacleButton()" class="cmd-rect-btn" title="Obstáculo"><span>🚧</span><span class="text-[11px] font-extrabold">Obt</span></button>
-        <button type="button" onclick="openDailyReportModal()" class="cmd-rect-btn" title="Relatório do Dia"><span>📊</span><span class="text-[11px] font-extrabold">Relat.</span></button>
+        <button id="skipBtn" type="button" onclick="skipActiveStop()" class="cmd-rect-btn" title="Pular parada"><span>⏭️</span><span class="text-[11px] font-extrabold">Pular</span></button>
+        <button id="reorderBtn" type="button" onclick="reorderPendingFromCurrentLocation()" class="cmd-rect-btn" title="Reordenar com OSRM"><span>🧭</span><span class="text-[11px] font-extrabold">Reordenar</span></button>
         <button type="button" onclick="openBaseConfigModal()" class="cmd-rect-btn" title="Base"><span>⚙️</span><span class="text-[11px] font-extrabold">Base</span></button>
       </div>
     </div>
@@ -229,7 +216,7 @@
         <div><h2 class="font-extrabold text-sm text-slate-800">Lista de Paradas</h2><p id="stopsCountSummary" class="text-[11px] text-slate-500">Toque em uma parada para focar</p></div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="scrollToMap()" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer" title="Subir para o mapa">↑ Mapa</button>
-          <span id="activeSortBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Ordenado: Bairro</span>
+          <span id="activeSortBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">OSRM</span>
         </div>
       </div>
       <div id="stopsList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto"></div>
@@ -377,26 +364,23 @@ const RAW_SAMPLE_DATA = [
 // ==========================================
 let appState = {
   rawPackages: [], stops: [], activeStopId: null, selectedNeighborhood: 'ALL',
-  sortMode: 'neighborhood', voiceEnabled: true, geigerEnabled: false,
-  hideMapElements: false,
+  voiceEnabled: true,
   gpsWatching: false, gpsWatchId: null, userLocation: null, lastGpsTrackPoint: null,
   traveledMeters: 0, baseLocation: null,
   routeTrailCoords: [], trailTargetStopId: null, lastTrailFetchOrigin: null, lastTrailFetchAt: 0,
   deliveredStopIds: [], deliveredTimestamps: {},
   routeStartTime: Date.now(), boxLabels: {}, checkedPackages: {},
   a4Preset: 'a4-14', deferredInstallPrompt: null,
-  lastAnnouncedStopId: null, lastGeigerBeepAt: 0, lastContinuousAlarmAt: 0, lastScannedStopId: null
+  lastScannedStopId: null
 };
 
 let mapInstance = null, markersLayer = null, trailLayer = null, userMarker = null;
-let audioCtx = null, qrScannerInstance = null, isDraggingTrailDot = false;
+let audioCtx = null, qrScannerInstance = null;
 let userInteractingWithMap = false, lastMapGestureEndedAt = 0;
 let fallbackTtsAudio = null;
 let lastSpeechSignature = '';
 let lastSpeechAt = 0;
 let trailRequestSeq = 0;
-let geigerSpeechTimeout = null;
-let geigerLoopTimer = null;
 
 const AUTH_CREDS_STORAGE_KEY = 'rotafacil_auth_creds_v1';
 const AUTH_SESSION_STORAGE_KEY = 'rotafacil_auth_unlocked_v1';
@@ -493,8 +477,14 @@ function speakStopDetails(stop) {
   if (!stop || !appState.voiceEnabled) return;
   const c = stop.packages.length;
   const finais = stop.packages.map(p => String(p.code).slice(-4).split('').join(' ')).join(', e ');
-  const text = [`Parada ${stop.stopNumber}.`, `${stop.address}, bairro ${stop.neighborhood}.`, stop.recipient ? `Destinatário ${stop.recipient}.` : '', `${c} ${c === 1 ? 'pacote' : 'pacotes'}, final ${finais}.`].filter(Boolean).join(' ');
-  speakText(text);
+  const parts = [
+    `Bairro ${stop.neighborhood}.`,
+    `${stop.address}.`,
+    stop.recipient ? `Para ${stop.recipient}.` : '',
+    `${c} ${c === 1 ? 'pacote' : 'pacotes'}.`,
+    `Final ${finais}.`
+  ];
+  speakText(parts.filter(Boolean).join(' '));
 }
 
 function toggleVoiceGuide() {
@@ -533,98 +523,6 @@ function playScanBeep(ok = true) {
       oE.connect(gE); gE.connect(audioCtx.destination); oE.start(now); oE.stop(now + 0.25);
     }
   } catch (e) {}
-}
-
-// ==========================================
-// GEIGER (Efeito Motor Acelerando)
-// ==========================================
-function playGeigerTone(dur = 0.09, freq = 1040, gainLevel = 0.32) {
-  try {
-    unlockAutomotiveAudio();
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'sawtooth';
-    o.frequency.setValueAtTime(freq * 0.65, now);
-    o.frequency.exponentialRampToValueAtTime(freq, now + dur * 0.5);
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.exponentialRampToValueAtTime(Math.min(0.45, gainLevel), now + 0.015);
-    g.gain.setValueAtTime(Math.min(0.45, gainLevel), now + dur * 0.8);
-    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    o.connect(g);
-    g.connect(audioCtx.destination);
-    o.start(now);
-    o.stop(now + dur + 0.02);
-  } catch (e) {}
-}
-
-function playRevvingContinuousTone(durationSec) {
-  try {
-    unlockAutomotiveAudio();
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'sawtooth';
-    o.frequency.setValueAtTime(700, now);
-    o.frequency.exponentialRampToValueAtTime(2200, now + durationSec * 0.7);
-    o.frequency.setValueAtTime(2200, now + durationSec * 0.7);
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.exponentialRampToValueAtTime(0.42, now + 0.08);
-    g.gain.setValueAtTime(0.42, now + durationSec - 0.25);
-    g.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
-    o.connect(g);
-    g.connect(audioCtx.destination);
-    o.start(now);
-    o.stop(now + durationSec + 0.1);
-  } catch (e) {}
-}
-
-function toggleGeigerMode() {
-  appState.geigerEnabled = !appState.geigerEnabled;
-  if (appState.geigerEnabled) {
-    startGeigerLoop();
-  } else {
-    if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
-    if (geigerSpeechTimeout) clearTimeout(geigerSpeechTimeout);
-  }
-  renderCommandStates();
-  showBanner(appState.geigerEnabled ? 'Geiger ON (motor acelerando).' : 'Geiger OFF.', 'info');
-}
-
-function startGeigerLoop() {
-  if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
-  if (!appState.geigerEnabled) return;
-  const as = getActiveStop();
-  if (!as || !appState.userLocation || typeof as.lat !== 'number') {
-    geigerLoopTimer = setTimeout(startGeigerLoop, 1000);
-    return;
-  }
-  const dist = haversineMeters(appState.userLocation.lat, appState.userLocation.lng, as.lat, as.lng);
-  if (typeof dist !== 'number') { geigerLoopTimer = setTimeout(startGeigerLoop, 1000); return; }
-  if (dist > 100) { geigerLoopTimer = setTimeout(startGeigerLoop, 800); return; }
-
-  if (dist <= 10) {
-    if (appState.lastAnnouncedStopId !== as.id) {
-      appState.lastAnnouncedStopId = as.id;
-      playRevvingContinuousTone(5.0);
-      if (geigerSpeechTimeout) clearTimeout(geigerSpeechTimeout);
-      geigerSpeechTimeout = setTimeout(() => {
-        geigerSpeechTimeout = null;
-        const cur = getActiveStop();
-        if (cur && cur.id === as.id && appState.voiceEnabled) speakStopDetails(cur);
-      }, 5100);
-    }
-    geigerLoopTimer = setTimeout(startGeigerLoop, 2000);
-    return;
-  }
-
-  const ratio = (dist - 10) / 90;
-  const pitchHz = 450 + (1 - ratio) * 1150;
-  const duration = 0.12 + (1 - ratio) * 0.48;
-  const intervalMs = 250 + ratio * 850;
-
-  playGeigerTone(duration, pitchHz, 0.38);
-  geigerLoopTimer = setTimeout(startGeigerLoop, intervalMs);
 }
 
 function handleProximityGeiger(dist) {
@@ -738,7 +636,6 @@ function saveAppState() {
       traveledMeters: appState.traveledMeters,
       routeStartTime: appState.routeStartTime,
       selectedNeighborhood: appState.selectedNeighborhood,
-      sortMode: appState.sortMode,
       savedAt: Date.now()
     };
     localStorage.setItem(APP_STATE_STORAGE_KEY, JSON.stringify(toSave));
@@ -753,7 +650,10 @@ function loadAppState() {
     if (!parsed || !parsed.stops || !parsed.stops.length) return false;
 
     appState.rawPackages = parsed.rawPackages || [];
-    appState.stops = parsed.stops || [];
+    appState.stops = (parsed.stops || []).map(s => {
+      const stable = (typeof s.minSeq === 'number' && !Number.isNaN(s.minSeq)) ? s.minSeq : s.stopNumber;
+      return { ...s, seqNumber: stable, stopNumber: stable };
+    });
     appState.activeStopId = parsed.activeStopId || (appState.stops[0]?.id || null);
     appState.deliveredStopIds = parsed.deliveredStopIds || [];
     appState.deliveredTimestamps = parsed.deliveredTimestamps || {};
@@ -762,7 +662,6 @@ function loadAppState() {
     appState.traveledMeters = parsed.traveledMeters || 0;
     appState.routeStartTime = parsed.routeStartTime || Date.now();
     appState.selectedNeighborhood = parsed.selectedNeighborhood || 'ALL';
-    appState.sortMode = parsed.sortMode || 'neighborhood';
     return true;
   } catch (e) { console.warn('Erro ao carregar estado:', e); return false; }
 }
@@ -856,7 +755,7 @@ function buildStopsFromPackages(packages) {
     const lng = typeof pkg.lng === 'number' && !Number.isNaN(pkg.lng) ? pkg.lng : null;
     const key = `${normalizeText(addr)}|${normalizeText(nb)}`;
     if (!groups.has(key)) {
-      groups.set(key, { id: `stop-${groups.size + 1}`, stopNumber: groups.size + 1, minSeq: seq, address: addr, neighborhood: nb, city, recipient: rec, lat, lng, color: getNeighborhoodColor(nb), packages: [] });
+      groups.set(key, { id: `stop-${groups.size + 1}`, seqNumber: seq, stopNumber: seq, minSeq: seq, address: addr, neighborhood: nb, city, recipient: rec, lat, lng, color: getNeighborhoodColor(nb), packages: [] });
     }
     const s = groups.get(key);
     if (seq < s.minSeq) s.minSeq = seq;
@@ -865,10 +764,8 @@ function buildStopsFromPackages(packages) {
     if (s.lng === null && lng !== null) s.lng = lng;
     s.packages.push({ uid: `${code}-${idx}`, code, recipient: rec || s.recipient || 'Destinatário', seq });
   });
-  let list = Array.from(groups.values());
-  if (appState.sortMode === 'sequence') list.sort((a, b) => a.minSeq - b.minSeq);
-  else list.sort((a, b) => { const c = a.neighborhood.localeCompare(b.neighborhood, 'pt-BR'); return c !== 0 ? c : a.minSeq - b.minSeq; });
-  return list.map((s, i) => ({ ...s, stopNumber: i + 1 }));
+  const list = Array.from(groups.values()).sort((a, b) => a.minSeq - b.minSeq);
+  return list.map(s => ({ ...s, seqNumber: s.minSeq, stopNumber: s.minSeq }));
 }
 
 function parseMarkdownRows(text) {
@@ -913,7 +810,13 @@ function applyParsedRowsToApp(rows) {
   appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
   saveAppState();
   renderAll(true); refreshActiveTrail(null, true);
-  showBanner(`Rota: ${mapped.length} pacotes em ${appState.stops.length} paradas.`, 'success');
+  const hasOrigin = appState.userLocation?.lat || appState.baseLocation?.lat;
+  if (hasOrigin && appState.stops.length > 1) {
+    showBanner(`Planilha importada: ${mapped.length} pacotes em ${appState.stops.length} paradas. Ordenando com OSRM...`, 'success');
+    reorderPendingFromCurrentLocation();
+  } else {
+    showBanner(`Planilha importada: ${mapped.length} pacotes em ${appState.stops.length} paradas. Configure a Base e toque em Reordenar.`, 'success');
+  }
 }
 
 function loadPiracicabaTestRoute() {
@@ -1054,18 +957,31 @@ async function fetchOsrmTrail(oLat, oLng, dLat, dLng) {
   return [];
 }
 
-async function fetchOsrmTripOrder(stops, startPt) {
-  if (!stops || stops.length < 2 || stops.length > 90) return null;
+async function osrmTripOrder(stops, originLatLng) {
+  if (!stops || stops.length < 2) return null;
+  if (stops.some(s => typeof s.lat !== 'number' || typeof s.lng !== 'number' || Number.isNaN(s.lat) || Number.isNaN(s.lng))) {
+    showBanner('Algumas paradas sem coordenadas — OSRM não pode ordenar.', 'warning');
+    return null;
+  }
+  const pts = [];
+  if (originLatLng) pts.push(`${originLatLng.lng},${originLatLng.lat}`);
+  stops.forEach(s => pts.push(`${s.lng},${s.lat}`));
+  const params = originLatLng
+    ? 'roundtrip=false&source=first&destination=any'
+    : 'roundtrip=false&source=any&destination=any';
   try {
-    const parts = [`${startPt.lng},${startPt.lat}`];
-    stops.forEach(s => parts.push(`${s.lng},${s.lat}`));
-    const url = `https://router.project-osrm.org/trip/v1/driving/${parts.join(';')}?roundtrip=false&source=first&destination=last`;
-    const res = await fetch(url);
+    const res = await fetch(`https://router.project-osrm.org/trip/v1/driving/${pts.join(';')}?${params}`);
     if (!res.ok) throw new Error('OSRM');
     const data = await res.json();
     if (!data?.waypoints || data.waypoints.length < 2) return null;
-    const sorted = data.waypoints.filter(wp => wp.waypoint_index > 0).sort((a, b) => a.waypoint_index - b.waypoint_index);
-    return sorted.map(wp => stops[wp.waypoint_index - 1]);
+    const offset = originLatLng ? 1 : 0;
+    const ordered = data.waypoints
+      .map((wp, inputIdx) => ({ wp, inputIdx }))
+      .filter(({ inputIdx }) => inputIdx >= offset)
+      .sort((a, b) => a.wp.waypoint_index - b.wp.waypoint_index)
+      .map(({ inputIdx }) => stops[inputIdx - offset]);
+    if (ordered.length !== stops.length || ordered.some(x => !x)) return null;
+    return ordered;
   } catch (e) { return null; }
 }
 
@@ -1138,7 +1054,7 @@ async function orderPendingByNearestFrom(startLat, startLng, preferredFirstStopI
     if (typeof ns.lat === 'number' && typeof ns.lng === 'number') { refLat = ns.lat; refLng = ns.lng; }
   }
   const delivered = appState.stops.filter(s => appState.deliveredStopIds.includes(s.id));
-  appState.stops = [...delivered, ...ordered].map((s, i) => ({ ...s, stopNumber: i + 1 }));
+  appState.stops = [...delivered, ...ordered];
   appState.activeStopId = ordered[0] ? ordered[0].id : null;
 }
 
@@ -1146,66 +1062,52 @@ async function departFromBaseRoute() {
   let base = appState.baseLocation;
   if (!base && appState.userLocation) base = { label: 'GPS Atual', lat: appState.userLocation.lat, lng: appState.userLocation.lng };
   if (!base || typeof base.lat !== 'number') { openBaseConfigModal(); showBanner('Configure a Base primeiro.', 'warning'); return; }
-  await orderPendingByNearestFrom(base.lat, base.lng);
-  saveAppState();
-  renderAll(true);
-  await refreshActiveTrail(base, true);
+  await reorderPendingFromCurrentLocation({ lat: base.lat, lng: base.lng });
   showBanner(`Saindo da Base (${base.label || 'Casa'}).`, 'success');
 }
 
-async function reorderPendingFromCurrentLocation() {
+async function reorderPendingFromCurrentLocation(originOverride = null) {
   const pending = appState.stops.filter(s => !appState.deliveredStopIds.includes(s.id));
   if (pending.length <= 1) { showBanner('Poucas paradas pendentes.', 'info'); return; }
-  const as = appState.stops.find(s => s.id === appState.activeStopId) || pending[0];
-  const refLat = appState.userLocation?.lat ?? as.lat;
-  const refLng = appState.userLocation?.lng ?? as.lng;
-  if (typeof refLat !== 'number') { showBanner('Sem coordenadas.', 'warning'); return; }
-  await orderPendingByNearestFrom(refLat, refLng);
-  saveAppState();
-  renderAll(true);
-  refreshActiveTrail({ lat: refLat, lng: refLng }, true);
-  showBanner('Rota dinâmica aplicada.', 'success');
-}
 
-function handleObstacleButton() {
-  const as = getActiveStop(); if (!as) return;
-  const pending = appState.stops.filter(s => !appState.deliveredStopIds.includes(s.id));
-  const delivered = appState.stops.filter(s => appState.deliveredStopIds.includes(s.id));
-  const tgt = pending.find(s => s.id === as.id);
-  const rest = pending.filter(s => s.id !== as.id);
-  if (!tgt || rest.length === 0) { showBanner('Última parada pendente.', 'info'); return; }
-  const reorder = [...rest, tgt];
-  appState.stops = [...delivered, ...reorder].map((s, i) => ({ ...s, stopNumber: i + 1 }));
-  appState.activeStopId = reorder[0].id;
-  saveAppState();
-  renderAll(true); refreshActiveTrail(null, true);
-  showBanner(`Obstáculo: parada #${as.stopNumber} ao final.`, 'warning');
-  if (appState.voiceEnabled) speakStopDetails(reorder[0]);
-}
+  const origin = originOverride || (appState.userLocation?.lat
+    ? { lat: appState.userLocation.lat, lng: appState.userLocation.lng }
+    : (appState.baseLocation?.lat ? { lat: appState.baseLocation.lat, lng: appState.baseLocation.lng } : null));
 
-async function redirectTrailToStop(id) {
-  if (!id || id === appState.activeStopId) return;
-  const tgt = appState.stops.find(s => s.id === id);
-  if (!tgt || appState.deliveredStopIds.includes(tgt.id)) return;
-  const prevActive = getActiveStop();
-  appState.sortMode = 'sequence';
-  if (typeof tgt.lat === 'number' && typeof tgt.lng === 'number') {
-    await orderPendingByNearestFrom(tgt.lat, tgt.lng, tgt.id);
+  showBanner('Reordenando com OSRM...', 'info');
+  const ordered = await osrmTripOrder(pending, origin);
+
+  if (!ordered) {
+    showBanner('OSRM indisponível — usando vizinho mais próximo.', 'warning');
+    const ref = origin || { lat: pending[0].lat, lng: pending[0].lng };
+    if (typeof ref.lat === 'number' && typeof ref.lng === 'number') {
+      await orderPendingByNearestFrom(ref.lat, ref.lng);
+    }
   } else {
-    const pending = appState.stops.filter(s => !appState.deliveredStopIds.includes(s.id));
     const delivered = appState.stops.filter(s => appState.deliveredStopIds.includes(s.id));
-    const chosen = pending.find(s => s.id === id) || tgt;
-    const others = pending.filter(s => s.id !== id);
-    appState.stops = [...delivered, chosen, ...others].map((s, i) => ({ ...s, stopNumber: i + 1 }));
-    appState.activeStopId = chosen.id;
+    appState.stops = [...delivered, ...ordered];
+    appState.activeStopId = ordered[0].id;
   }
-  const updatedActive = getActiveStop();
-  const trailOrigin = prevActive && typeof prevActive.lat === 'number' ? { lat: prevActive.lat, lng: prevActive.lng } : null;
   saveAppState();
   renderAll(true);
-  await refreshActiveTrail(trailOrigin, true);
-  showBanner(`Prioridade: ${tgt.address} agora é #${updatedActive ? updatedActive.stopNumber : 1}.`, 'success');
-  if (appState.voiceEnabled && updatedActive) speakStopDetails(updatedActive);
+  refreshActiveTrail(origin, true);
+  showBanner('Rota OSRM aplicada.', 'success');
+}
+
+function skipActiveStop() {
+  const as = getActiveStop();
+  if (!as) return;
+  if (appState.deliveredStopIds.includes(as.id)) { showBanner('Parada já entregue.', 'info'); return; }
+  const pending = appState.stops.filter(s => !appState.deliveredStopIds.includes(s.id));
+  if (pending.length <= 1) { showBanner('Última parada pendente.', 'info'); return; }
+  appState.stops = [...appState.stops.filter(s => s.id !== as.id), as];
+  const next = appState.stops.find(s => !appState.deliveredStopIds.includes(s.id));
+  appState.activeStopId = next ? next.id : null;
+  saveAppState();
+  renderAll(true);
+  refreshActiveTrail(null, true);
+  showBanner(`Parada #${as.stopNumber} pulada para o fim.`, 'warning');
+  if (appState.voiceEnabled && next) speakStopDetails(next);
 }
 
 // ==========================================
@@ -1242,26 +1144,15 @@ function useCurrentGpsAsBase() {
 }
 function clearSavedBase() { persistBaseLocation(null); closeBaseConfigModal(); renderAll(true); refreshActiveTrail(null, true); showBanner('Base removida.', 'info'); }
 
-function setSortMode(mode) {
-  appState.sortMode = mode;
-  const prev = appState.activeStopId;
-  appState.stops = buildStopsFromPackages(appState.rawPackages);
-  const fp = appState.stops.find(s => !appState.deliveredStopIds.includes(s.id));
-  appState.activeStopId = prev && appState.stops.some(s => s.id === prev) ? prev : (fp ? fp.id : (appState.stops[0] ? appState.stops[0].id : null));
-  saveAppState();
-  renderAll(true); refreshActiveTrail(null, true);
-}
-
 function selectNeighborhood(nb) {
   appState.selectedNeighborhood = nb;
-  const vis = getFilteredStops();
-  if (vis.length > 0 && !vis.some(s => s.id === appState.activeStopId)) appState.activeStopId = vis[0].id;
   saveAppState();
-  renderAll(true); refreshActiveTrail(null, true);
+  renderAll(true);
+  showBanner(nb === 'ALL' ? 'Filtro visual: todos.' : `Filtro visual: ${nb}. A ordem OSRM não muda.`, 'info');
 }
 
 function getFilteredStops() { return appState.selectedNeighborhood === 'ALL' ? appState.stops : appState.stops.filter(s => s.neighborhood === appState.selectedNeighborhood); }
-function getActiveStop() { return appState.stops.find(s => s.id === appState.activeStopId) || getFilteredStops()[0] || appState.stops[0] || null; }
+function getActiveStop() { return appState.stops.find(s => s.id === appState.activeStopId) || appState.stops[0] || null; }
 
 function selectStop(id, speak = false) {
   appState.activeStopId = id;
@@ -1279,7 +1170,7 @@ function markStopDelivered(id) {
     appState.deliveredStopIds.push(id);
     appState.deliveredTimestamps[id] = Date.now();
   }
-  const np = appState.stops.find(st => !appState.deliveredStopIds.includes(st.id) && (appState.selectedNeighborhood === 'ALL' || st.neighborhood === appState.selectedNeighborhood)) || appState.stops.find(st => !appState.deliveredStopIds.includes(st.id));
+  const np = appState.stops.find(st => !appState.deliveredStopIds.includes(st.id));
   if (np) appState.activeStopId = np.id;
   playMultimediaAlertChime('delivered');
   saveAppState();
@@ -1293,6 +1184,13 @@ function unmarkStopDelivered(id) {
   appState.activeStopId = id;
   saveAppState();
   renderAll(true); refreshActiveTrail(null, true);
+}
+
+function deliverActiveStop() {
+  const stop = getActiveStop();
+  if (!stop) return;
+  if (appState.deliveredStopIds.includes(stop.id)) unmarkStopDelivered(stop.id);
+  else markStopDelivered(stop.id);
 }
 
 // ==========================================
@@ -1321,16 +1219,8 @@ function updatePaceMetrics() {
 
 function renderCommandStates() {
   const g = document.getElementById('gpsBtn'), gt = document.getElementById('gpsBtnText');
-  const gj = document.getElementById('geigerBtn'), gjt = document.getElementById('geigerBtnText');
-  const nb = document.getElementById('sortNeighborhoodBtn'), sq = document.getElementById('sortSequenceBtn');
-  const toggleBtn = document.getElementById('btnToggleMapElements');
   if (g) g.classList.toggle('is-active', !!appState.gpsWatching);
   if (gt) gt.textContent = appState.gpsWatching ? 'ON' : 'GPS';
-  if (gj) gj.classList.toggle('is-active', !!appState.geigerEnabled);
-  if (gjt) gjt.textContent = appState.geigerEnabled ? 'ON' : 'OFF';
-  if (nb) nb.classList.toggle('is-active', appState.sortMode === 'neighborhood');
-  if (sq) sq.classList.toggle('is-active', appState.sortMode === 'sequence');
-  if (toggleBtn) toggleBtn.innerHTML = appState.hideMapElements ? '<span>🙈</span><span class="hidden sm:inline">Oculto</span>' : '<span>👁️</span><span class="hidden sm:inline">Mapa</span>';
 }
 
 function renderNeighborhoodFilterBar() {
@@ -1357,7 +1247,7 @@ function getNavUrls(stop) {
 // RENDERIZAÇÃO DA UI
 // ==========================================
 function renderActiveStopCard() {
-  const btnDeliver = document.getElementById('btnFullscreenDeliver');
+  const btnDeliver = document.getElementById('btnDeliverOnMap');
   if (!btnDeliver) return;
   const stop = getActiveStop();
   if (!stop) { btnDeliver.textContent = '✅ Entregue'; return; }
@@ -1365,20 +1255,12 @@ function renderActiveStopCard() {
   btnDeliver.textContent = isDel ? `↩️ Desfazer #${stop.stopNumber}` : `✅ Entregue #${stop.stopNumber}`;
 }
 
-function deliverActiveFromFullscreenMap() {
-  const stop = getActiveStop();
-  if (!stop) return;
-  const isDel = appState.deliveredStopIds.includes(stop.id);
-  if (isDel) unmarkStopDelivered(stop.id);
-  else markStopDelivered(stop.id);
-}
-
 function renderStopsList() {
   const list = document.getElementById('stopsList'), sum = document.getElementById('stopsCountSummary'), bad = document.getElementById('activeSortBadge');
   if (!list) return;
   const stops = getFilteredStops(), active = getActiveStop();
   if (sum) sum.textContent = appState.selectedNeighborhood === 'ALL' ? `${stops.length} paradas` : `${stops.length} em ${appState.selectedNeighborhood}`;
-  if (bad) bad.textContent = appState.sortMode === 'sequence' ? 'Seq' : 'Bairro';
+  if (bad) bad.textContent = 'OSRM';
   if (stops.length === 0) { list.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">Nenhuma parada.</div>`; return; }
   list.innerHTML = stops.map(s => {
     const isAct = active && active.id === s.id, isDel = appState.deliveredStopIds.includes(s.id);
@@ -1447,78 +1329,17 @@ function scrollToMap() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 function renderTrailOnMap() {
   if (!mapInstance || !trailLayer || typeof L === 'undefined') return;
   trailLayer.clearLayers();
-  const mapC = mapInstance.getContainer();
-  if (mapC) { const old = mapC.querySelector('.floating-pink-handle'); if (old) old.remove(); }
-  if (appState.hideMapElements) return;
   const as = getActiveStop();
   if (!as || typeof as.lat !== 'number' || typeof as.lng !== 'number') return;
   const coords = appState.routeTrailCoords;
   if (!coords || coords.length < 2) return;
   L.polyline(coords, { color: '#ffffff', weight: 8, opacity: 0.92, lineCap: 'round', lineJoin: 'round' }).addTo(trailLayer);
-  const line = L.polyline(coords, { color: '#d946ef', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(trailLayer);
-  if (!mapC) return;
-  const handle = document.createElement('div');
-  handle.className = 'trail-dot-handle floating-pink-handle';
-  handle.title = 'Arraste para outra parada';
-  handle.style.position = 'absolute';
-  handle.style.width = '14px'; handle.style.height = '14px';
-  handle.style.zIndex = '1200'; handle.style.touchAction = 'none';
-  mapC.appendChild(handle);
-  const sync = () => {
-    if (isDraggingTrailDot || !mapInstance) return;
-    const pt = mapInstance.latLngToContainerPoint([as.lat, as.lng]);
-    handle.style.left = `${Math.round(pt.x + 10)}px`;
-    handle.style.top = `${Math.round(pt.y - 7)}px`;
-  };
-  sync();
-  mapInstance.off('move zoom', mapInstance._syncPink);
-  mapInstance._syncPink = sync;
-  mapInstance.on('move zoom', sync);
-  const startDrag = (cx, cy) => {
-    isDraggingTrailDot = true; userInteractingWithMap = true;
-    if (mapInstance.dragging) mapInstance.dragging.disable();
-    const sc = coords[0];
-    const move = (x, y) => {
-      const r = mapC.getBoundingClientRect();
-      const rx = x - r.left, ry = y - r.top;
-      handle.style.left = `${Math.round(rx - 7)}px`; handle.style.top = `${Math.round(ry - 7)}px`;
-      const ll = mapInstance.containerPointToLatLng([rx, ry]);
-      if (sc) line.setLatLngs([sc, [ll.lat, ll.lng]]);
-    };
-    const end = (x, y) => {
-      window.removeEventListener('mousemove', om); window.removeEventListener('mouseup', ou);
-      window.removeEventListener('touchmove', otm); window.removeEventListener('touchend', ote);
-      window.removeEventListener('touchcancel', ote);
-      isDraggingTrailDot = false; userInteractingWithMap = false; lastMapGestureEndedAt = Date.now();
-      if (mapInstance && mapInstance.dragging) mapInstance.dragging.enable();
-      const r = mapC.getBoundingClientRect();
-      const dl = mapInstance.containerPointToLatLng([x - r.left, y - r.top]);
-      let cs = null, md = Infinity;
-      appState.stops.forEach(st => {
-        if (appState.deliveredStopIds.includes(st.id)) return;
-        if (typeof st.lat !== 'number') return;
-        const d = haversineMeters(dl.lat, dl.lng, st.lat, st.lng);
-        if (typeof d === 'number' && d < md) { md = d; cs = st; }
-      });
-      if (cs && cs.id !== as.id && md <= 3000) redirectTrailToStop(cs.id);
-      else refreshActiveTrail();
-    };
-    const om = e => { e.preventDefault(); move(e.clientX, e.clientY); };
-    const ou = e => end(e.clientX, e.clientY);
-    const otm = e => { if (e.cancelable) e.preventDefault(); const t = e.touches[0] || e.changedTouches[0]; if (t) move(t.clientX, t.clientY); };
-    const ote = e => { const t = e.changedTouches[0] || e.touches[0]; if (t) end(t.clientX, t.clientY); else end(cx, cy); };
-    window.addEventListener('mousemove', om); window.addEventListener('mouseup', ou);
-    window.addEventListener('touchmove', otm, { passive: false }); window.addEventListener('touchend', ote);
-    window.addEventListener('touchcancel', ote);
-  };
-  handle.addEventListener('mousedown', e => { if (e.button !== 0) return; e.stopPropagation(); e.preventDefault(); startDrag(e.clientX, e.clientY); });
-  handle.addEventListener('touchstart', e => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; if (t) startDrag(t.clientX, t.clientY); }, { passive: false });
+  L.polyline(coords, { color: '#d946ef', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(trailLayer);
 }
 
 function renderMapMarkers(recenter = true) {
-  if (!mapInstance || !markersLayer || typeof L === 'undefined' || isDraggingTrailDot) return;
+  if (!mapInstance || !markersLayer || typeof L === 'undefined') return;
   markersLayer.clearLayers();
-  if (appState.hideMapElements) { renderTrailOnMap(); return; }
   const stops = getFilteredStops(), active = getActiveStop(), bounds = [];
   if (appState.baseLocation && typeof appState.baseLocation.lat === 'number') {
     const bi = L.divIcon({ className: '', html: `<div class="base-home-pin">🏠</div>`, iconSize: [32, 32], iconAnchor: [16, 16] });
@@ -1561,14 +1382,6 @@ function renderMapMarkers(recenter = true) {
   renderTrailOnMap();
 }
 
-function toggleMapElementsVisibility() {
-  appState.hideMapElements = !appState.hideMapElements;
-  renderCommandStates();
-  renderMapMarkers(false);
-  renderTrailOnMap();
-  showBanner(appState.hideMapElements ? 'Elementos do mapa ocultados.' : 'Elementos do mapa visíveis.', 'info');
-}
-
 // ==========================================
 // GPS
 // ==========================================
@@ -1578,7 +1391,6 @@ function toggleGpsTracking() {
   if (appState.gpsWatching) {
     if (appState.gpsWatchId !== null) navigator.geolocation.clearWatch(appState.gpsWatchId);
     appState.gpsWatching = false; appState.gpsWatchId = null; appState.lastGpsTrackPoint = null;
-    if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
     renderCommandStates(); showBanner('GPS pausado.', 'info'); return;
   }
   appState.gpsWatching = true; appState.lastGpsTrackPoint = null; renderCommandStates();
@@ -1600,7 +1412,6 @@ function toggleGpsTracking() {
       if (as && typeof as.lat === 'number') {
         const d = haversineMeters(nextPt.lat, nextPt.lng, as.lat, as.lng);
         handleProximityGeiger(d);
-        if (appState.geigerEnabled && !geigerLoopTimer) startGeigerLoop();
       }
     },
     err => showBanner(`GPS: ${err.message || 'verifique HTTPS'}.`, 'warning'),
@@ -1740,17 +1551,9 @@ function togglePackageChecked(uid) { appState.checkedPackages[uid] = !appState.c
 // ==========================================
 function toggleMapFullscreen() {
   unlockAutomotiveAudio();
-  const btnDeliver = document.getElementById('btnFullscreenDeliver');
   const btnFull = document.getElementById('btnFullscreen');
   const isFull = document.body.classList.toggle('map-fullscreen-active');
-  if (isFull) {
-    if (btnDeliver) btnDeliver.classList.remove('hidden');
-    if (btnFull) btnFull.textContent = '✖';
-    renderActiveStopCard();
-  } else {
-    if (btnDeliver) btnDeliver.classList.add('hidden');
-    if (btnFull) btnFull.textContent = '⛶';
-  }
+  if (btnFull) btnFull.textContent = isFull ? '✖' : '⛶';
   setTimeout(() => {
     if (mapInstance) {
       mapInstance.invalidateSize();
@@ -1788,12 +1591,10 @@ function resetDemoOrProgress() {
   clearAppState();
   appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
   appState.routeTrailCoords = []; appState.trailTargetStopId = null;
-  appState.traveledMeters = 0; appState.lastGpsTrackPoint = null; appState.lastAnnouncedStopId = null;
-  appState.hideMapElements = false;
+  appState.traveledMeters = 0; appState.lastGpsTrackPoint = null;
   appState.routeStartTime = Date.now(); appState.selectedNeighborhood = 'ALL';
   appState.stops = buildStopsFromPackages(appState.rawPackages);
   appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
-  if (geigerLoopTimer) clearTimeout(geigerLoopTimer);
   saveAppState();
   renderAll(true); refreshActiveTrail(null, true);
   showBanner('Progresso e memória zerados.', 'info');
@@ -1899,7 +1700,7 @@ function setupCopyProtection() {
   ['copy', 'cut', 'dragstart'].forEach(ev => {
     document.addEventListener(ev, e => {
       const t = e.target;
-      const ok = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || (t.closest && (t.closest('.trail-dot-handle') || t.closest('.leaflet-marker-icon') || t.closest('#map'))));
+      const ok = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || (t.closest && (t.closest('.leaflet-marker-icon') || t.closest('#map'))));
       if (!ok) e.preventDefault();
     }, { capture: true });
   });
@@ -1923,7 +1724,6 @@ document.addEventListener('click', function unlockOnce() {
   document.removeEventListener('click', unlockOnce);
 }, { once: true });
 
-// Salva o estado periodicamente (a cada 30s)
 setInterval(() => { if (appState.stops.length > 0) saveAppState(); }, 30000);
 
 // ==========================================
