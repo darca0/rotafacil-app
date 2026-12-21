@@ -476,6 +476,12 @@ function speakText(text) {
 function speakStopDetails(stop) {
   if (!stop || !appState.voiceEnabled) return;
   const c = stop.packages.length;
+  if (c >= 3) {
+    const recCount = new Set(stop.packages.map(p => p.recipient).filter(Boolean)).size;
+    const extra = recCount > 1 ? `, para ${recCount} destinatários` : (stop.recipient ? `, para ${stop.recipient}` : '');
+    speakText(`Atenção: ${c} pacotes no mesmo endereço. ${stop.address}${extra}.`);
+    return;
+  }
   const finais = stop.packages.map(p => String(p.code).slice(-4).split('').join(' ')).join(', e ');
   const parts = [
     `Bairro ${stop.neighborhood}.`,
@@ -636,6 +642,7 @@ function saveAppState() {
       traveledMeters: appState.traveledMeters,
       routeStartTime: appState.routeStartTime,
       selectedNeighborhood: appState.selectedNeighborhood,
+      groupingVersion: 3,
       savedAt: Date.now()
     };
     localStorage.setItem(APP_STATE_STORAGE_KEY, JSON.stringify(toSave));
@@ -650,11 +657,6 @@ function loadAppState() {
     if (!parsed || !parsed.stops || !parsed.stops.length) return false;
 
     appState.rawPackages = parsed.rawPackages || [];
-    appState.stops = (parsed.stops || []).map(s => {
-      const stable = (typeof s.minSeq === 'number' && !Number.isNaN(s.minSeq)) ? s.minSeq : s.stopNumber;
-      return { ...s, seqNumber: stable, stopNumber: stable };
-    });
-    appState.activeStopId = parsed.activeStopId || (appState.stops[0]?.id || null);
     appState.deliveredStopIds = parsed.deliveredStopIds || [];
     appState.deliveredTimestamps = parsed.deliveredTimestamps || {};
     appState.checkedPackages = parsed.checkedPackages || {};
@@ -662,6 +664,43 @@ function loadAppState() {
     appState.traveledMeters = parsed.traveledMeters || 0;
     appState.routeStartTime = parsed.routeStartTime || Date.now();
     appState.selectedNeighborhood = parsed.selectedNeighborhood || 'ALL';
+
+    const needsRegroup = parsed.groupingVersion !== 3 && appState.rawPackages.length > 0;
+    if (needsRegroup) {
+      const oldDeliveredKeys = new Set();
+      const oldDeliveredTimestamps = new Map();
+      (parsed.stops || []).forEach(s => {
+        if (appState.deliveredStopIds.includes(s.id)) {
+          const k = baseAddressKey(s.address, s.neighborhood);
+          oldDeliveredKeys.add(k);
+          if (parsed.deliveredTimestamps && parsed.deliveredTimestamps[s.id]) {
+            oldDeliveredTimestamps.set(k, parsed.deliveredTimestamps[s.id]);
+          }
+        }
+      });
+      appState.stops = buildStopsFromPackages(appState.rawPackages);
+      appState.deliveredStopIds = [];
+      appState.deliveredTimestamps = {};
+      appState.stops.forEach(s => {
+        const k = baseAddressKey(s.address, s.neighborhood);
+        if (oldDeliveredKeys.has(k)) {
+          appState.deliveredStopIds.push(s.id);
+          const ts = oldDeliveredTimestamps.get(k);
+          if (ts) appState.deliveredTimestamps[s.id] = ts;
+        }
+      });
+    } else {
+      appState.stops = (parsed.stops || []).map(s => {
+        const stable = (typeof s.minSeq === 'number' && !Number.isNaN(s.minSeq)) ? s.minSeq : s.stopNumber;
+        return { ...s, seqNumber: stable, stopNumber: stable };
+      });
+    }
+
+    appState.activeStopId = parsed.activeStopId || null;
+    if (!appState.stops.some(s => s.id === appState.activeStopId)) {
+      const pend = appState.stops.find(s => !appState.deliveredStopIds.includes(s.id));
+      appState.activeStopId = pend ? pend.id : (appState.stops[0]?.id || null);
+    }
     return true;
   } catch (e) { console.warn('Erro ao carregar estado:', e); return false; }
 }
@@ -718,6 +757,45 @@ function normalizeText(str) {
   return String(str || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
 }
 
+function normalizeNeighborhood(nb) {
+  let s = String(nb || 'Sem Bairro')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ');
+  s = s.replace(/\s+(i{1,3}|iv|v|vi{0,3}|\d+)$/i, '').trim();
+  const aliases = {
+    'camp do conde': 'campo do conde',
+    'campos do conde': 'campo do conde'
+  };
+  s = aliases[s] || s;
+  const small = ['de', 'do', 'da', 'dos', 'das', 'e'];
+  return s.split(' ').map((w, i) => (i > 0 && small.includes(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+function baseAddressKey(address, neighborhood) {
+  const addr = normalizeText(address || '');
+  const parts = addr.split(',').map(p => p.trim()).filter(Boolean);
+  const street = parts[0] || '';
+  let number = '';
+  for (let i = 1; i < parts.length; i++) {
+    const m = parts[i].match(/^(\d+)/);
+    if (m) { number = m[1]; break; }
+  }
+  return `${street}|${number}|${normalizeText(neighborhood || '')}`;
+}
+
+function extractBaseAddress(address) {
+  const parts = String(address || '').split(',').map(p => p.trim()).filter(Boolean);
+  const street = parts[0] || String(address || 'Sem endereço');
+  let number = '';
+  for (let i = 1; i < parts.length; i++) {
+    const m = parts[i].match(/^(\d+)/);
+    if (m) { number = m[1]; break; }
+  }
+  return number ? `${street}, ${number}` : street;
+}
+
 function getNeighborhoodColor(nb) {
   const key = normalizeText(nb || 'Sem Bairro');
   let h = 0;
@@ -739,6 +817,39 @@ function parseNum(v) {
   return null;
 }
 
+function bulkSummaryText() {
+  const bulk = appState.stops.filter(s => s.packages.length >= 3);
+  if (!bulk.length) return '';
+  const pkgs = bulk.reduce((a, s) => a + s.packages.length, 0);
+  return ` ${bulk.length} entrega${bulk.length === 1 ? '' : 's'} em massa (${pkgs} pacotes no mesmo endereço).`;
+}
+
+function clusterSameStreet(order) {
+  const streetKey = s => {
+    const addr = (s.address || '').toLowerCase().trim();
+    const streetPart = addr.split(',')[0].trim();
+    const streetName = streetPart
+      .replace(/^(rua|avenida|av\.?|alameda|rodovia|travessa|praça|pça\.?)\s+/i, '')
+      .trim();
+    return `${streetName}|${(s.neighborhood || '').toLowerCase()}`;
+  };
+  const groups = new Map();
+  for (const stop of order) {
+    const key = streetKey(stop);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(stop);
+  }
+  const result = [];
+  const emitted = new Set();
+  for (const stop of order) {
+    const key = streetKey(stop);
+    if (emitted.has(key)) continue;
+    emitted.add(key);
+    result.push(...groups.get(key));
+  }
+  return result;
+}
+
 // ==========================================
 // DADOS E IMPORTAÇÃO
 // ==========================================
@@ -746,22 +857,30 @@ function buildStopsFromPackages(packages) {
   const groups = new Map();
   packages.forEach((pkg, idx) => {
     const seq = Number(pkg.seq) || idx + 1;
-    const addr = String(pkg.address || 'Sem endereço').trim();
-    const nb = String(pkg.neighborhood || 'Sem Bairro').trim();
+    const addrFull = String(pkg.address || 'Sem endereço').trim();
+    const nb = normalizeNeighborhood(pkg.neighborhood || 'Sem Bairro');
     const city = String(pkg.city || '').trim();
     const rec = String(pkg.recipient || '').trim();
     const code = String(pkg.code || `PCT-${seq}`).trim();
     const lat = typeof pkg.lat === 'number' && !Number.isNaN(pkg.lat) ? pkg.lat : null;
     const lng = typeof pkg.lng === 'number' && !Number.isNaN(pkg.lng) ? pkg.lng : null;
-    const key = `${normalizeText(addr)}|${normalizeText(nb)}`;
+    const key = baseAddressKey(addrFull, nb);
     if (!groups.has(key)) {
-      groups.set(key, { id: `stop-${groups.size + 1}`, seqNumber: seq, stopNumber: seq, minSeq: seq, address: addr, neighborhood: nb, city, recipient: rec, lat, lng, color: getNeighborhoodColor(nb), packages: [] });
+      groups.set(key, {
+        id: `stop-${groups.size + 1}`,
+        seqNumber: seq, stopNumber: seq, minSeq: seq,
+        address: extractBaseAddress(addrFull),
+        fullAddresses: [],
+        neighborhood: nb, city, recipient: rec, lat, lng,
+        color: getNeighborhoodColor(nb), packages: []
+      });
     }
     const s = groups.get(key);
     if (seq < s.minSeq) s.minSeq = seq;
     if (!s.recipient && rec) s.recipient = rec;
     if (s.lat === null && lat !== null) s.lat = lat;
     if (s.lng === null && lng !== null) s.lng = lng;
+    if (!s.fullAddresses.includes(addrFull)) s.fullAddresses.push(addrFull);
     s.packages.push({ uid: `${code}-${idx}`, code, recipient: rec || s.recipient || 'Destinatário', seq });
   });
   const list = Array.from(groups.values()).sort((a, b) => a.minSeq - b.minSeq);
@@ -811,11 +930,12 @@ function applyParsedRowsToApp(rows) {
   saveAppState();
   renderAll(true); refreshActiveTrail(null, true);
   const hasOrigin = appState.userLocation?.lat || appState.baseLocation?.lat;
+  const bulkInfo = bulkSummaryText();
   if (hasOrigin && appState.stops.length > 1) {
-    showBanner(`Planilha importada: ${mapped.length} pacotes em ${appState.stops.length} paradas. Ordenando com OSRM...`, 'success');
+    showBanner(`Planilha importada: ${mapped.length} pacotes em ${appState.stops.length} paradas.${bulkInfo} Ordenando com OSRM...`, 'success');
     reorderPendingFromCurrentLocation();
   } else {
-    showBanner(`Planilha importada: ${mapped.length} pacotes em ${appState.stops.length} paradas. Configure a Base e toque em Reordenar.`, 'success');
+    showBanner(`Planilha importada: ${mapped.length} pacotes em ${appState.stops.length} paradas.${bulkInfo} Configure a Base e toque em Reordenar.`, 'success');
   }
 }
 
@@ -1075,7 +1195,7 @@ async function reorderPendingFromCurrentLocation(originOverride = null) {
     : (appState.baseLocation?.lat ? { lat: appState.baseLocation.lat, lng: appState.baseLocation.lng } : null));
 
   showBanner('Reordenando com OSRM...', 'info');
-  const ordered = await osrmTripOrder(pending, origin);
+  let ordered = await osrmTripOrder(pending, origin);
 
   if (!ordered) {
     showBanner('OSRM indisponível — usando vizinho mais próximo.', 'warning');
@@ -1084,6 +1204,7 @@ async function reorderPendingFromCurrentLocation(originOverride = null) {
       await orderPendingByNearestFrom(ref.lat, ref.lng);
     }
   } else {
+    ordered = clusterSameStreet(ordered);
     const delivered = appState.stops.filter(s => appState.deliveredStopIds.includes(s.id));
     appState.stops = [...delivered, ...ordered];
     appState.activeStopId = ordered[0].id;
@@ -1091,7 +1212,7 @@ async function reorderPendingFromCurrentLocation(originOverride = null) {
   saveAppState();
   renderAll(true);
   refreshActiveTrail(origin, true);
-  showBanner('Rota OSRM aplicada.', 'success');
+  showBanner(`Rota OSRM aplicada.${bulkSummaryText()}`, 'success');
 }
 
 function skipActiveStop() {
@@ -1264,21 +1385,26 @@ function renderStopsList() {
   if (stops.length === 0) { list.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">Nenhuma parada.</div>`; return; }
   list.innerHTML = stops.map(s => {
     const isAct = active && active.id === s.id, isDel = appState.deliveredStopIds.includes(s.id);
-    const pc = s.packages.length, l4 = s.packages.map(p => String(p.code).slice(-4)).join(', ');
+    const pc = Array.isArray(s.packages) ? s.packages.length : 0;
+    const isBulk = pc >= 3;
+    const l4 = (s.packages || []).map(p => String(p.code).slice(-4)).join(', ');
+    const recSet = new Set((s.packages || []).map(p => p.recipient).filter(Boolean));
+    const recText = recSet.size > 1 ? `${recSet.size} destinatários` : (recSet.size === 1 ? [...recSet][0] : '');
     return `<div onclick="selectStop('${s.id}', true)" class="p-3.5 cursor-pointer flex items-start justify-between gap-3 ${isAct ? 'bg-amber-50/90 border-l-4 border-l-amber-500' : 'hover:bg-slate-50'} ${isDel ? 'opacity-65' : ''}">
       <div class="flex items-start gap-2.5 min-w-0">
         <span class="w-7 h-7 rounded-lg text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5" style="background-color: ${s.color.hex};">${s.stopNumber}</span>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(s.address)}</span>
+            ${isBulk ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">📦 ${pc} NO MESMO ENDEREÇO</span>` : ''}
             ${isDel ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ENTREGUE</span>` : ''}
           </div>
-          <p class="text-[11px] text-slate-500 truncate mt-0.5"><strong style="color: ${s.color.text};">${escapeHtml(s.neighborhood)}</strong>${s.recipient ? ` • ${escapeHtml(s.recipient)}` : ''}</p>
-          <p class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">Final: ${escapeHtml(l4)}</p>
+          <p class="text-[11px] text-slate-500 truncate mt-0.5"><strong style="color: ${s.color.text};">${escapeHtml(s.neighborhood)}</strong>${recText ? ` • ${escapeHtml(recText)}` : ''}</p>
+          ${!isBulk ? `<p class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">Final: ${escapeHtml(l4)}</p>` : ''}
         </div>
       </div>
       <div class="flex flex-col items-end gap-1.5 shrink-0">
-        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">${pc} ${pc === 1 ? 'PCT' : 'PCTS'}</span>
+        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${isBulk ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-800'}">${pc} ${pc === 1 ? 'PCT' : 'PCTS'}</span>
         ${!isDel ? `<button type="button" onclick="event.stopPropagation(); markStopDelivered('${s.id}');" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">OK</button>` : `<button type="button" onclick="event.stopPropagation(); unmarkStopDelivered('${s.id}'); centerMapOnActiveStop();" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">↩️</button>`}
       </div>
     </div>`;
