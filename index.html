@@ -184,7 +184,7 @@
             <button type="button" onclick="centerMapOnActiveStop()" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-800 cursor-pointer px-2 py-1 rounded bg-blue-50 border border-blue-100">Centralizar</button>
         </div>
       </div>
-      <button type="button" id="btnDeliverOnMap" onclick="deliverActiveStop()" class="absolute bottom-16 right-3 z-[100001] bg-emerald-600 hover:bg-emerald-500 text-white text-base font-extrabold px-5 py-4 rounded-2xl shadow-xl border-2 border-emerald-700 flex items-center justify-center gap-2 cursor-pointer">✅ Entregue</button>
+      <button type="button" id="btnDeliverOnMap" onclick="deliverActiveStop()" class="absolute bottom-12 right-2 z-[100001] bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-3 py-2 rounded-lg shadow-lg border border-emerald-700 flex items-center justify-center gap-1 cursor-pointer">✅ Entregue</button>
     </div>
   </section>
 
@@ -248,7 +248,7 @@
             <label class="block text-xs font-extrabold text-slate-700 mb-1">Código do Pacote</label>
             <div class="flex gap-2">
               <input id="manualScanCodeInput" type="text" placeholder="Ex: SPX89104011BR ou 4011" onkeydown="if(event.key==='Enter'){event.preventDefault();processScannedPackage(this.value);}" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono font-bold text-slate-900 bg-white" />
-              <button type="button" onclick="processScannedPackage(document.getElementById('manualScanCodeInput').value)" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer">Bipar</button>
+              <button type="button" onclick="confirmManualOrCameraScan()" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer">Bipar</button>
             </div>
           </div>
           <div>
@@ -928,7 +928,7 @@ function applyParsedRowsToApp(rows) {
   appState.stops = buildStopsFromPackages(appState.rawPackages);
   appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
   saveAppState();
-  renderAll(true); refreshActiveTrail(null, true);
+  renderAll(false); renderMapMarkers(false); refreshActiveTrail(null, true);
   const hasOrigin = appState.userLocation?.lat || appState.baseLocation?.lat;
   const bulkInfo = bulkSummaryText();
   if (hasOrigin && appState.stops.length > 1) {
@@ -1285,6 +1285,7 @@ function selectStop(id, speak = false) {
 // ==========================================
 // ENTREGAS
 // ==========================================
+
 function markStopDelivered(id) {
   const s = appState.stops.find(st => st.id === id); if (!s) return;
   if (!appState.deliveredStopIds.includes(id)) {
@@ -1295,7 +1296,13 @@ function markStopDelivered(id) {
   if (np) appState.activeStopId = np.id;
   playMultimediaAlertChime('delivered');
   saveAppState();
-  renderAll(true); refreshActiveTrail(null, true);
+  updatePaceMetrics();
+  renderCommandStates();
+  renderNeighborhoodFilterBar();
+  renderActiveStopCard();
+  renderStopsList();
+  renderMapMarkers(false);          // pinos sem recentralizar
+  refreshActiveTrail(null, true);   // trilha sem recentralizar
   if (np && appState.voiceEnabled) speakStopDetails(np);
 }
 
@@ -1304,9 +1311,14 @@ function unmarkStopDelivered(id) {
   delete appState.deliveredTimestamps[id];
   appState.activeStopId = id;
   saveAppState();
-  renderAll(true); refreshActiveTrail(null, true);
+  updatePaceMetrics();
+  renderCommandStates();
+  renderNeighborhoodFilterBar();
+  renderActiveStopCard();
+  renderStopsList();
+  renderMapMarkers(false);
+  refreshActiveTrail(null, true);
 }
-
 function deliverActiveStop() {
   const stop = getActiveStop();
   if (!stop) return;
@@ -1550,18 +1562,21 @@ function toggleGpsTracking() {
 // ==========================================
 function openScannerModal() { unlockAutomotiveAudio(); const m = document.getElementById('scannerModal'); if (!m) return; updateScannerStats(); m.classList.remove('hidden'); }
 function closeScannerModal() { stopCameraScanner(); const m = document.getElementById('scannerModal'); if (m) m.classList.add('hidden'); }
-
+let pendingScanCode = '';
 function startCameraScanner() {
   const box = document.getElementById('qrReaderBox'); if (!box) return;
   if (typeof Html5Qrcode === 'undefined') { box.textContent = 'Leitor indisponível.'; return; }
   if (qrScannerInstance) return;
   qrScannerInstance = new Html5Qrcode('qrReaderBox');
-  qrScannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 210, height: 140 } }, txt => processScannedPackage(txt), () => {})
+  qrScannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 210, height: 140 } },
+    txt => { pendingScanCode = txt; },
+    () => {})
     .catch(() => { qrScannerInstance = null; box.textContent = 'Câmera negada.'; });
 }
 
 function stopCameraScanner() {
   if (!qrScannerInstance) return;
+  pendingScanCode = '';
   qrScannerInstance.stop().then(() => { qrScannerInstance.clear(); qrScannerInstance = null; }).catch(() => { qrScannerInstance = null; });
 }
 
@@ -1570,7 +1585,13 @@ function updateScannerStats() {
   const c = Object.values(appState.checkedPackages || {}).filter(Boolean).length;
   el.textContent = `${c}/${appState.rawPackages.length} conferidos • LIFO`;
 }
-
+function confirmManualOrCameraScan() {
+  const manual = String(document.getElementById('manualScanCodeInput')?.value || '').trim();
+  const code = manual || pendingScanCode;
+  if (!code) { showBanner('Nenhum código lido ainda. Aponte a câmera ou digite.', 'warning'); return; }
+  pendingScanCode = '';
+  processScannedPackage(code);
+}
 function processScannedPackage(raw) {
   const clean = String(raw || '').trim(); if (!clean) return;
   const norm = normalizeText(clean);
@@ -1683,7 +1704,7 @@ function toggleMapFullscreen() {
   setTimeout(() => {
     if (mapInstance) {
       mapInstance.invalidateSize();
-      if (!isFull) centerMapOnActiveStop();
+      
     }
   }, 400);
 }
@@ -1722,7 +1743,7 @@ function resetDemoOrProgress() {
   appState.stops = buildStopsFromPackages(appState.rawPackages);
   appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
   saveAppState();
-  renderAll(true); refreshActiveTrail(null, true);
+  renderAll(false); renderMapMarkers(false); refreshActiveTrail(null, true);
   showBanner('Progresso e memória zerados.', 'info');
 }
 
