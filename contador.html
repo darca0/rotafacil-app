@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0f172a" />
+<title>Contador de Pacotes — Báia</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: #020617; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #1e293b; }
+  header h1 { margin: 0; font-size: 15px; font-weight: 800; }
+  header button { background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  main { flex: 1; display: flex; flex-direction: column; padding: 12px; gap: 10px; }
+  #counterBox { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; text-align: center; }
+  #counterValue { font-size: 72px; font-weight: 800; line-height: 1; color: #34d399; }
+  #counterLabel { font-size: 12px; color: #94a3b8; margin-top: 6px; letter-spacing: 0.08em; text-transform: uppercase; }
+  #statusLine { font-size: 13px; font-weight: 700; text-align: center; min-height: 18px; }
+  #qrReaderBox { width: 100%; min-height: 240px; background: #020617; border-radius: 12px; overflow: hidden; border: 1px solid #334155; display: flex; align-items: center; justify-content: center; color: #64748b; font-size: 13px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > button { flex: 1; min-width: 120px; padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .btn-green { background: #059669; color: #fff; }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-amber { background: #f59e0b; color: #0f172a; }
+  .btn-slate { background: #334155; color: #f8fafc; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
+  .card h3 { margin: 0 0 8px; font-size: 13px; color: #cbd5e1; }
+  input[type="text"], input[type="number"], textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #020617; color: #f8fafc; font-size: 14px; font-family: monospace; }
+  textarea { min-height: 100px; resize: vertical; }
+  #matchResult { font-size: 14px; font-weight: 800; text-align: center; padding: 10px; border-radius: 10px; }
+  .match-ok { background: #065f46; color: #d1fae5; }
+  .match-bad { background: #7f1d1d; color: #fee2e2; }
+  #diffList { max-height: 200px; overflow-y: auto; font-family: monospace; font-size: 12px; line-height: 1.6; }
+  .hidden { display: none !important; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; }
+  .pill-new { background: #065f46; color: #d1fae5; }
+  .pill-dup { background: #78350f; color: #fde68a; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📦 Contador — Báia</h1>
+  <button onclick="resetAll()">↺ Zerar</button>
+</header>
+
+<main>
+  <div id="counterBox">
+    <div id="counterValue">0</div>
+    <div id="counterLabel">pacotes contados</div>
+    <div id="statusLine"></div>
+  </div>
+
+  <div id="qrReaderBox">Toque em "Ligar câmera" para começar a contar.</div>
+
+  <div class="row">
+    <button class="btn-green" id="startBtn" onclick="startCamera()">▶ Ligar câmera</button>
+    <button class="btn-slate" id="stopBtn" onclick="stopCamera()">⏹ Parar câmera</button>
+  </div>
+  <div class="row">
+    <button class="btn-amber" onclick="showCompare()">🔍 Comparar com o fiscal</button>
+    <button class="btn-blue" onclick="exportCodes()">⬇️ Exportar lista</button>
+  </div>
+
+  <div id="compareCard" class="card hidden">
+    <h3>Comparação com o fiscal</h3>
+    <div class="row">
+      <input id="fiscalInput" type="number" placeholder="Número informado pelo fiscal" />
+      <button class="btn-blue" style="flex:0 0 auto; min-width:90px;" onclick="compareFiscal()">Conferir</button>
+    </div>
+    <div id="matchResult" class="hidden"></div>
+    <div id="diffWrap" class="hidden" style="margin-top:10px;">
+      <p style="font-size:12px; color:#94a3b8; margin:6px 0;">Cole abaixo a lista de códigos do scanner do fiscal (um por linha). O app mostra o que está em cada lado.</p>
+      <textarea id="fiscalListInput" placeholder="BR2650413010121&#10;BR265878696729W&#10;..."></textarea>
+      <button class="btn-amber" style="width:100%; margin-top:8px;" onclick="compareLists()">Comparar listas</button>
+      <div id="diffList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const state = {
+  seen: new Set(),
+  pending: '',
+  pendingCount: 0,
+  scanner: null,
+  running: false,
+  wakeLock: null,
+  lastBeep: 0
+};
+
+let audioCtx = null;
+function unlockAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { if (!audioCtx) audioCtx = new AC(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+  } catch (e) {}
+}
+function beep(ok = true) {
+  try {
+    unlockAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(ok ? 1320 : 440, now);
+    g.gain.setValueAtTime(0.16, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + 0.13);
+  } catch (e) {}
+}
+
+function speak(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'pt-BR'; u.rate = 1.1; u.volume = 1;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function updateCounter() {
+  document.getElementById('counterValue').textContent = state.seen.size;
+}
+
+function flashStatus(msg, type = 'new') {
+  const el = document.getElementById('statusLine');
+  el.innerHTML = `<span class="pill pill-${type}">${msg}</span>`;
+  clearTimeout(flashStatus._t);
+  flashStatus._t = setTimeout(() => { el.innerHTML = ''; }, 1800);
+}
+
+function handleRead(code) {
+  const clean = String(code || '').trim();
+  if (!clean) return;
+  // buffer de 2 leituras consecutivas do mesmo código
+  if (clean !== state.pending) { state.pending = clean; state.pendingCount = 1; return; }
+  state.pendingCount++;
+  if (state.pendingCount < 2) return;
+  state.pendingCount = 0;
+  if (state.seen.has(clean)) {
+    flashStatus('já contado', 'dup');
+    return;
+  }
+  state.seen.add(clean);
+  beep(true);
+  updateCounter();
+  flashStatus('novo +1', 'new');
+  if (state.seen.size % 10 === 0) speak(String(state.seen.size));
+}
+
+async function startCamera() {
+  unlockAudio();
+  const box = document.getElementById('qrReaderBox');
+  if (state.running) return;
+  if (typeof Html5Qrcode === 'undefined') { box.textContent = 'Leitor indisponível.'; return; }
+  if (!navigator.mediaDevices) { box.textContent = 'Câmera indisponível (precisa HTTPS).'; return; }
+  box.textContent = '';
+  state.scanner = new Html5Qrcode('qrReaderBox');
+  try {
+    await state.scanner.start(
+      { facingMode: 'environment' },
+      { fps: 12, qrbox: { width: 240, height: 160 }, aspectRatio: 1.5 },
+      (txt) => handleRead(txt),
+      () => {}
+    );
+    state.running = true;
+    document.getElementById('startBtn').classList.add('hidden');
+    document.getElementById('stopBtn').classList.remove('hidden');
+    box.style.minHeight = '240px';
+    requestWakeLock();
+    if ('mediaDevices' in navigator && navigator.mediaDevices.getUserMedia) {
+      // foco contínuo quando suportado (ignora erro)
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        .then(stream => {
+          const track = stream.getVideoTracks()[0];
+          if (track && track.getCapabilities) {
+            const caps = track.getCapabilities();
+            if (caps.focusMode && caps.focusMode.includes('continuous')) {
+              track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+            }
+          }
+          stream.getTracks().forEach(t => t.stop());
+        }).catch(() => {});
+    }
+  } catch (e) {
+    box.textContent = 'Câmera negada ou indisponível.';
+    state.scanner = null;
+  }
+}
+
+async function stopCamera() {
+  if (!state.scanner) return;
+  try { await state.scanner.stop(); state.scanner.clear(); } catch (e) {}
+  state.scanner = null;
+  state.running = false;
+  state.pending = '';
+  state.pendingCount = 0;
+  document.getElementById('startBtn').classList.remove('hidden');
+  document.getElementById('stopBtn').classList.add('hidden');
+  document.getElementById('qrReaderBox').textContent = 'Câmera parada. Toque em "Ligar câmera" para continuar.';
+  releaseWakeLock();
+}
+
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      state.wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch (e) {}
+}
+function releaseWakeLock() {
+  try { if (state.wakeLock) { state.wakeLock.release(); state.wakeLock = null; } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.running) requestWakeLock();
+});
+
+function showCompare() {
+  document.getElementById('compareCard').classList.remove('hidden');
+}
+
+function compareFiscal() {
+  const fiscal = parseInt(document.getElementById('fiscalInput').value, 10);
+  const res = document.getElementById('matchResult');
+  const diffWrap = document.getElementById('diffWrap');
+  if (isNaN(fiscal)) { res.className = 'match-bad'; res.textContent = 'Digite o número do fiscal.'; res.classList.remove('hidden'); return; }
+  const app = state.seen.size;
+  res.classList.remove('hidden');
+  if (fiscal === app) {
+    res.className = 'match-ok';
+    res.textContent = `✅ Bateu: ${app} pacotes (app e fiscal).`;
+    diffWrap.classList.add('hidden');
+    speak(`Contagem confere: ${app} pacotes.`);
+  } else {
+    res.className = 'match-bad';
+    res.textContent = `❌ Diferença: app ${app}, fiscal ${fiscal} (${app > fiscal ? '+' : ''}${app - fiscal}). Compare as listas abaixo.`;
+    diffWrap.classList.remove('hidden');
+    speak(`Divergência: aplicativo ${app}, fiscal ${fiscal}.`);
+  }
+}
+
+function parseList(text) {
+  return new Set(
+    String(text || '').split(/\s+/).map(s => s.trim()).filter(Boolean)
+  );
+}
+
+function compareLists() {
+  const fiscalSet = parseList(document.getElementById('fiscalListInput').value);
+  const appSet = state.seen;
+  const onlyApp = [...appSet].filter(c => !fiscalSet.has(c));
+  const onlyFiscal = [...fiscalSet].filter(c => !appSet.has(c));
+  const out = document.getElementById('diffList');
+  let html = '';
+  if (onlyApp.length === 0 && onlyFiscal.length === 0) {
+    html = '<p style="color:#34d399; font-weight:700;">✅ Listas idênticas.</p>';
+  } else {
+    if (onlyApp.length) {
+      html += `<p style="color:#fde68a; font-weight:700;">Só no app (${onlyApp.length}) — pacote que o fiscal não leu:</p><div>${onlyApp.map(c => '• ' + escapeHtml(c)).join('<br>')}</div>`;
+    }
+    if (onlyFiscal.length) {
+      html += `<p style="color:#fecaca; font-weight:700; margin-top:8px;">Só no fiscal (${onlyFiscal.length}) — pacote que a câmera não viu:</p><div>${onlyFiscal.map(c => '• ' + escapeHtml(c)).join('<br>')}</div>`;
+    }
+  }
+  out.innerHTML = html;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function exportCodes() {
+  const codes = [...state.seen];
+  const csv = 'codigo\n' + codes.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `contagem_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function resetAll() {
+  if (state.seen.size > 0 && !confirm(`Zerar contagem de ${state.seen.size} pacotes?`)) return;
+  state.seen.clear();
+  state.pending = '';
+  state.pendingCount = 0;
+  updateCounter();
+  document.getElementById('matchResult').classList.add('hidden');
+  document.getElementById('diffWrap').classList.add('hidden');
+  document.getElementById('fiscalInput').value = '';
+  document.getElementById('fiscalListInput').value = '';
+  document.getElementById('diffList').innerHTML = '';
+  flashStatus('contagem zerada', 'dup');
+}
+
+document.addEventListener('click', function once() { unlockAudio(); document.removeEventListener('click', once); }, { once: true });
+
+updateCounter();
+</script>
+</body>
+</html>
