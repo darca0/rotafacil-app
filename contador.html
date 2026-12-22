@@ -9,14 +9,17 @@
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; }
-  header { background: #020617; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #1e293b; }
+  header { background: #020617; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #1e293b; flex-wrap: wrap; }
   header h1 { margin: 0; font-size: 15px; font-weight: 800; }
+  header .ver { font-size: 10px; font-weight: 600; color: #64748b; margin-left: 6px; }
+  header .right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   header button { background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  #refStatus { font-size: 10px; color: #94a3b8; font-family: monospace; }
   main { flex: 1; display: flex; flex-direction: column; padding: 12px; gap: 10px; }
   #counterBox { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; text-align: center; }
   #counterValue { font-size: 72px; font-weight: 800; line-height: 1; color: #34d399; }
   #counterLabel { font-size: 12px; color: #94a3b8; margin-top: 6px; letter-spacing: 0.08em; text-transform: uppercase; }
-  #statusLine { font-size: 13px; font-weight: 700; text-align: center; min-height: 18px; }
+  #statusLine { font-size: 13px; font-weight: 700; text-align: center; min-height: 18px; margin-top: 6px; }
   #qrReaderBox { width: 100%; min-height: 240px; background: #020617; border-radius: 12px; overflow: hidden; border: 1px solid #334155; display: flex; align-items: center; justify-content: center; color: #64748b; font-size: 13px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .row > button { flex: 1; min-width: 120px; padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; }
@@ -24,7 +27,6 @@
   .btn-blue { background: #2563eb; color: #fff; }
   .btn-amber { background: #f59e0b; color: #0f172a; }
   .btn-slate { background: #334155; color: #f8fafc; }
-  .btn-red { background: #dc2626; color: #fff; }
   .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
   .card h3 { margin: 0 0 8px; font-size: 13px; color: #cbd5e1; }
   input[type="text"], input[type="number"], textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #020617; color: #f8fafc; font-size: 14px; font-family: monospace; }
@@ -37,13 +39,18 @@
   .pill { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; }
   .pill-new { background: #065f46; color: #d1fae5; }
   .pill-dup { background: #78350f; color: #fde68a; }
+  footer { padding: 8px 14px; font-size: 10px; color: #64748b; text-align: center; border-top: 1px solid #1e293b; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>📦 Contador — Báia</h1>
-  <button onclick="resetAll()">↺ Zerar</button>
+  <h1>📦 Contador — Báia <span class="ver">v1.1 • by darca</span></h1>
+  <div class="right">
+    <span id="refStatus">—</span>
+    <button onclick="toggleFacing()" id="facingBtn" title="Trocar câmera">🔄 Traseira</button>
+    <button onclick="resetAll()">↺ Zerar</button>
+  </div>
 </header>
 
 <main>
@@ -80,15 +87,22 @@
   </div>
 </main>
 
+<footer>
+  Contador Báia • v1.1 • by darca • início: <span id="startTime">—</span>
+</footer>
+
 <script>
+const STORAGE_KEY = 'contador_baia_v1';
+
 const state = {
   seen: new Set(),
   pending: '',
   pendingCount: 0,
   scanner: null,
   running: false,
+  facing: 'environment',
   wakeLock: null,
-  lastBeep: 0
+  startedAt: null
 };
 
 let audioCtx = null;
@@ -104,8 +118,6 @@ function beep(ok = true) {
     unlockAudio();
     if (audioCtx) {
       const now = audioCtx.currentTime;
-      const freq1 = ok ? 1500 : 500;
-      const freq2 = ok ? 1900 : 400;
       const playTone = (freq, start, dur, gainPeak) => {
         const o = audioCtx.createOscillator();
         const g = audioCtx.createGain();
@@ -119,15 +131,16 @@ function beep(ok = true) {
         o.start(start); o.stop(start + dur + 0.02);
       };
       if (ok) {
-        playTone(freq1, now, 0.16, 0.45);
-        playTone(freq2, now + 0.18, 0.18, 0.45);
+        playTone(1500, now, 0.16, 0.45);
+        playTone(1900, now + 0.18, 0.18, 0.45);
       } else {
-        playTone(freq1, now, 0.28, 0.4);
+        playTone(500, now, 0.28, 0.4);
       }
     }
     if (navigator.vibrate && ok) navigator.vibrate(80);
   } catch (e) {}
 }
+
 function speak(text) {
   try {
     if (!('speechSynthesis' in window)) return;
@@ -138,8 +151,42 @@ function speak(text) {
   } catch (e) {}
 }
 
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      seen: [...state.seen],
+      facing: state.facing,
+      startedAt: state.startedAt,
+      savedAt: Date.now()
+    }));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const p = JSON.parse(raw);
+    if (p && Array.isArray(p.seen)) {
+      state.seen = new Set(p.seen);
+      state.facing = p.facing === 'user' ? 'user' : 'environment';
+      state.startedAt = p.startedAt || Date.now();
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
 function updateCounter() {
   document.getElementById('counterValue').textContent = state.seen.size;
+  updateRefStatus();
+}
+
+function updateRefStatus() {
+  const el = document.getElementById('refStatus');
+  if (!el) return;
+  const cam = state.running ? (state.facing === 'environment' ? 'traseira' : 'frontal') : 'parada';
+  el.textContent = `${state.seen.size} pct • ${cam}`;
 }
 
 function flashStatus(msg, type = 'new') {
@@ -152,18 +199,19 @@ function flashStatus(msg, type = 'new') {
 function handleRead(code) {
   const clean = String(code || '').trim();
   if (!clean) return;
-  // buffer de 2 leituras consecutivas do mesmo código
-  if (clean !== state.pending) { state.pending = clean; state.pendingCount = 1; return; }
-  state.pendingCount++;
-  if (state.pendingCount < 2) return;
+  if (clean !== state.pending) { state.pending = clean; state.pendingCount = 1; }
+  else { state.pendingCount++; }
+  if (state.pendingCount < 1) return;
   state.pendingCount = 0;
   if (state.seen.has(clean)) {
     flashStatus('já contado', 'dup');
     return;
   }
   state.seen.add(clean);
+  if (!state.startedAt) state.startedAt = Date.now();
   beep(true);
   updateCounter();
+  saveState();
   flashStatus('novo +1', 'new');
   if (state.seen.size % 10 === 0) speak(String(state.seen.size));
 }
@@ -178,7 +226,7 @@ async function startCamera() {
   state.scanner = new Html5Qrcode('qrReaderBox');
   try {
     await state.scanner.start(
-      { facingMode: 'environment' },
+      { facingMode: state.facing },
       { fps: 20, qrbox: { width: 320, height: 240 } },
       (txt) => handleRead(txt),
       () => {}
@@ -187,10 +235,10 @@ async function startCamera() {
     document.getElementById('startBtn').classList.add('hidden');
     document.getElementById('stopBtn').classList.remove('hidden');
     box.style.minHeight = '240px';
+    updateRefStatus();
     requestWakeLock();
     if ('mediaDevices' in navigator && navigator.mediaDevices.getUserMedia) {
-      // foco contínuo quando suportado (ignora erro)
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing } })
         .then(stream => {
           const track = stream.getVideoTracks()[0];
           if (track && track.getCapabilities) {
@@ -203,7 +251,8 @@ async function startCamera() {
         }).catch(() => {});
     }
   } catch (e) {
-    box.textContent = 'Câmera negada ou indisponível.';
+    box.textContent = 'Erro: ' + (e && e.message ? e.message : String(e));
+    console.error('startCamera error:', e);
     state.scanner = null;
   }
 }
@@ -218,15 +267,23 @@ async function stopCamera() {
   document.getElementById('startBtn').classList.remove('hidden');
   document.getElementById('stopBtn').classList.add('hidden');
   document.getElementById('qrReaderBox').textContent = 'Câmera parada. Toque em "Ligar câmera" para continuar.';
+  updateRefStatus();
   releaseWakeLock();
 }
 
+async function toggleFacing() {
+  const wasRunning = state.running;
+  if (wasRunning) await stopCamera();
+  state.facing = state.facing === 'environment' ? 'user' : 'environment';
+  const btn = document.getElementById('facingBtn');
+  if (btn) btn.textContent = state.facing === 'environment' ? '🔄 Traseira' : '🔄 Frontal';
+  saveState();
+  if (wasRunning) await startCamera();
+  else { flashStatus(state.facing === 'environment' ? 'câmera traseira' : 'câmera frontal', 'new'); updateRefStatus(); }
+}
+
 async function requestWakeLock() {
-  try {
-    if ('wakeLock' in navigator) {
-      state.wakeLock = await navigator.wakeLock.request('screen');
-    }
-  } catch (e) {}
+  try { if ('wakeLock' in navigator) state.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
 }
 function releaseWakeLock() {
   try { if (state.wakeLock) { state.wakeLock.release(); state.wakeLock = null; } } catch (e) {}
@@ -260,9 +317,7 @@ function compareFiscal() {
 }
 
 function parseList(text) {
-  return new Set(
-    String(text || '').split(/\s+/).map(s => s.trim()).filter(Boolean)
-  );
+  return new Set(String(text || '').split(/\s+/).map(s => s.trim()).filter(Boolean));
 }
 
 function compareLists() {
@@ -275,12 +330,8 @@ function compareLists() {
   if (onlyApp.length === 0 && onlyFiscal.length === 0) {
     html = '<p style="color:#34d399; font-weight:700;">✅ Listas idênticas.</p>';
   } else {
-    if (onlyApp.length) {
-      html += `<p style="color:#fde68a; font-weight:700;">Só no app (${onlyApp.length}) — pacote que o fiscal não leu:</p><div>${onlyApp.map(c => '• ' + escapeHtml(c)).join('<br>')}</div>`;
-    }
-    if (onlyFiscal.length) {
-      html += `<p style="color:#fecaca; font-weight:700; margin-top:8px;">Só no fiscal (${onlyFiscal.length}) — pacote que a câmera não viu:</p><div>${onlyFiscal.map(c => '• ' + escapeHtml(c)).join('<br>')}</div>`;
-    }
+    if (onlyApp.length) html += `<p style="color:#fde68a; font-weight:700;">Só no app (${onlyApp.length}) — pacote que o fiscal não leu:</p><div>${onlyApp.map(c => '• ' + escapeHtml(c)).join('<br>')}</div>`;
+    if (onlyFiscal.length) html += `<p style="color:#fecaca; font-weight:700; margin-top:8px;">Só no fiscal (${onlyFiscal.length}) — pacote que a câmera não viu:</p><div>${onlyFiscal.map(c => '• ' + escapeHtml(c)).join('<br>')}</div>`;
   }
   out.innerHTML = html;
 }
@@ -296,7 +347,7 @@ function exportCodes() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `contagem_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.csv`;
+  a.download = `contagem_${state.seen.size}pct_${state.facing}_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -308,18 +359,32 @@ function resetAll() {
   state.seen.clear();
   state.pending = '';
   state.pendingCount = 0;
+  state.startedAt = null;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   updateCounter();
   document.getElementById('matchResult').classList.add('hidden');
   document.getElementById('diffWrap').classList.add('hidden');
   document.getElementById('fiscalInput').value = '';
   document.getElementById('fiscalListInput').value = '';
   document.getElementById('diffList').innerHTML = '';
+  document.getElementById('startTime').textContent = '—';
   flashStatus('contagem zerada', 'dup');
 }
 
 document.addEventListener('click', function once() { unlockAudio(); document.removeEventListener('click', once); }, { once: true });
 
-updateCounter();
+// Inicialização
+if (loadState()) {
+  updateCounter();
+  const btn = document.getElementById('facingBtn');
+  if (btn) btn.textContent = state.facing === 'environment' ? '🔄 Traseira' : '🔄 Frontal';
+  flashStatus('retomado', 'dup');
+} else {
+  updateCounter();
+}
+document.getElementById('startTime').textContent = state.startedAt
+  ? new Date(state.startedAt).toLocaleString('pt-BR')
+  : '—';
 </script>
 </body>
 </html>
