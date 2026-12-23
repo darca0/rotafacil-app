@@ -43,6 +43,11 @@
   .modal-panel { background: #fff; border-radius: 16px; max-width: 900px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
   .hidden { display: none !important; }
   #stopsList > div { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; cursor: pointer; }
+  .header-actions { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 360px; }
+  header .header-actions > * { justify-content: center; height: 38px; padding: 0; font-size: 18px; }
+  .map-action-btn { position: absolute; bottom: 48px; z-index: 1001; width: 128px; height: 40px; border: 0; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 10px rgba(15,23,42,0.35); cursor: pointer; }
+  /* os botões do mapa ficam presos ao mapa e não passam por cima das janelas */
+  #mapWrapper { isolation: isolate; }
   .footer-signature-darca { text-align: center; font-size: 11px; font-weight: 700; color: #64748b; padding: 10px; }
   body.map-fullscreen-active { overflow: hidden !important; }
   body.map-fullscreen-active header,
@@ -85,14 +90,14 @@
         <h1>RotaFácil SPX &amp; ML</h1>
         <p id="routeStatusSubtitle">Carregando...</p>
       </div>
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button onclick="resetDemoOrProgress()" class="btn btn-off">↺ Reset</button>
-        <button onclick="openScannerModal()" class="btn btn-off">📷 Bipar</button>
-        <button onclick="openBaseSeparationModal()" class="btn btn-off">🏷️ Etiquetas</button>
-        <label class="btn" style="background:#f59e0b;color:#0f172a;border-color:#d97706">📂 Planilha<input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)" /></label>
-        <button id="voiceBtn" onclick="toggleVoiceGuide()" class="btn btn-on">🔊 Voz</button>
-        <button onclick="exportDaySummary()" class="btn btn-off">📤 Resumo</button>
-        <button onclick="lockAppSession()" class="btn btn-off">🔒</button>
+      <div class="header-actions">
+        <button onclick="resetDemoOrProgress()" class="btn btn-off" title="Reset" aria-label="Reset">↺</button>
+        <button onclick="openScannerModal()" class="btn btn-off" title="Bipar" aria-label="Bipar">📷</button>
+        <button onclick="openBaseSeparationModal()" class="btn btn-off" title="Etiquetas" aria-label="Etiquetas">🏷️</button>
+        <label class="btn" style="background:#f59e0b;color:#0f172a;border-color:#d97706" title="Planilha" aria-label="Planilha">📂<input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)" /></label>
+        <button id="voiceBtn" onclick="toggleVoiceGuide()" class="btn btn-on" title="Voz" aria-label="Voz">🔊</button>
+        <button onclick="exportDaySummary()" class="btn btn-off" title="Resumo do dia" aria-label="Resumo do dia">📤</button>
+        <button onclick="lockAppSession()" class="btn btn-off" title="Bloquear" aria-label="Bloquear">🔒</button>
       </div>
     </div>
   </header>
@@ -110,8 +115,8 @@
           <button type="button" onclick="centerMapOnActiveStop()" class="text-[11px] font-extrabold text-blue-600 px-2 py-1 rounded bg-blue-50 border border-blue-100">Centralizar</button>
         </div>
       </div>
-      <button type="button" id="btnDeliverOnMap" onclick="deliverActiveStop()" class="absolute bottom-12 right-2 z-[1001] bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-3 py-2 rounded-lg shadow-lg border border-emerald-700">✅ Entregue</button>
-      <button type="button" onclick="markStopFailed(getActiveStop()?.id)" class="absolute bottom-12 left-2 z-[1001] bg-rose-600 text-white text-xs font-extrabold px-3 py-2 rounded-lg shadow-lg border border-rose-700">✖ Não entregue</button>
+      <button type="button" id="btnDeliverOnMap" onclick="deliverActiveStop()" class="map-action-btn" style="right:8px;background:#059669">✅ Entregue</button>
+      <button type="button" onclick="markStopFailed(getActiveStop()?.id)" class="map-action-btn" style="left:8px;background:#e11d48">✖ Não entregue</button>
     </div>
   </section>
 
@@ -178,7 +183,7 @@
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-1.5">
             <label class="block text-xs font-extrabold text-amber-900">🎯 Caça Pacotes — Parada</label>
             <div class="flex gap-1.5">
-              <input id="huntOrderInput" type="number" placeholder="Nº parada (ex: 8)" class="flex-1 px-2.5 py-1.5 rounded border text-xs font-mono font-bold" />
+              <input id="huntOrderInput" type="number" placeholder="Nº parada (ex: 8)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded border text-xs font-mono font-bold" />
               <button onclick="startHunt()" class="btn" style="background:#f59e0b;color:#0f172a;border-color:#d97706">🎯 Procurar</button>
               <button onclick="stopHunt()" class="btn btn-off">✕</button>
             </div>
@@ -331,7 +336,7 @@ function toggleVoiceGuide() {
   unlockAudio();
   appState.voiceEnabled = !appState.voiceEnabled;
   const b = document.getElementById('voiceBtn');
-  if (b) { b.textContent = appState.voiceEnabled ? '🔊 Voz' : '🔇 Mudo'; b.className = 'btn ' + (appState.voiceEnabled ? 'btn-on' : 'btn-off'); }
+  if (b) { b.textContent = appState.voiceEnabled ? '🔊' : '🔇'; b.className = 'btn ' + (appState.voiceEnabled ? 'btn-on' : 'btn-off'); }
   if (appState.voiceEnabled) { const a = getActiveStop(); if (a) speakStopDetails(a); }
   else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
