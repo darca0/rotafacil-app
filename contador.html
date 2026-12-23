@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="theme-color" content="#0f172a" />
 <title>Contador de Pacotes — Báia</title>
+<link rel="icon" type="image/png" href="./icone.png" />
+<link rel="apple-touch-icon" href="./icone.png" />
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; }
   header { background: #020617; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #1e293b; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 15px; font-weight: 800; }
-  header .ver { font-size: 10px; font-weight: 600; color: #64748b; margin-left: 6px; }
+  header h1 { margin: 0; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  header h1 img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+  header .ver { font-size: 10px; font-weight: 600; color: #64748b; margin-left: 4px; }
   header .right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   header button { background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
   #refStatus { font-size: 10px; color: #94a3b8; font-family: monospace; }
@@ -45,7 +48,7 @@
 <body>
 
 <header>
-  <h1>📦 Contador — Báia <span class="ver">v1.1 • by darca</span></h1>
+  <h1><img src="./icone.png" alt="Contador" /> Contador — Báia <span class="ver">v1.2 • by darca</span></h1>
   <div class="right">
     <span id="refStatus">—</span>
     <button onclick="toggleFacing()" id="facingBtn" title="Trocar câmera">🔄 Traseira</button>
@@ -88,7 +91,7 @@
 </main>
 
 <footer>
-  Contador Báia • v1.1 • by darca • início: <span id="startTime">—</span>
+  Contador Báia • v1.2 • by darca • início: <span id="startTime">—</span>
 </footer>
 
 <script>
@@ -216,6 +219,33 @@ function handleRead(code) {
   if (state.seen.size % 10 === 0) speak(String(state.seen.size));
 }
 
+async function applyZoomIfSupported() {
+  try {
+    const video = document.querySelector('#qrReaderBox video');
+    if (!video || !video.srcObject) return;
+    const track = video.srcObject.getVideoTracks()[0];
+    if (!track || !track.getCapabilities) return;
+    const caps = track.getCapabilities();
+    if (caps.zoom) {
+      const z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 2.0));
+      await track.applyConstraints({ advanced: [{ zoom: z }] });
+    }
+  } catch (e) {}
+}
+
+async function applyContinuousFocus() {
+  try {
+    const video = document.querySelector('#qrReaderBox video');
+    if (!video || !video.srcObject) return;
+    const track = video.srcObject.getVideoTracks()[0];
+    if (!track || !track.getCapabilities) return;
+    const caps = track.getCapabilities();
+    if (caps.focusMode && caps.focusMode.includes('continuous')) {
+      await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+    }
+  } catch (e) {}
+}
+
 async function startCamera() {
   unlockAudio();
   const box = document.getElementById('qrReaderBox');
@@ -224,58 +254,49 @@ async function startCamera() {
   if (!navigator.mediaDevices) { box.textContent = 'Câmera indisponível (precisa HTTPS).'; return; }
   box.textContent = '';
   state.scanner = new Html5Qrcode('qrReaderBox');
-  try {
-       await state.scanner.start(async function applyZoom() {
-  try {
-    const video = document.querySelector('#qrReaderBox video');
-    if (!video || !video.srcObject) return;
-    const track = video.srcObject.getVideoTracks()[0];
-    if (!track || !track.getCapabilities) return;
-    const caps = track.getCapabilities();
-    if (caps.zoom) {
-      const z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 2.0)); // zoom 2x
-      await track.applyConstraints({ advanced: [{ zoom: z }] });
+  const config = {
+    fps: 20,
+    qrbox: { width: 400, height: 300 },
+    videoConstraints: {
+      facingMode: state.facing,
+      width: { ideal: 1920 },
+      height: { ideal: 1080 }
     }
-  } catch (e) {}
-}
+  };
+  try {
+    await state.scanner.start(
       { facingMode: state.facing },
-      {
-        fps: 20,
-        qrbox: { width: 400, height: 300 },
-        videoConstraints: {
-          facingMode: state.facing,
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-          advanced: [{ focusMode: 'continuous' }]
-        }
-      },
+      config,
       (txt) => handleRead(txt),
       () => {}
     );
-    state.running = true;
-    document.getElementById('startBtn').classList.add('hidden');
-    document.getElementById('stopBtn').classList.remove('hidden');
-    box.style.minHeight = '240px';
-    updateRefStatus();
-    requestWakeLock();
-    if ('mediaDevices' in navigator && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing } })
-        .then(stream => {
-          const track = stream.getVideoTracks()[0];
-          if (track && track.getCapabilities) {
-            const caps = track.getCapabilities();
-            if (caps.focusMode && caps.focusMode.includes('continuous')) {
-              track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
-            }
-          }
-          stream.getTracks().forEach(t => t.stop());
-        }).catch(() => {});
+  } catch (e1) {
+    console.warn('startCamera primeira tentativa falhou, tentando fallback', e1);
+    try {
+      state.scanner = new Html5Qrcode('qrReaderBox');
+      await state.scanner.start(
+        { facingMode: state.facing },
+        { fps: 15, qrbox: { width: 300, height: 220 } },
+        (txt) => handleRead(txt),
+        () => {}
+      );
+    } catch (e2) {
+      box.textContent = 'Erro: ' + (e2 && e2.message ? e2.message : String(e2));
+      console.error('startCamera error:', e2);
+      state.scanner = null;
+      return;
     }
-  } catch (e) {
-    box.textContent = 'Erro: ' + (e && e.message ? e.message : String(e));
-    console.error('startCamera error:', e);
-    state.scanner = null;
   }
+  state.running = true;
+  document.getElementById('startBtn').classList.add('hidden');
+  document.getElementById('stopBtn').classList.remove('hidden');
+  box.style.minHeight = '240px';
+  updateRefStatus();
+  requestWakeLock();
+  setTimeout(() => {
+    applyContinuousFocus();
+    applyZoomIfSupported();
+  }, 500);
 }
 
 async function stopCamera() {
@@ -394,7 +415,6 @@ function resetAll() {
 
 document.addEventListener('click', function once() { unlockAudio(); document.removeEventListener('click', once); }, { once: true });
 
-// Inicialização
 if (loadState()) {
   updateCounter();
   const btn = document.getElementById('facingBtn');
