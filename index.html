@@ -43,7 +43,7 @@
   .modal-panel { background: #fff; border-radius: 16px; max-width: 900px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
   .hidden { display: none !important; }
   #stopsList > div { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; cursor: pointer; }
-  .header-actions { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 360px; }
+  .header-actions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 360px; }
   header .header-actions > * { justify-content: center; height: 38px; padding: 0; font-size: 18px; }
   .map-action-btn { position: absolute; bottom: 48px; z-index: 1001; width: 52px; height: 52px; border: 2.5px solid #fff; border-radius: 9999px; color: #fff; font-size: 18px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 10px rgba(15,23,42,0.35); cursor: pointer; }
   /* os botões do mapa ficam presos ao mapa e não passam por cima das janelas */
@@ -51,6 +51,8 @@
   .nb-chip { flex: 0 0 auto; white-space: nowrap; padding: 4px 10px; border: 0; border-radius: 9999px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
   .list-btn { width: 36px; height: 30px; border: 0; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
   .fail-option { padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f1f5f9; color: #0f172a; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .undo-toast { position: fixed; left: 12px; right: 12px; bottom: 16px; z-index: 100002; max-width: 420px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: #0f172a; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 6px 16px rgba(2,6,23,0.4); }
+  .undo-toast button { border: 0; border-radius: 8px; padding: 8px 14px; background: #f59e0b; color: #0f172a; font-weight: 800; cursor: pointer; }
   .footer-signature-darca { text-align: center; font-size: 11px; font-weight: 700; color: #64748b; padding: 10px; }
   body.map-fullscreen-active { overflow: hidden !important; }
   body.map-fullscreen-active header,
@@ -94,7 +96,6 @@
         <p id="routeStatusSubtitle">Carregando...</p>
       </div>
       <div class="header-actions">
-        <button onclick="resetDemoOrProgress()" class="btn btn-off" title="Reset" aria-label="Reset">↺</button>
         <button onclick="openScannerModal()" class="btn btn-off" title="Bipar" aria-label="Bipar">📷</button>
         <button onclick="openBaseSeparationModal()" class="btn btn-off" title="Etiquetas" aria-label="Etiquetas">🏷️</button>
         <label class="btn" style="background:#f59e0b;color:#0f172a;border-color:#d97706" title="Planilha" aria-label="Planilha">📂<input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)" /></label>
@@ -134,7 +135,7 @@
         <button id="gpsBtn" onclick="toggleGpsTracking()" class="cmd-btn"><span>📍</span><span>GPS</span></button>
         <button onclick="skipActiveStop()" class="cmd-btn"><span>⏭️</span><span>Pular</span></button>
         <button onclick="reorderPendingFromCurrentLocation()" class="cmd-btn"><span>🧭</span><span>Reordenar</span></button>
-        <button onclick="openBaseConfigModal()" class="cmd-btn"><span>⚙️</span><span>Base</span></button>
+        <button onclick="openBaseConfigModal()" class="cmd-btn"><span>⚙️</span><span>Ajustes</span></button>
       </div>
       <div id="neighborhoodFilterBar" class="flex gap-1.5 overflow-x-auto pb-1"></div>
     </div>
@@ -158,6 +159,8 @@
   </main>
   <footer class="footer-signature-darca">by darca</footer>
 </div>
+
+<div id="undoToast" class="undo-toast hidden"><span id="undoText"></span><button type="button" onclick="runUndo()">Desfazer</button></div>
 
 <!-- MODAL NÃO ENTREGUE -->
 <div id="failModal" class="modal-bg hidden" style="z-index:100001">
@@ -228,9 +231,9 @@
 
 <!-- MODAL BASE -->
 <div id="baseConfigModal" class="modal-bg hidden">
-  <div class="modal-panel" style="max-width:460px">
+  <div class="modal-panel" style="max-width:460px;overflow-y:auto">
     <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center">
-      <h3 class="font-extrabold text-base">⚙️ Configurar Base</h3>
+      <h3 class="font-extrabold text-base">⚙️ Ajustes</h3>
       <button onclick="closeBaseConfigModal()" class="bg-slate-800 text-white px-3 py-1 rounded text-xs font-bold">✕</button>
     </div>
     <div class="p-4 space-y-3 text-xs">
@@ -241,6 +244,18 @@
         <button onclick="clearSavedBase()" class="btn btn-off">Limpar</button>
       </div>
       <div id="baseStatusSummary" class="p-2.5 rounded bg-slate-100 font-semibold"></div>
+      <p class="font-extrabold pt-2 border-t">Cópia de segurança</p>
+      <p class="text-slate-500">O arquivo contém endereços e nomes de clientes: guarde com cuidado. Restaurar substitui a rota atual.</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="saveBackup()" class="fail-option flex-1">💾 Salvar cópia</button>
+        <label class="fail-option flex-1 text-center">📥 Restaurar<input type="file" accept=".json" class="hidden" onchange="restoreBackup(event)" /></label>
+      </div>
+      <p class="font-extrabold pt-2 border-t">Zerar rota</p>
+      <div class="flex gap-2">
+        <input id="resetPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" class="flex-1 min-w-0 px-3 py-2 rounded border" />
+        <button type="button" onclick="resetDemoOrProgress()" class="fail-option" style="color:#b91c1c">↺ Zerar</button>
+      </div>
+      <p id="settingsMsg" class="font-bold text-rose-700"></p>
     </div>
   </div>
 </div>
@@ -379,6 +394,7 @@ async function hashPin(pin) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rotafacil:' + pin));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
+function authError(msg) { document.getElementById('authHint').textContent = msg; }
 function setupAuthForm() {
   const first = !localStorage.getItem(PIN_KEY);
   document.getElementById('authHint').textContent = first ? 'Primeiro acesso: crie um PIN.' : 'Digite seu PIN.';
@@ -388,11 +404,11 @@ window.handleAuthLogin = async function(e) {
   if (e) e.preventDefault();
   const input = document.getElementById('authPassInput'), confirmInput = document.getElementById('authConfirmInput');
   const pin = input.value.trim(), saved = localStorage.getItem(PIN_KEY);
-  if (!/^\d{4,}$/.test(pin)) return alert('O PIN precisa ter pelo menos 4 números.');
+  if (!/^\d{4,}$/.test(pin)) return authError('O PIN precisa ter pelo menos 4 números.');
   if (!saved) {
-    if (pin !== confirmInput.value.trim()) return alert('Os PINs não conferem.');
+    if (pin !== confirmInput.value.trim()) return authError('Os PINs não conferem.');
     localStorage.setItem(PIN_KEY, await hashPin(pin));
-  } else if (await hashPin(pin) !== saved) return alert('PIN incorreto.');
+  } else if (await hashPin(pin) !== saved) return authError('PIN incorreto.');
   input.value = ''; confirmInput.value = '';
   try { localStorage.setItem(AUTH_SESSION_KEY, '1'); } catch (err) {}
   unlockAppInterface();
@@ -904,6 +920,15 @@ function loadAppState() {
 // ENTREGAS / UI
 // ==========================================
 function getActiveStop() { return appState.stops.find(s => s.id === appState.activeStopId) || appState.stops[0] || null; }
+let undoAction = null, undoTimer = null;
+function offerUndo(text, action) {
+  clearTimeout(undoTimer); undoAction = action;
+  document.getElementById('undoText').textContent = text;
+  document.getElementById('undoToast').classList.remove('hidden');
+  undoTimer = setTimeout(hideUndo, 5000);
+}
+function hideUndo() { undoAction = null; document.getElementById('undoToast').classList.add('hidden'); }
+function runUndo() { const action = undoAction; hideUndo(); if (action) action(); }
 function markStopDelivered(id) {
   const s = appState.stops.find(st => st.id === id); if (!s) return;
   if (!appState.deliveredStopIds.includes(id)) appState.deliveredStopIds.push(id);
@@ -912,6 +937,7 @@ function markStopDelivered(id) {
   const np = appState.stops.find(st => !appState.deliveredStopIds.includes(st.id));
   if (np) appState.activeStopId = np.id;
   playScanBeep(true); saveAppState(); renderAll(false); refreshActiveTrail(null, true);
+  offerUndo(`Parada ${s.stopNumber}: entregue`, () => unmarkStopDelivered(id));
   if (np) speakStopDetails(np);
 }
 function unmarkStopDelivered(id) {
@@ -942,6 +968,7 @@ function confirmStopFailed(reason) {
   const np = appState.stops.find(st => !appState.deliveredStopIds.includes(st.id));
   if (np) appState.activeStopId = np.id;
   saveAppState(); renderAll(false); refreshActiveTrail();
+  offerUndo('Marcada como não entregue', () => unmarkStopDelivered(id));
   if (np) speakStopDetails(np);
 }
 function whatsappUrl(s) {
@@ -963,6 +990,11 @@ function exportDaySummary() {
   const d = new Date(), pad = n => String(n).padStart(2, '0');
   XLSX.writeFile(wb, `resumo-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.xlsx`);
 }
+function setExtraDone(uid, done) {
+  if (done) appState.checkedPackages[uid] = true; else delete appState.checkedPackages[uid];
+  saveAppState(); renderStopsList(); renderMapMarkers(false);
+}
+function markExtraDone(uid) { setExtraDone(uid, true); offerUndo('Avulso entregue', () => setExtraDone(uid, false)); }
 function deliverActiveStop() {
   const s = getActiveStop(); if (!s) return;
   if (appState.deliveredStopIds.includes(s.id)) unmarkStopDelivered(s.id);
@@ -973,7 +1005,14 @@ function renderAll(updateMap = true) {
   // Sempre redesenha os pinos; updateMap só decide se o mapa recentraliza.
   renderMapMarkers(updateMap);
 }
+function updateDistanceBadge() {
+  const badge = document.getElementById('gpsDistanceBadge'), here = appState.userLocation, stop = getActiveStop();
+  const d = appState.gpsWatching && here && stop && !appState.deliveredStopIds.includes(stop.id) ? haversineMeters(here.lat, here.lng, stop.lat, stop.lng) : null;
+  badge.classList.toggle('hidden', d === null);
+  if (d !== null) badge.textContent = `📍 ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'} em linha reta`;
+}
 function updateMetrics() {
+  updateDistanceBadge();
   const failed = Object.keys(appState.failedStops).length;
   const d = appState.deliveredStopIds.length, t = appState.stops.length;
   document.getElementById('traveledDistanceText').textContent = `${(appState.traveledMeters / 1000).toFixed(2)} km`;
@@ -1041,7 +1080,7 @@ function renderStopsList() {
         <div class="flex gap-1 shrink-0">
           <a href="${nav.maps}" target="_blank" class="btn" style="padding:2px 6px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd">🗺️</a>
           <a href="${nav.waze}" target="_blank" class="btn" style="padding:2px 6px;font-size:10px;background:#dcfce7;color:#166534;border-color:#bbf7d0">🚗</a>
-          ${!isDel ? `<button onclick="appState.checkedPackages['${p.uid}']=true;saveAppState();renderStopsList();renderMapMarkers(false)" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">OK</button>` : `<span class="text-[10px] font-bold text-emerald-700">OK</span>`}
+          ${!isDel ? `<button onclick="markExtraDone('${p.uid}')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">OK</button>` : `<span class="text-[10px] font-bold text-emerald-700">OK</span>`}
         </div>
       </div>`;
     }).join('');
@@ -1180,20 +1219,32 @@ function trackDistance(pos) {
   lastFix = { lat, lng, at: pos.timestamp };
   if (seconds > 0 && d / seconds < 45) { appState.traveledMeters += d; saveAppState(); updateMetrics(); }
 }
+let wakeLock = null;
+async function keepScreenOn() {
+  if (!appState.gpsWatching || !navigator.wakeLock || document.visibilityState !== 'visible' || (wakeLock && !wakeLock.released)) return;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    if (!appState.gpsWatching) wakeLock.release(); // GPS desligado enquanto pedia
+  } catch (e) { console.warn('Tela:', e.message); }
+}
+document.addEventListener('visibilitychange', keepScreenOn);
 function toggleGpsTracking() {
   unlockAudio();
   const b = document.getElementById('gpsBtn');
   if (appState.gpsWatching) {
     if (appState.gpsWatchId !== null) navigator.geolocation.clearWatch(appState.gpsWatchId);
     appState.gpsWatching = false; appState.gpsWatchId = null; lastFix = null;
+    if (wakeLock) wakeLock.release().catch(() => {});
+    updateDistanceBadge();
     if (b) b.className = 'cmd-btn';
     showBanner('GPS pausado.', 'info'); return;
   }
   if (!navigator.geolocation) return showBanner('Sem geolocalização.', 'error');
   appState.gpsWatching = true;
+  keepScreenOn();
   if (b) b.className = 'cmd-btn is-on';
   appState.gpsWatchId = navigator.geolocation.watchPosition(
-    pos => { trackDistance(pos); appState.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude }; renderMapMarkers(false); refreshTrailFromGps(); },
+    pos => { trackDistance(pos); appState.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude }; renderMapMarkers(false); updateDistanceBadge(); refreshTrailFromGps(); },
     err => showBanner(`GPS: ${err.message}`, 'warning'),
     { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
   );
@@ -1214,7 +1265,31 @@ function useCurrentGpsAsBase() {
   else showBanner('Ligue o GPS primeiro.', 'warning');
 }
 function clearSavedBase() { appState.baseLocation = null; saveAppState(); renderAll(false); closeBaseConfigModal(); showBanner('Base removida.', 'info'); }
-function resetDemoOrProgress() { if (confirm('Zerar progresso e memória?')) { localStorage.clear(); location.reload(); } }
+async function resetDemoOrProgress() {
+  const input = document.getElementById('resetPinInput'), msg = document.getElementById('settingsMsg');
+  if (await hashPin(input.value.trim()) !== localStorage.getItem(PIN_KEY)) { msg.textContent = 'PIN incorreto. Nada foi apagado.'; return; }
+  localStorage.removeItem(APP_STATE_STORAGE_KEY); // o PIN é mantido
+  location.reload();
+}
+function saveBackup() {
+  if (!appState.stops.length) return document.getElementById('settingsMsg').textContent = 'Não há rota para salvar.';
+  saveAppState();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([localStorage.getItem(APP_STATE_STORAGE_KEY)], { type: 'application/json' }));
+  a.download = `rotafacil-copia-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function restoreBackup(e) {
+  const file = e.target.files?.[0]; if (!file) return;
+  try {
+    const text = await file.text(), data = JSON.parse(text);
+    if (!data.stops?.length || !data.stops.every(st => st.id && Array.isArray(st.packages))) throw new Error('formato');
+    localStorage.setItem(APP_STATE_STORAGE_KEY, text);
+    location.reload();
+  } catch (err) { document.getElementById('settingsMsg').textContent = 'Arquivo inválido. A rota atual foi mantida.'; }
+  finally { e.target.value = ''; }
+}
 
 // ==========================================
 // ETIQUETAS A4 (3x7 e 2x7)
