@@ -45,9 +45,12 @@
   #stopsList > div { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; cursor: pointer; }
   .header-actions { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 360px; }
   header .header-actions > * { justify-content: center; height: 38px; padding: 0; font-size: 18px; }
-  .map-action-btn { position: absolute; bottom: 48px; z-index: 1001; width: 128px; height: 40px; border: 0; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 10px rgba(15,23,42,0.35); cursor: pointer; }
+  .map-action-btn { position: absolute; bottom: 48px; z-index: 1001; width: 52px; height: 52px; border: 2.5px solid #fff; border-radius: 9999px; color: #fff; font-size: 18px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 10px rgba(15,23,42,0.35); cursor: pointer; }
   /* os botões do mapa ficam presos ao mapa e não passam por cima das janelas */
   #mapWrapper { isolation: isolate; }
+  .nb-chip { flex: 0 0 auto; white-space: nowrap; padding: 4px 10px; border: 0; border-radius: 9999px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .list-btn { width: 36px; height: 30px; border: 0; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .fail-option { padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f1f5f9; color: #0f172a; font-size: 14px; font-weight: 700; cursor: pointer; }
   .footer-signature-darca { text-align: center; font-size: 11px; font-weight: 700; color: #64748b; padding: 10px; }
   body.map-fullscreen-active { overflow: hidden !important; }
   body.map-fullscreen-active header,
@@ -115,8 +118,8 @@
           <button type="button" onclick="centerMapOnActiveStop()" class="text-[11px] font-extrabold text-blue-600 px-2 py-1 rounded bg-blue-50 border border-blue-100">Centralizar</button>
         </div>
       </div>
-      <button type="button" id="btnDeliverOnMap" onclick="deliverActiveStop()" class="map-action-btn" style="right:8px;background:#059669">✅ Entregue</button>
-      <button type="button" onclick="markStopFailed(getActiveStop()?.id)" class="map-action-btn" style="left:8px;background:#e11d48">✖ Não entregue</button>
+      <button type="button" id="btnDeliverOnMap" onclick="deliverActiveStop()" class="map-action-btn" style="right:8px;background:#059669" title="Entregue" aria-label="Entregue">OK</button>
+      <button type="button" onclick="markStopFailed(getActiveStop()?.id)" class="map-action-btn" style="left:8px;background:#e11d48" title="Não entregue" aria-label="Não entregue">✕</button>
     </div>
   </section>
 
@@ -154,6 +157,18 @@
     </section>
   </main>
   <footer class="footer-signature-darca">by darca</footer>
+</div>
+
+<!-- MODAL NÃO ENTREGUE -->
+<div id="failModal" class="modal-bg hidden" style="z-index:100001">
+  <div class="modal-panel" style="max-width:360px;padding:16px;gap:8px">
+    <h3 class="font-extrabold text-base">✕ Não entregue</h3>
+    <p id="failAddress" class="text-xs text-slate-600"></p>
+    <div id="failReasons" style="display:flex;flex-direction:column;gap:8px"></div>
+    <input id="failOtherInput" type="text" placeholder="Outro motivo" class="w-full px-3 py-2 border rounded text-sm" />
+    <button type="button" class="fail-option" onclick="confirmStopFailed(document.getElementById('failOtherInput').value)">Salvar outro motivo</button>
+    <button type="button" class="fail-option" style="background:#fff" onclick="closeFailModal()">Cancelar</button>
+  </div>
 </div>
 
 <!-- MODAL SCANNER -->
@@ -268,7 +283,10 @@ const NEIGHBORHOOD_PALETTE = [
   { name: 'Roxo', hex: '#7c3aed', bg: '#ede9fe', text: '#4c1d95', border: '#8b5cf6' },
   { name: 'Rosa', hex: '#db2777', bg: '#fce7f3', text: '#831843', border: '#ec4899' },
   { name: 'Ciano', hex: '#0891b2', bg: '#cffafe', text: '#164e63', border: '#06b6d4' },
-  { name: 'Laranja', hex: '#ea580c', bg: '#ffedd5', text: '#7c2d12', border: '#f97316' }
+  { name: 'Laranja', hex: '#ea580c', bg: '#ffedd5', text: '#7c2d12', border: '#f97316' },
+  { name: 'Vermelho', hex: '#dc2626' }, { name: 'Lima', hex: '#4d7c0f' }, { name: 'Índigo', hex: '#4338ca' },
+  { name: 'Marrom', hex: '#854d0e' }, { name: 'Petróleo', hex: '#0f766e' }, { name: 'Vinho', hex: '#9f1239' },
+  { name: 'Grafite', hex: '#475569' }
 ];
 
 const NEIGHBORHOOD_ALIASES = {
@@ -396,11 +414,36 @@ function lockAppSession() {
 // ==========================================
 function escapeHtml(v) { return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function normalizeText(s) { return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' '); }
+// "Jardim São Francisco" e "Loteamento São Francisco" viram "São Francisco".
+// O prefixo fica quando vem seguido de da/das/de/do/dos (ex.: Parque das Nações).
+const NB_PREFIX = /^(loteamento|lot\.|jardim|jd\.?|parque|pq\.?|residencial|res\.|conjunto|bairro)(\s+|(?<=\.))(?!d[aeo]s?\s)/i;
+const titleCase = s => s.toLowerCase().split(' ').map((w, i) => i && /^(da|das|de|do|dos|e)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 function normalizeNeighborhood(nb) {
-  let s = normalizeText(nb || 'Sem Bairro');
-  s = s.replace(/\s+(i{1,3}|iv|v|vi{0,3}|\d+)$/i,'').trim();
-  s = NEIGHBORHOOD_ALIASES[s] || s;
-  return s.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  let s = String(nb || '').normalize('NFC').replace(/\s+/g, ' ').trim() || 'Sem Bairro';
+  s = s.replace(/\s+(i{1,3}|iv|v|vi{1,3}|\d+)$/i, '').trim();
+  const full = normalizeText(s);
+  if (NEIGHBORHOOD_ALIASES[full]) return titleCase(NEIGHBORHOOD_ALIASES[full]);
+  s = s.replace(NB_PREFIX, '').trim();
+  const key = normalizeText(s);
+  if (/^santa rita( (das? )?garcas)?$/.test(key)) return 'Santa Rita';
+  return titleCase(NEIGHBORHOOD_ALIASES[key] || s);
+}
+// Unifica a grafia (preferindo a acentuada) e dá uma cor a cada bairro
+function applyNeighborhoods() {
+  const items = [...appState.stops, ...appState.extraPackages];
+  const names = new Map();
+  items.forEach(it => {
+    it.neighborhood = normalizeNeighborhood(it.neighborhood);
+    const key = normalizeText(it.neighborhood), best = names.get(key);
+    const accents = v => (v.normalize('NFD').match(/[\u0300-\u036f]/g) || []).length;
+    if (!best || accents(it.neighborhood) > accents(best)) names.set(key, it.neighborhood);
+  });
+  const keys = Array.from(names.keys()).sort();
+  items.forEach(it => {
+    const key = normalizeText(it.neighborhood);
+    it.neighborhood = names.get(key);
+    it.color = NEIGHBORHOOD_PALETTE[keys.indexOf(key) % NEIGHBORHOOD_PALETTE.length];
+  });
 }
 function baseAddressKey(address, neighborhood) {
   const addr = normalizeText(address || '');
@@ -545,6 +588,7 @@ function applyParsedRowsToApp(rows) {
   appState.failedStops = {}; appState.boxesLocked = false; appState.traveledMeters = 0;
   appState.selectedNeighborhood = 'ALL'; appState.lastScannedStopId = null; stopHunt();
   appState.stops = buildStopsFromPackages(appState.rawPackages);
+  applyNeighborhoods();
   appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
 
   saveAppState(); renderAll(true); refreshActiveTrail(null, true);
@@ -876,13 +920,25 @@ function unmarkStopDelivered(id) {
   appState.activeStopId = id; saveAppState(); renderAll(false); refreshActiveTrail();
 }
 const FAIL_REASONS = ['Destinatário ausente', 'Endereço não localizado', 'Recusado', 'Local sem acesso'];
+// Janela própria no lugar do prompt(), que alguns celulares bloqueiam
+let failingStopId = null;
 function markStopFailed(id) {
-  const s = appState.stops.find(st => st.id === id);
-  if (!s || appState.deliveredStopIds.includes(id)) return;
-  const answer = prompt(`Não entregue: ${s.address}\n\n${FAIL_REASONS.map((r, i) => `${i + 1} - ${r}`).join('\n')}\n\nDigite o número ou escreva o motivo:`);
-  if (!answer || !answer.trim()) return;
+  const stop = appState.stops.find(st => st.id === id);
+  if (!stop || appState.deliveredStopIds.includes(id)) return;
+  failingStopId = id;
+  document.getElementById('failAddress').textContent = stop.address;
+  document.getElementById('failOtherInput').value = '';
+  document.getElementById('failReasons').innerHTML = FAIL_REASONS.map((r, i) => `<button type="button" class="fail-option" onclick="confirmStopFailed(FAIL_REASONS[${i}])">${r}</button>`).join('');
+  document.getElementById('failModal').classList.remove('hidden');
+}
+function closeFailModal() { failingStopId = null; document.getElementById('failModal').classList.add('hidden'); }
+function confirmStopFailed(reason) {
+  const id = failingStopId, text = String(reason || '').trim();
+  if (!id) return;
+  if (!text) return document.getElementById('failOtherInput').focus();
+  closeFailModal();
   appState.deliveredStopIds.push(id); // sai da rota como as entregues
-  appState.failedStops[id] = { reason: FAIL_REASONS[Number(answer) - 1] || answer.trim(), at: Date.now() };
+  appState.failedStops[id] = { reason: text, at: Date.now() };
   const np = appState.stops.find(st => !appState.deliveredStopIds.includes(st.id));
   if (np) appState.activeStopId = np.id;
   saveAppState(); renderAll(false); refreshActiveTrail();
@@ -932,8 +988,13 @@ function renderFilterBar() {
   const bar = document.getElementById('neighborhoodFilterBar'); if (!bar) return;
   const counts = new Map();
   appState.stops.forEach(s => counts.set(s.neighborhood, (counts.get(s.neighborhood)||0)+1));
-  bar.innerHTML = `<button onclick="appState.selectedNeighborhood='ALL';renderAll(true)" class="px-2 py-0.5 rounded-full text-xs font-bold ${appState.selectedNeighborhood==='ALL'?'bg-white text-slate-900':'bg-slate-800 text-slate-300'}">Todos (${appState.stops.length})</button>` +
-    Array.from(counts.keys()).map(nb => `<button data-nb="${escapeHtml(nb)}" onclick="appState.selectedNeighborhood=this.dataset.nb;renderAll(true)" class="px-2 py-0.5 rounded-full text-xs font-bold ${appState.selectedNeighborhood===nb?'bg-white text-slate-900':'bg-slate-800 text-slate-300'}">${escapeHtml(nb)} (${counts.get(nb)})</button>`).join('');
+  const chip = (value, label, color) => {
+    const on = appState.selectedNeighborhood === value;
+    return `<button data-nb="${escapeHtml(value)}" onclick="appState.selectedNeighborhood=this.dataset.nb;renderAll(true)" class="nb-chip" style="background:${color};${on ? 'box-shadow:inset 0 0 0 2px #fff;' : ''}">${escapeHtml(label)}</button>`;
+  };
+  const colors = new Map(appState.stops.map(s => [s.neighborhood, s.color.hex]));
+  bar.innerHTML = chip('ALL', `Todos (${appState.stops.length})`, '#334155') +
+    Array.from(counts.keys()).map(nb => chip(nb, `${nb} (${counts.get(nb)})`, colors.get(nb))).join('');
 }
 function renderStopsList() {
   const list = document.getElementById('stopsList'); if (!list) return;
@@ -949,9 +1010,9 @@ function renderStopsList() {
       <div class="flex gap-2.5 min-w-0">
         <span class="w-7 h-7 rounded-lg text-white font-extrabold text-xs flex items-center justify-center shrink-0" style="background:${isBulk ? '#7c3aed' : s.color.hex};">${isBulk ? '🏢' : s.stopNumber}</span>
         <div class="min-w-0">
-          <p class="text-xs font-extrabold truncate">${escapeHtml(s.address)}</p>
+          <p class="text-xs font-extrabold break-words">${escapeHtml(s.address)}</p>
           <div class="flex gap-1.5 items-center mt-0.5 flex-wrap">
-            <span class="text-[11px] text-slate-500">${escapeHtml(s.neighborhood)}</span>
+            <span class="text-[11px] font-bold" style="color:${s.color.hex}">${escapeHtml(s.neighborhood)}</span>
             ${boxBadge}
             ${fail ? `<span class="text-[10px] font-bold text-rose-700">✖ ${escapeHtml(fail.reason)}</span>` : ''}
             ${isBulk ? `<span class="text-[10px] font-bold text-violet-700">${s.packages.length} pcts</span>` : ''}
@@ -960,11 +1021,11 @@ function renderStopsList() {
       </div>
       <div class="flex flex-col items-end gap-1 shrink-0">
         <div class="flex gap-1">
-          <a href="${nav.maps}" target="_blank" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd">🗺️ Maps</a>
-          <a href="${nav.waze}" target="_blank" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#dcfce7;color:#166534;border-color:#bbf7d0">🚗 Waze</a>
-          <a href="${whatsappUrl(s)}" target="_blank" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#d1fae5;color:#065f46;border-color:#a7f3d0">💬</a>
+          <a href="${nav.maps}" target="_blank" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd" title="Maps">🗺️</a>
+          <a href="${nav.waze}" target="_blank" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#dcfce7;color:#166534;border-color:#bbf7d0" title="Waze">🚗</a>
+          ${s.phone ? `<a href="${whatsappUrl(s)}" target="_blank" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#d1fae5;color:#065f46;border-color:#a7f3d0">💬</a>` : ''}
         </div>
-        ${!isDel ? `<button onclick="event.stopPropagation();markStopDelivered('${s.id}')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">OK</button><button onclick="event.stopPropagation();markStopFailed('${s.id}')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white">✖ Não</button>` : `<button onclick="event.stopPropagation();unmarkStopDelivered('${s.id}')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950">↩️</button>`}
+        <div class="flex gap-1">${!isDel ? `<button onclick="event.stopPropagation();markStopDelivered('${s.id}')" class="list-btn" style="background:#059669" aria-label="Entregue">OK</button><button onclick="event.stopPropagation();markStopFailed('${s.id}')" class="list-btn" style="background:#e11d48" aria-label="Não entregue">✕</button>` : `<button onclick="event.stopPropagation();unmarkStopDelivered('${s.id}')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950">↩️</button>`}</div>
       </div>
     </div>`;
   }).join('');
@@ -976,7 +1037,7 @@ function renderStopsList() {
       const isDel = !!appState.checkedPackages[p.uid];
       const nav = getNavUrls(p);
       return `<div class="p-2.5 flex justify-between items-center gap-2 ${isDel ? 'opacity-50' : ''}">
-        <div class="min-w-0"><p class="text-xs font-extrabold truncate">${escapeHtml(p.address)}</p><p class="text-[11px] text-slate-500">${escapeHtml(p.neighborhood)} • ${escapeHtml(p.code)}</p></div>
+        <div class="min-w-0"><p class="text-xs font-extrabold break-words">${escapeHtml(p.address)}</p><p class="text-[11px] text-slate-500">${escapeHtml(p.neighborhood)} • ${escapeHtml(p.code)}</p></div>
         <div class="flex gap-1 shrink-0">
           <a href="${nav.maps}" target="_blank" class="btn" style="padding:2px 6px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd">🗺️</a>
           <a href="${nav.waze}" target="_blank" class="btn" style="padding:2px 6px;font-size:10px;background:#dcfce7;color:#166534;border-color:#bbf7d0">🚗</a>
@@ -1193,7 +1254,9 @@ window.addEventListener('DOMContentLoaded', () => {
   if (localStorage.getItem(AUTH_SESSION_KEY) === '1' && localStorage.getItem(PIN_KEY)) unlockAppInterface();
   setInterval(updateMetrics, 60000);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(e => console.warn('SW:', e.message));
-  if (!loadAppState()) showBanner('Importe a planilha para começar.', 'info');
+  const loaded = loadAppState();
+  if (loaded) { applyNeighborhoods(); appState.selectedNeighborhood = 'ALL'; }
+  if (!loaded) showBanner('Importe a planilha para começar.', 'info');
   renderAll(true);
 });
 </script>
