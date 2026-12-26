@@ -29,7 +29,7 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #f8fafc; cursor: pointer; text-decoration: none; transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease; }
   .btn-on { background: #065f46 !important; border-color: #10b981 !important; color: #d1fae5 !important; box-shadow: inset 0 2px 4px rgba(0,0,0,0.35); }
   .btn-off { background: #1e293b !important; border-color: #334155 !important; color: #94a3b8 !important; }
-  .cmd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .cmd-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .cmd-btn { height: 46px; border-radius: 7px; background: #2563eb; border: 1px solid #1d4ed8; color: #fff; font-size: 12px; font-weight: 800; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; transition: transform 0.08s ease, background-color 0.15s ease; }
   .cmd-btn.is-on { background: #065f46 !important; border-color: #10b981 !important; box-shadow: inset 0 2px 5px rgba(0,0,0,0.45); }
   #map { height: 310px; width: 100% !important; display: block; position: relative; z-index: 1; background: #e2e8f0; touch-action: pan-x pan-y pinch-zoom !important; }
@@ -133,6 +133,7 @@
       </div>
       <div class="cmd-grid">
         <button id="gpsBtn" onclick="toggleGpsTracking()" class="cmd-btn"><span>📍</span><span>GPS</span></button>
+        <button id="radarBtn" onclick="toggleRadar()" class="cmd-btn" aria-pressed="false"><span>📡</span><span>Radar</span></button>
         <button onclick="skipActiveStop()" class="cmd-btn"><span>⏭️</span><span>Pular</span></button>
         <button onclick="reorderPendingFromCurrentLocation()" class="cmd-btn"><span>🧭</span><span>Reordenar</span></button>
         <button onclick="openBaseConfigModal()" class="cmd-btn"><span>⚙️</span><span>Ajustes</span></button>
@@ -1228,6 +1229,85 @@ async function keepScreenOn() {
   } catch (e) { console.warn('Tela:', e.message); }
 }
 document.addEventListener('visibilitychange', keepScreenOn);
+// ==========================================
+// RADAR (bipe estilo Geiger) — só para a parada de destino
+// ==========================================
+const RADAR_START_M = 100;   // começa a bipar
+const RADAR_ARRIVE_M = 10;   // chegada: bipe contínuo e fala
+const RADAR_REARM_M = 30;    // só volta a bipar para a mesma parada depois de se afastar
+const radar = { on: false, timer: null, arrivedId: null, tone: null };
+
+function toggleRadar() {
+  unlockAudio();
+  radar.on = !radar.on;
+  const b = document.getElementById('radarBtn');
+  b.className = 'cmd-btn' + (radar.on ? ' is-on' : '');
+  b.setAttribute('aria-pressed', String(radar.on));
+  clearTimeout(radar.timer); stopArrivalTone(); radar.arrivedId = null;
+  if (!radar.on) return showBanner('Radar desligado.', 'info');
+  if (!appState.gpsWatching) toggleGpsTracking();
+  playRadarTone(0.08); // confirma que o som está funcionando
+  const stop = getActiveStop();
+  showBanner(stop && !Number.isFinite(stop.lat) ? 'Radar ligado, mas esta parada não tem coordenadas.' : `Radar ligado: bipa a partir de ${RADAR_START_M} m do destino.`, 'info');
+  radarTick();
+}
+function playRadarTone(seconds) {
+  if (!audioCtx) return null;
+  const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'square'; o.frequency.value = 1100;
+  g.gain.setValueAtTime(0.25, now);
+  g.gain.setValueAtTime(0.25, now + seconds - 0.02);
+  g.gain.linearRampToValueAtTime(0, now + seconds);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); o.stop(now + seconds);
+  return o;
+}
+function stopArrivalTone() {
+  if (!radar.tone) return;
+  radar.tone.osc.onended = null;
+  try { radar.tone.osc.stop(); } catch (e) {}
+  radar.tone = null;
+}
+function arrivalText(stop) {
+  const codes = stop.packages.map(p => String(p.code).slice(-4).split('').join(' '));
+  const count = `${codes.length} ${codes.length === 1 ? 'pacote' : 'pacotes'}`;
+  return [
+    'Chegou.',
+    stop.recipient ? `${stop.recipient}.` : '',
+    `${stop.address}.`,
+    `Parada ${stop.stopNumber}, ${count}.`,
+    codes.length <= 5 ? `Final ${codes.join(', e ')}.` : ''
+  ].filter(Boolean).join(' ');
+}
+function radarTick() {
+  if (!radar.on) return;
+  let wait = 500;
+  const stop = getActiveStop(), here = appState.userLocation;
+  const pending = stop && !appState.deliveredStopIds.includes(stop.id);
+  // parada mudou ou foi baixada durante o bipe contínuo: interrompe
+  if (radar.tone && (!pending || radar.tone.stopId !== stop.id)) stopArrivalTone();
+  const reliable = appState.gpsWatching && here && Date.now() - here.at < 60000 && here.accuracy <= 50;
+  const d = pending && reliable ? haversineMeters(here.lat, here.lng, stop.lat, stop.lng) : null;
+  if (d !== null && !radar.tone) {
+    if (radar.arrivedId === stop.id && d > RADAR_REARM_M) radar.arrivedId = null;
+    if (radar.arrivedId !== stop.id) {
+      if (d <= RADAR_ARRIVE_M) {
+        const osc = playRadarTone(5);
+        radar.arrivedId = stop.id;
+        if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
+        if (osc) {
+          radar.tone = { osc, stopId: stop.id };
+          osc.onended = () => { radar.tone = null; speakText(arrivalText(stop)); };
+        }
+      } else if (d <= RADAR_START_M) {
+        playRadarTone(0.08);
+        // 1,5 s entre bipes a 100 m, caindo até 0,15 s perto dos 10 m
+        wait = 150 + (d - RADAR_ARRIVE_M) / (RADAR_START_M - RADAR_ARRIVE_M) * 1350;
+      }
+    }
+  }
+  radar.timer = setTimeout(radarTick, wait);
+}
 function toggleGpsTracking() {
   unlockAudio();
   const b = document.getElementById('gpsBtn');
@@ -1244,7 +1324,7 @@ function toggleGpsTracking() {
   keepScreenOn();
   if (b) b.className = 'cmd-btn is-on';
   appState.gpsWatchId = navigator.geolocation.watchPosition(
-    pos => { trackDistance(pos); appState.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude }; renderMapMarkers(false); updateDistanceBadge(); refreshTrailFromGps(); },
+    pos => { trackDistance(pos); appState.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, at: Date.now() }; renderMapMarkers(false); updateDistanceBadge(); refreshTrailFromGps(); },
     err => showBanner(`GPS: ${err.message}`, 'warning'),
     { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
   );
