@@ -851,9 +851,17 @@ function fixButton(id, item) {
 // ==========================================
 // AVULSOS POR PERTO
 // ==========================================
-const NEAR_M = 300, NEAR_REARM_M = 400;
+const NEAR_M = 100, NEAR_REARM_M = 150;
 const nearby = { alerted: new Set(), closed: false };
 function metersText(d) { return d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km`; }
+// Só voz (sem bipe). Entra na fila, para não cortar o "Chegou" do radar
+function announceNearby(count) {
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  if (!appState.voiceEnabled || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(count === 1 ? 'Avulso próximo.' : `${count} avulsos próximos.`);
+  u.lang = 'pt-BR'; u.rate = 1.05;
+  window.speechSynthesis.speak(u);
+}
 function closeNearby() { nearby.closed = true; document.getElementById('nearbyPanel').classList.add('hidden'); }
 function updateNearbyExtras() {
   const panel = document.getElementById('nearbyPanel'), here = appState.userLocation;
@@ -862,14 +870,13 @@ function updateNearbyExtras() {
   const all = appState.extraPackages.filter(p => !appState.checkedPackages[p.uid] && hasCoords(p))
     .map(p => ({ p, d: haversineMeters(here.lat, here.lng, p.lat, p.lng) })).sort((a, b) => a.d - b.d);
   all.forEach(x => { if (x.d > NEAR_REARM_M) nearby.alerted.delete(x.p.uid); });
-  // quem já avisou continua no quadro até passar de 400 m, para não piscar na borda
+  // quem já avisou continua no quadro até passar de 150 m, para não piscar na borda
   const near = all.filter(x => x.d <= NEAR_M || (x.d <= NEAR_REARM_M && nearby.alerted.has(x.p.uid)));
   const fresh = near.filter(x => !nearby.alerted.has(x.p.uid));
   if (fresh.length) {
     fresh.forEach(x => nearby.alerted.add(x.p.uid));
     nearby.closed = false;
-    playScanBeep(true);
-    speakText(`${near.length} ${near.length === 1 ? 'avulso' : 'avulsos'} por perto, o mais próximo a ${Math.round(near[0].d / 10) * 10} metros.`);
+    announceNearby(near.length);
   }
   if (!near.length || nearby.closed) return panel.classList.add('hidden');
   const groups = new Map();
