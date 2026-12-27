@@ -42,6 +42,8 @@
   .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(2,6,23,0.75); display: flex; align-items: center; justify-content: center; padding: 12px; }
   .modal-panel { background: #fff; border-radius: 16px; max-width: 900px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
   .hidden { display: none !important; }
+  /* rota travada: aura vermelha nos botões que mudam ou apagam a rota */
+  body.route-locked [data-guard] { box-shadow: 0 0 0 2px #ef4444, 0 0 10px 3px rgba(239,68,68,0.85) !important; }
   #stopsList > div { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; cursor: pointer; }
   .header-actions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 360px; }
   header .header-actions > * { justify-content: center; height: 38px; padding: 0; font-size: 18px; }
@@ -98,7 +100,7 @@
       <div class="header-actions">
         <button onclick="openScannerModal()" class="btn btn-off" title="Bipar" aria-label="Bipar">📷</button>
         <button onclick="openBaseSeparationModal()" class="btn btn-off" title="Etiquetas" aria-label="Etiquetas">🏷️</button>
-        <label class="btn" style="background:#f59e0b;color:#0f172a;border-color:#d97706" title="Planilha" aria-label="Planilha">📂<input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)" /></label>
+        <label data-guard class="btn" style="background:#f59e0b;color:#0f172a;border-color:#d97706" title="Planilha" aria-label="Planilha">📂<input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onclick="guardFile(event, 'Importar a planilha zera as entregas e a ordem atual.')" onchange="handleExcelUpload(event)" /></label>
         <button id="voiceBtn" onclick="toggleVoiceGuide()" class="btn btn-on" title="Voz" aria-label="Voz">🔊</button>
         <button onclick="exportDaySummary()" class="btn btn-off" title="Resumo do dia" aria-label="Resumo do dia">📤</button>
         <button onclick="lockAppSession()" class="btn btn-off" title="Bloquear" aria-label="Bloquear">🔒</button>
@@ -135,7 +137,7 @@
         <button id="gpsBtn" onclick="toggleGpsTracking()" class="cmd-btn"><span>📍</span><span>GPS</span></button>
         <button id="radarBtn" onclick="toggleRadar()" class="cmd-btn" aria-pressed="false"><span>📡</span><span>Radar</span></button>
         <button onclick="skipActiveStop()" class="cmd-btn"><span>⏭️</span><span>Pular</span></button>
-        <button onclick="reorderPendingFromCurrentLocation()" class="cmd-btn"><span>🧭</span><span>Reordenar</span></button>
+        <button data-guard onclick="guardRoute('Reordenar muda a sequência atual das paradas.', () => reorderPendingFromCurrentLocation())" class="cmd-btn"><span>🧭</span><span>Reordenar</span></button>
         <button onclick="openBaseConfigModal()" class="cmd-btn"><span>⚙️</span><span>Ajustes</span></button>
       </div>
       <div id="neighborhoodFilterBar" class="flex gap-1.5 overflow-x-auto pb-1"></div>
@@ -172,6 +174,19 @@
     <input id="failOtherInput" type="text" placeholder="Outro motivo" class="w-full px-3 py-2 border rounded text-sm" />
     <button type="button" class="fail-option" onclick="confirmStopFailed(document.getElementById('failOtherInput').value)">Salvar outro motivo</button>
     <button type="button" class="fail-option" style="background:#fff" onclick="closeFailModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- AVULSOS POR PERTO -->
+<div id="nearbyPanel" class="hidden" style="position:fixed;left:12px;right:12px;top:60px;z-index:100000;max-width:420px;margin:0 auto;max-height:45vh;overflow-y:auto;background:#fff;border:3px solid #f59e0b;border-radius:14px;box-shadow:0 6px 16px rgba(2,6,23,0.4)"></div>
+
+<!-- CONFIRMAÇÃO DE ROTA TRAVADA -->
+<div id="guardModal" class="modal-bg hidden" style="z-index:100003">
+  <div class="modal-panel" style="max-width:360px;padding:16px;gap:8px">
+    <h3 id="guardTitle" class="font-extrabold text-base">⚠️ Alterar a rota?</h3>
+    <p id="guardText" class="text-xs text-slate-600"></p>
+    <button type="button" class="fail-option" style="color:#b91c1c" onclick="closeGuard(true)">Sim, continuar</button>
+    <button type="button" class="fail-option" style="background:#fff" onclick="closeGuard(false)">Cancelar</button>
   </div>
 </div>
 
@@ -249,12 +264,12 @@
       <p class="text-slate-500">O arquivo contém endereços e nomes de clientes: guarde com cuidado. Restaurar substitui a rota atual.</p>
       <div class="flex gap-2">
         <button type="button" onclick="saveBackup()" class="fail-option flex-1">💾 Salvar cópia</button>
-        <label class="fail-option flex-1 text-center">📥 Restaurar<input type="file" accept=".json" class="hidden" onchange="restoreBackup(event)" /></label>
+        <label data-guard class="fail-option flex-1 text-center">📥 Restaurar<input type="file" accept=".json" class="hidden" onclick="guardFile(event, 'Restaurar substitui a rota atual.')" onchange="restoreBackup(event)" /></label>
       </div>
       <p class="font-extrabold pt-2 border-t">Zerar rota</p>
       <div class="flex gap-2">
         <input id="resetPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" class="flex-1 min-w-0 px-3 py-2 rounded border" />
-        <button type="button" onclick="resetDemoOrProgress()" class="fail-option" style="color:#b91c1c">↺ Zerar</button>
+        <button data-guard type="button" onclick="resetDemoOrProgress()" class="fail-option" style="color:#b91c1c">↺ Zerar</button>
       </div>
       <p id="settingsMsg" class="font-bold text-rose-700"></p>
     </div>
@@ -288,6 +303,7 @@
 // ==========================================
 const OSRM_BASE = 'https://election-trigger-mrna-enjoyed.trycloudflare.com';
 const OSRM_MIRROR = OSRM_BASE;
+
 // ==========================================
 // ESTADO
 // ==========================================
@@ -322,7 +338,7 @@ let appState = {
   traveledMeters: 0, baseLocation: null, routeTrailCoords: [],
   deliveredStopIds: [], deliveredTimestamps: {}, checkedPackages: {},
   extraPackages: [], huntTarget: null, lastScannedStopId: null,
-  pendingScanCode: '', a4Preset: 'a4-21', failedStops: {}, boxesLocked: false
+  pendingScanCode: '', a4Preset: 'a4-21', failedStops: {}, boxesLocked: false, routeLocked: false
 };
 let mapInstance = null, markersLayer = null, trailLayer = null, userMarker = null;
 let audioCtx = null, qrScannerInstance = null, trailRequestSeq = 0;
@@ -608,8 +624,11 @@ function applyParsedRowsToApp(rows) {
   appState.deliveredStopIds = []; appState.deliveredTimestamps = {}; appState.checkedPackages = {};
   appState.failedStops = {}; appState.boxesLocked = false; appState.traveledMeters = 0;
   appState.selectedNeighborhood = 'ALL'; appState.lastScannedStopId = null; stopHunt();
+  setRouteLocked(false); hideUndo();
   appState.stops = buildStopsFromPackages(appState.rawPackages);
   applyNeighborhoods();
+  applyFixes([...appState.stops, ...appState.extraPackages]);
+  nearby.alerted.clear();
   appState.activeStopId = appState.stops[0] ? appState.stops[0].id : null;
 
   saveAppState(); renderAll(true); refreshActiveTrail(null, true);
@@ -726,15 +745,146 @@ async function reorderPendingFromCurrentLocation(originOverride = null) {
   const note = unlocated.length ? ` ${unlocated.length} sem coordenadas no fim da lista.` : '';
   if (viaOsrm) showBanner('Rota OSRM aplicada.' + note, unlocated.length ? 'warning' : 'success');
   else showBanner('OSRM indisponível: ordenado por vizinho mais próximo.' + note, 'warning');
+  setRouteLocked(true);
   saveAppState(); renderAll(true); refreshActiveTrail(origin);
 }
 
 function skipActiveStop() {
   const as = getActiveStop(); if (!as) return;
+  const before = appState.stops.map(s => s.id);
+  offerUndo(`Parada ${as.stopNumber}: foi para o fim`, () => {
+    appState.stops.sort((a, b) => before.indexOf(a.id) - before.indexOf(b.id));
+    appState.activeStopId = as.id;
+    saveAppState(); renderAll(true); refreshActiveTrail();
+  });
   appState.stops = [...appState.stops.filter(s => s.id !== as.id), as];
   const next = appState.stops.find(s => !appState.deliveredStopIds.includes(s.id));
   if (next) appState.activeStopId = next.id;
   saveAppState(); renderAll(true); refreshActiveTrail(null, true);
+}
+
+// ==========================================
+// ROTA TRAVADA (depois de Reordenar)
+// ==========================================
+const FAR_KM = 15; // distância da base, em linha reta, para avisar
+let guardAction = null;
+function setRouteLocked(on) { appState.routeLocked = on; document.body.classList.toggle('route-locked', on); }
+function guardRoute(text, action) {
+  if (!appState.routeLocked) return action();
+  guardAction = action;
+  document.getElementById('guardTitle').textContent = '⚠️ Alterar a rota?';
+  document.getElementById('guardText').textContent = text;
+  document.getElementById('guardModal').classList.remove('hidden');
+}
+function closeGuard(ok) {
+  const action = guardAction; guardAction = null;
+  document.getElementById('guardModal').classList.add('hidden');
+  if (ok && action) action();
+}
+// Seletor de arquivo: segura o primeiro toque e só abre depois da confirmação
+let fileAllowed = false;
+function guardFile(e, text) {
+  if (!appState.routeLocked || fileAllowed) return;
+  e.preventDefault();
+  const input = e.target;
+  guardRoute(text, () => { fileAllowed = true; input.click(); fileAllowed = false; });
+}
+function farBadge(p) {
+  const b = appState.baseLocation;
+  const d = b ? haversineMeters(b.lat, b.lng, p.lat, p.lng) : null;
+  return d > FAR_KM * 1000 ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">⚠️ ${Math.round(d / 1000)} km da base</span>` : '';
+}
+
+// ==========================================
+// CORRIGIR LOCAL (GPS real gravado por endereço)
+// ==========================================
+const FIXED_KEY = 'rotafacil_fixed_coords_v1';
+function loadFixes() { try { return JSON.parse(localStorage.getItem(FIXED_KEY)) || {}; } catch (e) { return {}; } }
+function saveFixes(f) { try { localStorage.setItem(FIXED_KEY, JSON.stringify(f)); } catch (e) {} }
+const fixKey = (address, nb, city) => [address, normalizeNeighborhood(nb), city].map(normalizeText).join('|');
+// Endereço sem número e sem nome pode ser de clientes diferentes: não é lembrado nas próximas rotas
+const canRemember = (address, recipient) => /\d/.test(address) || !!recipient;
+const fixKeysOf = item => (item.fullAddresses || [item.address]).filter(a => canRemember(a, item.recipient))
+  .map(a => fixKey(/\d/.test(a) ? a : `${a} ${item.recipient}`, item.neighborhood, item.city));
+function applyFixes(items) {
+  const fixes = loadFixes();
+  items.forEach(it => {
+    const k = fixKeysOf(it).find(x => fixes[x]);
+    if (k) { it.lat = fixes[k].lat; it.lng = fixes[k].lng; it.fixed = true; }
+  });
+}
+const findItem = id => appState.stops.find(s => s.id === id) || appState.extraPackages.find(p => p.uid === id);
+function fixLocation(id) {
+  const item = findItem(id); if (!item) return;
+  if (!navigator.geolocation) return showBanner('Sem geolocalização.', 'error');
+  showBanner('Lendo o GPS...', 'info');
+  // Com o GPS do app ligado, usa a leitura recente; senão pede uma nova
+  const u = appState.userLocation;
+  const recent = appState.gpsWatching && u && Date.now() - u.at < 20000;
+  const read = recent ? ok => ok({ coords: { latitude: u.lat, longitude: u.lng, accuracy: u.accuracy } })
+    : (ok, fail) => navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+  read(pos => {
+    const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+    if (accuracy > 50) return showBanner(`GPS impreciso (${Math.round(accuracy)} m). Espere um pouco a céu aberto e tente de novo.`, 'warning');
+    guardAction = () => applyFixHere(id, lat, lng);
+    document.getElementById('guardTitle').textContent = '📍 Corrigir local?';
+    document.getElementById('guardText').textContent = `Gravar o ponto onde você está agora como o local de: ${item.address}. Faça isso só na porta do cliente.`;
+    document.getElementById('guardModal').classList.remove('hidden');
+  }, err => showBanner(`GPS: ${err.message}`, 'warning'));
+}
+function applyFixHere(id, lat, lng) {
+  const item = findItem(id); if (!item) return;
+  const old = { lat: item.lat, lng: item.lng, fixed: item.fixed }, oldFixes = loadFixes(), fixes = loadFixes();
+  const keys = fixKeysOf(item);
+  keys.forEach(k => { fixes[k] = { lat, lng }; });
+  saveFixes(fixes);
+  Object.assign(item, { lat, lng, fixed: true });
+  const refresh = () => { saveAppState(); renderAll(false); refreshActiveTrail(); updateNearbyExtras(); };
+  refresh();
+  showBanner(keys.length ? 'Local corrigido e guardado para as próximas rotas.' : 'Local corrigido só nesta rota (endereço sem número e sem nome).', 'success');
+  offerUndo('Local corrigido', () => { saveFixes(oldFixes); Object.assign(findItem(id) || {}, old); refresh(); });
+}
+function fixButton(id, item) {
+  return `<button type="button" onclick="event.stopPropagation();fixLocation('${id}')" class="btn" style="padding:2px 6px;font-size:10px;background:${item.fixed ? '#065f46' : '#f1f5f9'};color:#0f172a;border-color:#cbd5e1" title="Corrigir local" aria-label="Corrigir local">📍</button>`;
+}
+
+// ==========================================
+// AVULSOS POR PERTO
+// ==========================================
+const NEAR_M = 300, NEAR_REARM_M = 400;
+const nearby = { alerted: new Set(), closed: false };
+function metersText(d) { return d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km`; }
+function closeNearby() { nearby.closed = true; document.getElementById('nearbyPanel').classList.add('hidden'); }
+function updateNearbyExtras() {
+  const panel = document.getElementById('nearbyPanel'), here = appState.userLocation;
+  if (!appState.gpsWatching || !here) return panel.classList.add('hidden');
+  if (here.accuracy > 50) return;
+  const all = appState.extraPackages.filter(p => !appState.checkedPackages[p.uid] && hasCoords(p))
+    .map(p => ({ p, d: haversineMeters(here.lat, here.lng, p.lat, p.lng) })).sort((a, b) => a.d - b.d);
+  all.forEach(x => { if (x.d > NEAR_REARM_M) nearby.alerted.delete(x.p.uid); });
+  // quem já avisou continua no quadro até passar de 400 m, para não piscar na borda
+  const near = all.filter(x => x.d <= NEAR_M || (x.d <= NEAR_REARM_M && nearby.alerted.has(x.p.uid)));
+  const fresh = near.filter(x => !nearby.alerted.has(x.p.uid));
+  if (fresh.length) {
+    fresh.forEach(x => nearby.alerted.add(x.p.uid));
+    nearby.closed = false;
+    playScanBeep(true);
+    speakText(`${near.length} ${near.length === 1 ? 'avulso' : 'avulsos'} por perto, o mais próximo a ${Math.round(near[0].d / 10) * 10} metros.`);
+  }
+  if (!near.length || nearby.closed) return panel.classList.add('hidden');
+  const groups = new Map();
+  near.forEach(x => { const k = fixKey(x.p.address, x.p.neighborhood, x.p.city); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+  panel.innerHTML = `<div class="flex justify-between items-center px-3 py-2 bg-amber-100"><b class="text-sm">★ ${near.length} ${near.length === 1 ? 'avulso' : 'avulsos'} por perto</b><button type="button" onclick="closeNearby()" class="font-bold px-2">✕</button></div>` +
+    Array.from(groups.values()).map(g => `<div class="px-3 py-2 border-t"><p class="text-xs font-extrabold">${metersText(g[0].d)} • ${escapeHtml(g[0].p.address)}${g.length > 1 ? ` (${g.length} pacotes)` : ''}</p>` +
+      g.map(x => `<div class="flex justify-between items-center gap-2 mt-1"><span class="text-xs font-mono">final ${escapeHtml(String(x.p.code).slice(-4))}</span><span class="flex gap-1"><a href="${getNavUrls(x.p).maps}" target="${getNavUrls(x.p).target}" class="btn" style="background:#e0f2fe;color:#0369a1">🗺️</a><button type="button" onclick="markExtraDone('${x.p.uid}')" class="list-btn" style="background:#059669">OK</button></span></div>`).join('') + `</div>`).join('');
+  panel.classList.remove('hidden');
+}
+// Avulso sem coordenada não entra no raio: avisa pelo bairro da parada atual
+function sameNeighborhoodBadge(s) {
+  const key = normalizeText(s.neighborhood);
+  if (key === 'sem bairro') return '';
+  const n = appState.extraPackages.filter(p => !appState.checkedPackages[p.uid] && !hasCoords(p) && normalizeText(p.neighborhood) === key).length;
+  return n ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-700 text-white">★ ${n} avulso(s) neste bairro</span>` : '';
 }
 
 // ==========================================
@@ -896,7 +1046,7 @@ function saveAppState() {
       deliveredStopIds: appState.deliveredStopIds, checkedPackages: appState.checkedPackages,
       selectedNeighborhood: appState.selectedNeighborhood, a4Preset: appState.a4Preset,
       baseLocation: appState.baseLocation, deliveredTimestamps: appState.deliveredTimestamps,
-      traveledMeters: appState.traveledMeters, failedStops: appState.failedStops, boxesLocked: appState.boxesLocked
+      traveledMeters: appState.traveledMeters, failedStops: appState.failedStops, boxesLocked: appState.boxesLocked, routeLocked: appState.routeLocked
     }));
   } catch (e) {}
 }
@@ -907,6 +1057,7 @@ function loadAppState() {
     const p = JSON.parse(raw);
     appState.baseLocation = p.baseLocation || null;
     if (!p.stops?.length) return false;
+    setRouteLocked(!!p.routeLocked);
     Object.assign(appState, {
       deliveredTimestamps: p.deliveredTimestamps || {}, traveledMeters: p.traveledMeters || 0,
       failedStops: p.failedStops || {}, boxesLocked: !!p.boxesLocked
@@ -997,7 +1148,7 @@ function exportDaySummary() {
 }
 function setExtraDone(uid, done) {
   if (done) appState.checkedPackages[uid] = true; else delete appState.checkedPackages[uid];
-  saveAppState(); renderStopsList(); renderMapMarkers(false);
+  saveAppState(); renderStopsList(); renderMapMarkers(false); updateNearbyExtras();
 }
 function markExtraDone(uid) { setExtraDone(uid, true); offerUndo('Avulso entregue', () => setExtraDone(uid, false)); }
 function deliverActiveStop() {
@@ -1058,6 +1209,8 @@ function renderStopsList() {
           <div class="flex gap-1.5 items-center mt-0.5 flex-wrap">
             <span class="text-[11px] font-bold" style="color:${s.color.hex}">${escapeHtml(s.neighborhood)}</span>
             ${boxBadge}
+            ${farBadge(s)}
+            ${isAct && !isDel ? sameNeighborhoodBadge(s) : ''}
             ${fail ? `<span class="text-[10px] font-bold text-rose-700">✖ ${escapeHtml(fail.reason)}</span>` : ''}
             ${isBulk ? `<span class="text-[10px] font-bold text-violet-700">${s.packages.length} pcts</span>` : ''}
           </div>
@@ -1066,6 +1219,7 @@ function renderStopsList() {
       <div class="flex flex-col items-end gap-1 shrink-0">
         <div class="flex gap-1">
           <a href="${nav.maps}" target="${nav.target}" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd" title="Navegar no Maps">🗺️</a>
+          ${fixButton(s.id, s)}
           ${s.phone ? `<a href="${whatsappUrl(s)}" target="_blank" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#d1fae5;color:#065f46;border-color:#a7f3d0">💬</a>` : ''}
         </div>
         <div class="flex gap-1">${!isDel ? `<button onclick="event.stopPropagation();markStopDelivered('${s.id}')" class="list-btn" style="background:#059669" aria-label="Entregue">OK</button><button onclick="event.stopPropagation();markStopFailed('${s.id}')" class="list-btn" style="background:#e11d48" aria-label="Não entregue">✕</button>` : `<button onclick="event.stopPropagation();unmarkStopDelivered('${s.id}')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950">↩️</button>`}</div>
@@ -1080,9 +1234,10 @@ function renderStopsList() {
       const isDel = !!appState.checkedPackages[p.uid];
       const nav = getNavUrls(p);
       return `<div class="p-2.5 flex justify-between items-center gap-2 ${isDel ? 'opacity-50' : ''}">
-        <div class="min-w-0"><p class="text-xs font-extrabold break-words">${escapeHtml(p.address)}</p><p class="text-[11px] text-slate-500">${escapeHtml(p.neighborhood)} • ${escapeHtml(p.code)}</p></div>
+        <div class="min-w-0"><p class="text-xs font-extrabold break-words">${escapeHtml(p.address)}</p><p class="text-[11px] text-slate-500">${escapeHtml(p.neighborhood)} • ${escapeHtml(p.code)}</p>${farBadge(p)}</div>
         <div class="flex gap-1 shrink-0">
           <a href="${nav.maps}" target="${nav.target}" class="btn" style="padding:2px 6px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd">🗺️</a>
+          ${fixButton(p.uid, p)}
           ${!isDel ? `<button onclick="markExtraDone('${p.uid}')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">OK</button>` : `<span class="text-[10px] font-bold text-emerald-700">OK</span>`}
         </div>
       </div>`;
@@ -1317,7 +1472,7 @@ function toggleGpsTracking() {
     if (appState.gpsWatchId !== null) navigator.geolocation.clearWatch(appState.gpsWatchId);
     appState.gpsWatching = false; appState.gpsWatchId = null; lastFix = null;
     if (wakeLock) wakeLock.release().catch(() => {});
-    updateDistanceBadge();
+    updateDistanceBadge(); updateNearbyExtras();
     if (b) b.className = 'cmd-btn';
     showBanner('GPS pausado.', 'info'); return;
   }
@@ -1326,7 +1481,7 @@ function toggleGpsTracking() {
   keepScreenOn();
   if (b) b.className = 'cmd-btn is-on';
   appState.gpsWatchId = navigator.geolocation.watchPosition(
-    pos => { trackDistance(pos); appState.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, at: Date.now() }; renderMapMarkers(false); updateDistanceBadge(); refreshTrailFromGps(); },
+    pos => { trackDistance(pos); appState.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, at: Date.now() }; renderMapMarkers(false); updateDistanceBadge(); refreshTrailFromGps(); updateNearbyExtras(); },
     err => showBanner(`GPS: ${err.message}`, 'warning'),
     { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
   );
@@ -1357,7 +1512,7 @@ function saveBackup() {
   if (!appState.stops.length) return document.getElementById('settingsMsg').textContent = 'Não há rota para salvar.';
   saveAppState();
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([localStorage.getItem(APP_STATE_STORAGE_KEY)], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...JSON.parse(localStorage.getItem(APP_STATE_STORAGE_KEY)), fixedCoords: loadFixes() })], { type: 'application/json' }));
   a.download = `rotafacil-copia-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -1368,6 +1523,7 @@ async function restoreBackup(e) {
     const text = await file.text(), data = JSON.parse(text);
     if (!data.stops?.length || !data.stops.every(st => st.id && Array.isArray(st.packages))) throw new Error('formato');
     localStorage.setItem(APP_STATE_STORAGE_KEY, text);
+    saveFixes({ ...loadFixes(), ...(data.fixedCoords || {}) });
     location.reload();
   } catch (err) { document.getElementById('settingsMsg').textContent = 'Arquivo inválido. A rota atual foi mantida.'; }
   finally { e.target.value = ''; }
