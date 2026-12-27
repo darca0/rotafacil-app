@@ -501,10 +501,15 @@ function showBanner(msg, type = 'info') {
 }
 function getNavUrls(stop) {
   const hc = typeof stop.lat === 'number' && typeof stop.lng === 'number';
-  const q = encodeURIComponent(`${stop.address}${stop.city ? `, ${stop.city}` : ''}`);
-  const maps = hc ? `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}` : `https://www.google.com/maps/search/?api=1&query=${q}`;
-  const waze = hc ? `https://waze.com/ul?ll=${stop.lat},${stop.lng}&navigate=yes` : `https://waze.com/ul?q=${q}&navigate=yes`;
-  return { maps, waze };
+  const dest = hc ? `${stop.lat},${stop.lng}` : `${stop.address}${stop.city ? `, ${stop.city}` : ''}`;
+  // Android: abre o Maps direto na navegação curva a curva, a partir do local atual.
+  // Outros aparelhos: link comum do Maps, sem "origin" (parte do local atual).
+  const android = /Android/i.test(navigator.userAgent);
+  const maps = android
+    ? `google.navigation:q=${encodeURIComponent(dest)}&mode=d`
+    : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving&dir_action=navigate`;
+  const target = android ? '_self' : '_blank';
+  return { maps, target };
 }
 
 // ==========================================
@@ -1061,8 +1066,7 @@ function renderStopsList() {
       </div>
       <div class="flex flex-col items-end gap-1 shrink-0">
         <div class="flex gap-1">
-          <a href="${nav.maps}" target="_blank" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd" title="Maps">🗺️</a>
-          <a href="${nav.waze}" target="_blank" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#dcfce7;color:#166534;border-color:#bbf7d0" title="Waze">🚗</a>
+          <a href="${nav.maps}" target="${nav.target}" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd" title="Navegar no Maps">🗺️</a>
           ${s.phone ? `<a href="${whatsappUrl(s)}" target="_blank" onclick="event.stopPropagation()" class="btn" style="padding:2px 6px;font-size:10px;background:#d1fae5;color:#065f46;border-color:#a7f3d0">💬</a>` : ''}
         </div>
         <div class="flex gap-1">${!isDel ? `<button onclick="event.stopPropagation();markStopDelivered('${s.id}')" class="list-btn" style="background:#059669" aria-label="Entregue">OK</button><button onclick="event.stopPropagation();markStopFailed('${s.id}')" class="list-btn" style="background:#e11d48" aria-label="Não entregue">✕</button>` : `<button onclick="event.stopPropagation();unmarkStopDelivered('${s.id}')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950">↩️</button>`}</div>
@@ -1079,8 +1083,7 @@ function renderStopsList() {
       return `<div class="p-2.5 flex justify-between items-center gap-2 ${isDel ? 'opacity-50' : ''}">
         <div class="min-w-0"><p class="text-xs font-extrabold break-words">${escapeHtml(p.address)}</p><p class="text-[11px] text-slate-500">${escapeHtml(p.neighborhood)} • ${escapeHtml(p.code)}</p></div>
         <div class="flex gap-1 shrink-0">
-          <a href="${nav.maps}" target="_blank" class="btn" style="padding:2px 6px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd">🗺️</a>
-          <a href="${nav.waze}" target="_blank" class="btn" style="padding:2px 6px;font-size:10px;background:#dcfce7;color:#166534;border-color:#bbf7d0">🚗</a>
+          <a href="${nav.maps}" target="${nav.target}" class="btn" style="padding:2px 6px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd">🗺️</a>
           ${!isDel ? `<button onclick="markExtraDone('${p.uid}')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">OK</button>` : `<span class="text-[10px] font-bold text-emerald-700">OK</span>`}
         </div>
       </div>`;
