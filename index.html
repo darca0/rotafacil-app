@@ -100,7 +100,7 @@
       <div class="header-actions">
         <button onclick="openScannerModal()" class="btn btn-off" title="Bipar" aria-label="Bipar">📷</button>
         <button onclick="openBaseSeparationModal()" class="btn btn-off" title="Etiquetas" aria-label="Etiquetas">🏷️</button>
-        <label data-guard class="btn" style="background:#f59e0b;color:#0f172a;border-color:#d97706" title="Planilha" aria-label="Planilha">📂<input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onclick="guardFile(event, 'Importar a planilha zera as entregas e a ordem atual.')" onchange="handleExcelUpload(event)" /></label>
+        <label data-guard class="btn" style="background:#f59e0b;color:#0f172a;border-color:#d97706" title="Planilha" aria-label="Planilha">📂<input id="excelFileInput" type="file" class="hidden" onclick="guardFile(event, 'Importar a planilha zera as entregas e a ordem atual.')" onchange="handleExcelUpload(event)" /></label>
         <button id="voiceBtn" onclick="toggleVoiceGuide()" class="btn btn-on" title="Voz" aria-label="Voz">🔊</button>
         <button onclick="exportDaySummary()" class="btn btn-off" title="Resumo do dia" aria-label="Resumo do dia">📤</button>
         <button onclick="lockAppSession()" class="btn btn-off" title="Bloquear" aria-label="Bloquear">🔒</button>
@@ -264,7 +264,7 @@
       <p class="text-slate-500">O arquivo contém endereços e nomes de clientes: guarde com cuidado. Restaurar substitui a rota atual.</p>
       <div class="flex gap-2">
         <button type="button" onclick="saveBackup()" class="fail-option flex-1">💾 Salvar cópia</button>
-        <label data-guard class="fail-option flex-1 text-center">📥 Restaurar<input type="file" accept=".json" class="hidden" onclick="guardFile(event, 'Restaurar substitui a rota atual.')" onchange="restoreBackup(event)" /></label>
+        <label data-guard class="fail-option flex-1 text-center">📥 Restaurar<input type="file" class="hidden" onclick="guardFile(event, 'Restaurar substitui a rota atual.')" onchange="restoreBackup(event)" /></label>
       </div>
       <p class="font-extrabold pt-2 border-t">Zerar rota</p>
       <div class="flex gap-2">
