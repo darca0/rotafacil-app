@@ -260,6 +260,10 @@
         <button onclick="clearSavedBase()" class="btn btn-off">Limpar</button>
       </div>
       <div id="baseStatusSummary" class="p-2.5 rounded bg-slate-100 font-semibold"></div>
+      <p class="font-extrabold pt-2 border-t">Endereço do servidor (OSRM)</p>
+      <input id="osrmUrlInput" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://....trycloudflare.com" class="w-full px-3 py-2 rounded border" />
+      <button type="button" onclick="saveOsrmUrl()" class="fail-option w-full">Salvar e testar</button>
+      <p id="osrmUrlStatus" class="font-bold"></p>
       <p class="font-extrabold pt-2 border-t">Cópia de segurança</p>
       <p class="text-slate-500">O arquivo contém endereços e nomes de clientes: guarde com cuidado. Restaurar substitui a rota atual.</p>
       <div class="flex gap-2">
@@ -301,8 +305,11 @@
 // Ex: const OSRM_BASE = 'http://192.168.0.10:5000';
 // Ex: const OSRM_BASE = 'https://osrm.seudominio.com';
 // ==========================================
-const OSRM_BASE = 'https://wet-thinkpad-goes-wheel.trycloudflare.com';
-const OSRM_MIRROR = OSRM_BASE;
+// O endereço salvo em Ajustes tem prioridade sobre este padrão.
+const OSRM_DEFAULT = 'https://wet-thinkpad-goes-wheel.trycloudflare.com';
+const OSRM_KEY = 'rotafacil_osrm_url_v1';
+let OSRM_BASE = OSRM_DEFAULT;
+try { OSRM_BASE = localStorage.getItem(OSRM_KEY) || OSRM_DEFAULT; } catch (e) {}
 
 // ==========================================
 // ESTADO
@@ -660,7 +667,7 @@ let osrmQueue = Promise.resolve(), lastOsrmAt = 0;
 // Uma requisição por vez, com intervalo mínimo de 1,1 s e tempo limite de 8 s
 function osrmFetch(path) {
   const run = async () => {
-    for (const base of [OSRM_BASE, OSRM_MIRROR]) {
+    for (const base of [OSRM_BASE, OSRM_BASE]) {
       await sleep(Math.max(0, lastOsrmAt + 1100 - Date.now()));
       lastOsrmAt = Date.now();
       const ctrl = new AbortController();
@@ -1493,7 +1500,23 @@ function toggleGpsTracking() {
     { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
   );
 }
-function openBaseConfigModal() { document.getElementById('baseConfigModal').classList.remove('hidden'); }
+function openBaseConfigModal() {
+  document.getElementById('osrmUrlInput').value = OSRM_BASE;
+  document.getElementById('osrmUrlStatus').textContent = '';
+  document.getElementById('baseConfigModal').classList.remove('hidden');
+}
+async function saveOsrmUrl() {
+  const input = document.getElementById('osrmUrlInput'), status = document.getElementById('osrmUrlStatus');
+  let url = input.value.trim().replace(/\/+$/, '');
+  if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+  OSRM_BASE = url || OSRM_DEFAULT;
+  input.value = OSRM_BASE;
+  try { url ? localStorage.setItem(OSRM_KEY, url) : localStorage.removeItem(OSRM_KEY); }
+  catch (e) { status.textContent = 'Não consegui guardar neste aparelho; vale só até fechar o app.'; return; }
+  status.textContent = 'Testando...';
+  const data = await osrmFetch('/route/v1/driving/-47.6492,-22.7253;-47.6400,-22.7300?overview=false');
+  status.textContent = data ? '✅ Salvo. Servidor respondendo.' : '⚠️ Salvo, mas o servidor não respondeu.';
+}
 function closeBaseConfigModal() { document.getElementById('baseConfigModal').classList.add('hidden'); }
 async function geocodeAndSaveBaseAddress() {
   const q = document.getElementById('baseAddressInput')?.value.trim();
