@@ -260,6 +260,14 @@
         <button onclick="clearSavedBase()" class="btn btn-off">Limpar</button>
       </div>
       <div id="baseStatusSummary" class="p-2.5 rounded bg-slate-100 font-semibold"></div>
+      <p class="font-extrabold pt-2 border-t">Celular → carro</p>
+      <input id="syncUrlInput" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Endereço do script (termina em /exec)" class="w-full px-3 py-2 rounded border" />
+      <input id="syncPassInput" type="password" autocomplete="off" placeholder="Senha do script" class="w-full px-3 py-2 rounded border" />
+      <div class="flex gap-2">
+        <button type="button" onclick="sendRouteToCar()" class="fail-option flex-1">⬆️ Enviar para o carro</button>
+        <button type="button" onclick="receiveRoute()" class="fail-option flex-1">⬇️ Receber</button>
+      </div>
+      <p id="syncStatus" class="font-bold"></p>
       <p class="font-extrabold pt-2 border-t">Endereço do servidor (OSRM)</p>
       <input id="osrmUrlInput" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://....trycloudflare.com" class="w-full px-3 py-2 rounded border" />
       <button type="button" onclick="saveOsrmUrl()" class="fail-option w-full">Salvar e testar</button>
@@ -308,6 +316,9 @@
 // O endereço salvo em Ajustes tem prioridade sobre este padrão.
 const OSRM_DEFAULT = 'https://wet-thinkpad-goes-wheel.trycloudflare.com';
 const OSRM_KEY = 'rotafacil_osrm_url_v1';
+// Endereço do script do Google (termina em /exec) usado para mandar a rota ao carro.
+const SYNC_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbwX_wyT53KXgou5AYX39Xlhe_0A2sfikhOI_Cr3iSMDljChmhTFl9sPqSKAqw4d5SLYdQ/exec';
+const SYNC_URL_KEY = 'levala_sync_url_v1', SYNC_PASS_KEY = 'levala_sync_pass_v1';
 let OSRM_BASE = OSRM_DEFAULT;
 try { OSRM_BASE = localStorage.getItem(OSRM_KEY) || OSRM_DEFAULT; } catch (e) {}
 
@@ -1503,6 +1514,11 @@ function toggleGpsTracking() {
 function openBaseConfigModal() {
   document.getElementById('osrmUrlInput').value = OSRM_BASE;
   document.getElementById('osrmUrlStatus').textContent = '';
+  try {
+    document.getElementById('syncUrlInput').value = localStorage.getItem(SYNC_URL_KEY) || SYNC_URL_DEFAULT;
+    document.getElementById('syncPassInput').value = localStorage.getItem(SYNC_PASS_KEY) || '';
+  } catch (e) {}
+  document.getElementById('syncStatus').textContent = '';
   document.getElementById('baseConfigModal').classList.remove('hidden');
 }
 async function saveOsrmUrl() {
@@ -1557,6 +1573,54 @@ async function restoreBackup(e) {
     location.reload();
   } catch (err) { document.getElementById('settingsMsg').textContent = 'Arquivo inválido. A rota atual foi mantida.'; }
   finally { e.target.value = ''; }
+}
+
+// ==========================================
+// CELULAR → CARRO (script do Google do próprio usuário)
+// ==========================================
+const syncStatus = t => { document.getElementById('syncStatus').textContent = t; };
+async function syncCall(acao, extra) {
+  const url = document.getElementById('syncUrlInput').value.trim(), senha = document.getElementById('syncPassInput').value;
+  if (!/^https:\/\//i.test(url) || !senha) throw new Error('Preencha o endereço do script e a senha.');
+  try { localStorage.setItem(SYNC_URL_KEY, url); localStorage.setItem(SYNC_PASS_KEY, senha); } catch (e) {}
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+  let data;
+  try {
+    // text/plain evita a verificação prévia do navegador, que o script do Google não responde
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao, senha, ...extra }), signal: ctrl.signal });
+    data = await res.json();
+  } catch (e) { throw new Error('Sem resposta do script. Confira a internet e o endereço.'); }
+  finally { clearTimeout(timer); }
+  if (!data.ok) throw new Error(data.erro || 'O script recusou o pedido.');
+  return data;
+}
+async function sendRouteToCar() {
+  if (!appState.stops.length) return syncStatus('Não há rota para enviar.');
+  saveAppState();
+  syncStatus('Enviando...');
+  try {
+    await syncCall('enviar', { rota: JSON.stringify({ ...JSON.parse(localStorage.getItem(APP_STATE_STORAGE_KEY)), fixedCoords: loadFixes() }) });
+    syncStatus('✅ Rota enviada. Na mídia, toque em Receber.');
+  } catch (e) { syncStatus('⚠️ ' + e.message); }
+}
+async function receiveRoute() {
+  syncStatus('Recebendo...');
+  try {
+    const got = await syncCall('receber'), data = JSON.parse(got.rota);
+    if (!data.stops?.length || !data.stops.every(st => st.id && Array.isArray(st.packages))) throw new Error('A rota recebida é inválida.');
+    const apply = () => {
+      localStorage.setItem(APP_STATE_STORAGE_KEY, got.rota);
+      saveFixes({ ...loadFixes(), ...(data.fixedCoords || {}) });
+      location.reload();
+    };
+    if (!appState.stops.length) return apply();
+    syncStatus('');
+    guardAction = apply;
+    const when = new Date(got.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    document.getElementById('guardTitle').textContent = '⚠️ Trocar a rota deste aparelho?';
+    document.getElementById('guardText').textContent = `A rota enviada em ${when} (${data.stops.length} paradas) substitui a atual, inclusive as entregas já marcadas aqui.`;
+    document.getElementById('guardModal').classList.remove('hidden');
+  } catch (e) { syncStatus('⚠️ ' + e.message); }
 }
 
 // ==========================================
