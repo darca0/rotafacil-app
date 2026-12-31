@@ -7,11 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="RotaFácil" />
+<meta name="apple-mobile-web-app-title" content="LevaLá" />
 <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cg transform='translate(256 256) scale(0.76) translate(-256 -256)'%3E%3Crect x='88' y='408' width='104' height='22' rx='11' fill='%233b82f6'/%3E%3Crect x='204' y='408' width='104' height='22' rx='11' fill='%2310b981'/%3E%3Crect x='320' y='408' width='104' height='22' rx='11' fill='%23ef4444'/%3E%3Cpath d='M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z' fill='%23dc2626'/%3E%3Ccircle cx='256' cy='212' r='82' fill='%230f172a'/%3E%3Cpolygon points='256,154 312,184 256,214 200,184' fill='%23fde68a'/%3E%3Cpolygon points='200,184 256,214 256,272 200,242' fill='%23f59e0b'/%3E%3Cpolygon points='312,184 256,214 256,272 312,242' fill='%23b45309'/%3E%3C/g%3E%3C/svg%3E" />
 <link id="dynamic-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cg transform='translate(256 256) scale(0.76) translate(-256 -256)'%3E%3Crect x='88' y='408' width='104' height='22' rx='11' fill='%233b82f6'/%3E%3Crect x='204' y='408' width='104' height='22' rx='11' fill='%2310b981'/%3E%3Crect x='320' y='408' width='104' height='22' rx='11' fill='%23ef4444'/%3E%3Cpath d='M256 72c-79.5 0-144 64.5-144 144 0 98 144 216 144 216s144-118 144-216c0-79.5-64.5-144-144-144z' fill='%23dc2626'/%3E%3Ccircle cx='256' cy='212' r='82' fill='%230f172a'/%3E%3Cpolygon points='256,154 312,184 256,214 200,184' fill='%23fde68a'/%3E%3Cpolygon points='200,184 256,214 256,272 200,242' fill='%23f59e0b'/%3E%3Cpolygon points='312,184 256,214 256,272 312,242' fill='%23b45309'/%3E%3C/g%3E%3C/svg%3E" />
 <link id="pwa-manifest-link" rel="manifest" href="./manifest.json" />
-<title>RotaFácil SPX &amp; ML</title>
+<title>LevaLá</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -80,7 +80,7 @@
 
 <div id="authGateOverlay" class="modal-bg" style="z-index:9999">
   <div class="modal-panel" style="max-width:360px;padding:20px">
-    <h2 class="font-extrabold text-base mb-3">RotaFácil SPX &amp; ML</h2>
+    <h2 class="font-extrabold text-base mb-3">LevaLá</h2>
     <form onsubmit="window.handleAuthLogin(event);return false;" class="space-y-3">
       <p id="authHint" class="text-xs text-slate-600"></p>
       <input id="authPassInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN (mínimo 4 dígitos)" class="w-full px-3 py-2 border rounded text-sm" />
@@ -94,7 +94,7 @@
   <header>
     <div>
       <div>
-        <h1>RotaFácil SPX &amp; ML</h1>
+        <h1>LevaLá</h1>
         <p id="routeStatusSubtitle">Carregando...</p>
       </div>
       <div class="header-actions">
@@ -1543,7 +1543,7 @@ function saveBackup() {
   saveAppState();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...JSON.parse(localStorage.getItem(APP_STATE_STORAGE_KEY)), fixedCoords: loadFixes() })], { type: 'application/json' }));
-  a.download = `rotafacil-copia-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.json`;
+  a.download = `levala-copia-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
