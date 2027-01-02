@@ -48,7 +48,7 @@
 <body>
 
 <header>
-  <h1><img src="./icone.png" alt="Contador" /> Contador — Báia <span class="ver">v1.2 • by darca</span></h1>
+  <h1><img src="./icone.png" alt="Contador" /> Contador — Báia <span class="ver">v1.3 • by darca</span></h1>
   <div class="right">
     <span id="refStatus">—</span>
     <button onclick="toggleFacing()" id="facingBtn" title="Trocar câmera">🔄 Traseira</button>
@@ -61,6 +61,17 @@
     <div id="counterValue">0</div>
     <div id="counterLabel">pacotes contados</div>
     <div id="statusLine"></div>
+    <div id="lastCode" style="font-family:monospace;font-size:12px;color:#94a3b8;word-break:break-all;"></div>
+  </div>
+
+  <div id="unknownCard" class="card hidden" style="border-color:#f59e0b;">
+    <h3>⚠️ Código de outro tipo: NÃO foi contado</h3>
+    <div id="unknownCode" style="font-family:monospace;font-size:12px;word-break:break-all;margin-bottom:8px;"></div>
+    <p style="font-size:12px;color:#94a3b8;margin:0 0 8px;">Se este pacote já apitou, ignore.</p>
+    <div class="row">
+      <button class="btn-amber" onclick="countUnknown()">+1 Contar este</button>
+      <button class="btn-slate" onclick="hideUnknown()">Ignorar</button>
+    </div>
   </div>
 
   <div id="qrReaderBox">Toque em "Ligar câmera" para começar a contar.</div>
@@ -68,6 +79,9 @@
   <div class="row">
     <button class="btn-green" id="startBtn" onclick="startCamera()">▶ Ligar câmera</button>
     <button class="btn-slate" id="stopBtn" onclick="stopCamera()">⏹ Parar câmera</button>
+  </div>
+  <div class="row">
+    <button class="btn-slate" onclick="undoLast()">↶ Desfazer o último</button>
   </div>
   <div class="row">
     <button class="btn-amber" onclick="showCompare()">🔍 Comparar com o fiscal</button>
@@ -91,7 +105,7 @@
 </main>
 
 <footer>
-  Contador Báia • v1.2 • by darca • início: <span id="startTime">—</span>
+  Contador Báia • v1.3 • by darca • início: <span id="startTime">—</span>
 </footer>
 
 <script>
@@ -101,6 +115,7 @@ const state = {
   seen: new Set(),
   pending: '',
   pendingCount: 0,
+  unknown: '',
   scanner: null,
   running: false,
   facing: 'environment',
@@ -171,7 +186,7 @@ function loadState() {
     if (!raw) return false;
     const p = JSON.parse(raw);
     if (p && Array.isArray(p.seen)) {
-      state.seen = new Set(p.seen);
+      state.seen = new Set(p.seen.map(c => parseCode(c).code || c));
       state.facing = p.facing === 'user' ? 'user' : 'environment';
       state.startedAt = p.startedAt || Date.now();
       return true;
@@ -199,24 +214,81 @@ function flashStatus(msg, type = 'new') {
   flashStatus._t = setTimeout(() => { el.innerHTML = ''; }, 1800);
 }
 
-function handleRead(code) {
-  const clean = String(code || '').trim();
-  if (!clean) return;
-  if (clean !== state.pending) { state.pending = clean; state.pendingCount = 1; }
-  else { state.pendingCount++; }
-  if (state.pendingCount < 1) return;
-  state.pendingCount = 0;
-  if (state.seen.has(clean)) {
-    flashStatus('já contado', 'dup');
+// Transforma o que a câmera leu no código do pacote.
+// known = formato reconhecido; ignore = código que nunca é um pacote.
+function parseCode(raw) {
+  const text = String(raw || '').trim();
+  const up = text.toUpperCase();
+  let m;
+  // QR do Mercado Livre: um texto com "id" dentro; o código de barras traz só o número
+  if (text.startsWith('{')) {
+    m = text.match(/"id"\s*:\s*"?(\d{8,})/);
+    if (m) return { code: m[1], known: true };
+  }
+  // Chave de nota fiscal (44 números) ou consulta de nota
+  if (/^\d{44}$/.test(text) || /NFE|NFCE|SEFAZ|FAZENDA/.test(up)) return { ignore: true };
+  // CEP impresso como código de barras
+  if (/^\d{5}-?\d{3}$/.test(text)) return { ignore: true };
+  // Shopee
+  m = up.match(/BR\d{12}[0-9A-Z]/);
+  if (m) return { code: m[0], known: true };
+  // Correios
+  m = up.match(/[A-Z]{2}\d{9}BR/);
+  if (m) return { code: m[0], known: true };
+  // Mercado Livre (código de barras)
+  if (/^4\d{10}$/.test(text)) return { code: text, known: true };
+  return { code: text, known: false };
+}
+
+function handleRead(raw) {
+  const r = parseCode(raw);
+  if (r.ignore || !r.code) return;
+  // Só aceita depois de duas leituras iguais seguidas: evita leitura errada de código de barras
+  if (r.code !== state.pending) { state.pending = r.code; state.pendingCount = 1; return; }
+  state.pendingCount++;
+  if (state.seen.has(r.code)) {
+    if (state.pendingCount === 2) flashStatus('já contado', 'dup');
     return;
   }
-  state.seen.add(clean);
+  if (state.pendingCount < 2) return;
+  if (r.known) { addCode(r.code); return; }
+  if (state.unknown !== r.code) {
+    state.unknown = r.code;
+    document.getElementById('unknownCode').textContent = r.code;
+    document.getElementById('unknownCard').classList.remove('hidden');
+    beep(false);
+  }
+}
+
+function addCode(code) {
+  state.seen.add(code);
   if (!state.startedAt) state.startedAt = Date.now();
   beep(true);
   updateCounter();
   saveState();
   flashStatus('novo +1', 'new');
+  showLast();
   if (state.seen.size % 10 === 0) speak(String(state.seen.size));
+}
+
+function showLast() {
+  const last = [...state.seen].pop();
+  document.getElementById('lastCode').textContent = last ? 'Último: ' + last : '';
+}
+
+function hideUnknown() { document.getElementById('unknownCard').classList.add('hidden'); }
+function countUnknown() {
+  if (state.unknown && !state.seen.has(state.unknown)) addCode(state.unknown);
+  hideUnknown();
+}
+function undoLast() {
+  const last = [...state.seen].pop();
+  if (!last || !confirm('Tirar da contagem o código ' + last + '?')) return;
+  state.seen.delete(last);
+  state.pending = ''; state.pendingCount = 0; state.unknown = '';
+  updateCounter();
+  saveState();
+  showLast();
 }
 
 async function applyZoomIfSupported() {
@@ -359,7 +431,8 @@ function compareFiscal() {
 }
 
 function parseList(text) {
-  return new Set(String(text || '').split(/\s+/).map(s => s.trim()).filter(Boolean));
+  const parts = String(text || '').split(/[\r\n;]+/).flatMap(l => l.trim().startsWith('{') ? [l] : l.split(/\s+/));
+  return new Set(parts.map(c => parseCode(c).code).filter(Boolean));
 }
 
 function compareLists() {
@@ -402,8 +475,11 @@ function resetAll() {
   state.pending = '';
   state.pendingCount = 0;
   state.startedAt = null;
+  state.unknown = '';
+  hideUnknown();
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   updateCounter();
+  showLast();
   document.getElementById('matchResult').classList.add('hidden');
   document.getElementById('diffWrap').classList.add('hidden');
   document.getElementById('fiscalInput').value = '';
@@ -419,6 +495,7 @@ if (loadState()) {
   updateCounter();
   const btn = document.getElementById('facingBtn');
   if (btn) btn.textContent = state.facing === 'environment' ? '🔄 Traseira' : '🔄 Frontal';
+  showLast();
   flashStatus('retomado', 'dup');
 } else {
   updateCounter();
