@@ -43,12 +43,27 @@
   .pill-new { background: #065f46; color: #d1fae5; }
   .pill-dup { background: #78350f; color: #fde68a; }
   footer { padding: 8px 14px; font-size: 10px; color: #64748b; text-align: center; border-top: 1px solid #1e293b; }
+  /* v1.4: câmera no topo, contagem logo abaixo */
+  body { min-height: 100dvh; }
+  main { width: 100%; max-width: 520px; margin: 0 auto; }
+  #camWrap { height: 40vh; min-height: 220px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #020617; border: 1px solid #334155; border-radius: 16px; flex-shrink: 0; }
+  #qrReaderBox { min-height: 0; border: 0; border-radius: 0; flex-shrink: 0; text-align: center; padding: 0; }
+  #counterBox { padding: 12px; transition: background .15s, border-color .15s; }
+  #counterBox.flash-new { background: #065f46; border-color: #34d399; }
+  #counterBox.flash-dup { background: #78350f; border-color: #f59e0b; }
+  #counterValue { font-size: 96px; font-variant-numeric: tabular-nums; }
+  #lastCode { font-family: monospace; font-size: 13px; color: #94a3b8; margin-top: 8px; min-height: 22px; word-break: break-all; }
+  #lastCode b { color: #f8fafc; font-size: 20px; }
+  .main-btn { width: 100%; padding: 18px; border: 0; border-radius: 12px; font-size: 17px; font-weight: 800; cursor: pointer; }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tools button { padding: 10px 4px; border: 0; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tools span { font-size: 18px; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1><img src="./icone.png" alt="Contador" /> Contador — Báia <span class="ver">v1.3 • by darca</span></h1>
+  <h1><img src="./icone.png" alt="Contador" /> Contador — Báia <span class="ver">v1.4 • by darca</span></h1>
   <div class="right">
     <span id="refStatus">—</span>
     <button onclick="toggleFacing()" id="facingBtn" title="Trocar câmera">🔄 Traseira</button>
@@ -57,11 +72,13 @@
 </header>
 
 <main>
+  <div id="camWrap"><div id="qrReaderBox">Toque em "Ligar câmera" para começar a contar.</div></div>
+
   <div id="counterBox">
     <div id="counterValue">0</div>
     <div id="counterLabel">pacotes contados</div>
+    <div id="lastCode"></div>
     <div id="statusLine"></div>
-    <div id="lastCode" style="font-family:monospace;font-size:12px;color:#94a3b8;word-break:break-all;"></div>
   </div>
 
   <div id="unknownCard" class="card hidden" style="border-color:#f59e0b;">
@@ -74,18 +91,12 @@
     </div>
   </div>
 
-  <div id="qrReaderBox">Toque em "Ligar câmera" para começar a contar.</div>
-
-  <div class="row">
-    <button class="btn-green" id="startBtn" onclick="startCamera()">▶ Ligar câmera</button>
-    <button class="btn-slate" id="stopBtn" onclick="stopCamera()">⏹ Parar câmera</button>
-  </div>
-  <div class="row">
-    <button class="btn-slate" onclick="undoLast()">↶ Desfazer o último</button>
-  </div>
-  <div class="row">
-    <button class="btn-amber" onclick="showCompare()">🔍 Comparar com o fiscal</button>
-    <button class="btn-blue" onclick="exportCodes()">⬇️ Exportar lista</button>
+  <button class="main-btn btn-green" id="startBtn" onclick="startCamera()">▶ Ligar câmera</button>
+  <button class="main-btn btn-slate hidden" id="stopBtn" onclick="stopCamera()">⏹ Parar câmera</button>
+  <div class="tools">
+    <button class="btn-slate" onclick="undoLast()"><span>↶</span>Desfazer</button>
+    <button class="btn-amber" onclick="showCompare()"><span>🔍</span>Conferir</button>
+    <button class="btn-blue" onclick="exportCodes()"><span>⬇️</span>Exportar</button>
   </div>
 
   <div id="compareCard" class="card hidden">
@@ -105,7 +116,7 @@
 </main>
 
 <footer>
-  Contador Báia • v1.3 • by darca • início: <span id="startTime">—</span>
+  Contador Báia • v1.4 • by darca • início: <span id="startTime">—</span>
 </footer>
 
 <script>
@@ -209,6 +220,11 @@ function updateRefStatus() {
 
 function flashStatus(msg, type = 'new') {
   const el = document.getElementById('statusLine');
+  const box = document.getElementById('counterBox');
+  box.classList.remove('flash-new', 'flash-dup');
+  box.classList.add('flash-' + type);
+  clearTimeout(flashStatus._f);
+  flashStatus._f = setTimeout(() => box.classList.remove('flash-new', 'flash-dup'), 450);
   el.innerHTML = `<span class="pill pill-${type}">${msg}</span>`;
   clearTimeout(flashStatus._t);
   flashStatus._t = setTimeout(() => { el.innerHTML = ''; }, 1800);
@@ -273,7 +289,7 @@ function addCode(code) {
 
 function showLast() {
   const last = [...state.seen].pop();
-  document.getElementById('lastCode').textContent = last ? 'Último: ' + last : '';
+  document.getElementById('lastCode').innerHTML = last ? 'Último: ' + escapeHtml(last.slice(0, -4)) + '<b>' + escapeHtml(last.slice(-4)) + '</b>' : '';
 }
 
 function hideUnknown() { document.getElementById('unknownCard').classList.add('hidden'); }
@@ -362,7 +378,7 @@ async function startCamera() {
   state.running = true;
   document.getElementById('startBtn').classList.add('hidden');
   document.getElementById('stopBtn').classList.remove('hidden');
-  box.style.minHeight = '240px';
+  box.style.width = '100%';
   updateRefStatus();
   requestWakeLock();
   setTimeout(() => {
